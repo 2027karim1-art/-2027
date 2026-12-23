@@ -18,6 +18,7 @@ interface Props {
   category?: string | null;
   statusFilter?: AuditStatusFilter;
   isCompleted: boolean;
+  onEditItem?: ((target: AuditItemTarget) => void) | undefined;
   onRemoveItem?: (target: AuditItemTarget) => void;
   onQuantityChange?: ((productId: string, quantity: number | null) => void) | undefined;
   onSave?: () => void;
@@ -46,6 +47,7 @@ const AuditItemsTable: React.FC<Props> = ({
   category,
   statusFilter = 'all',
   isCompleted,
+  onEditItem,
   onRemoveItem,
   onQuantityChange,
   onSave,
@@ -114,7 +116,7 @@ const AuditItemsTable: React.FC<Props> = ({
     };
   }, [filteredFields, quantitiesByProductId]);
 
-  const showActions = !isCompleted && !!onRemoveItem;
+  const showActions = !isCompleted && (Boolean(onEditItem) || Boolean(onRemoveItem));
 
   if (filteredFields.length === 0) {
     const isSessionEmpty = items.length === 0;
@@ -165,8 +167,8 @@ const AuditItemsTable: React.FC<Props> = ({
                   الفرق
                 </th>
                 {showActions && (
-                  <th className="w-10 p-2 text-center text-[10px] dark:border-slate-700 sm:w-12 sm:p-3 sm:text-xs">
-                    حذف
+                  <th className="w-16 p-2 text-center text-[10px] dark:border-slate-700 sm:w-20 sm:p-3 sm:text-xs">
+                    إجراءات
                   </th>
                 )}
               </tr>
@@ -196,6 +198,7 @@ const AuditItemsTable: React.FC<Props> = ({
                     isCompleted={isCompleted}
                     isHighlighted={Boolean(highlightedProductId && productId === highlightedProductId)}
                     showActions={showActions}
+                    onEditItem={onEditItem}
                     onRemoveItem={onRemoveItem}
                     onQuantityChange={onQuantityChange}
                     onFocusChange={setEditingProductId}

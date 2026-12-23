@@ -28,43 +28,23 @@ export interface CustomerCreditAlertData {
 const hasNonEmptyStr = (v?: string | null): v is string =>
   v !== undefined && v !== null && v !== '';
 
-async function fetchScopedPartyBaseBalance(
+async function fetchScopedPartyBalances(
   companyId: string,
   customerId: string,
   branchId: string | null | undefined
-): Promise<{ hasRow: boolean; balance: number }> {
+): Promise<{
+  baseBal: { hasRow: boolean; balance: number };
+  balancesByCurrency: Array<{ currency_code: string; balance: number }>;
+}> {
   if (hasNonEmptyStr(branchId)) {
-    const res = await fetchAllRpcPages<{ party_id: string; net_base_balance: number }>(
-      supabase,
-      'fn_canonical_party_balances',
-      { p_company_id: companyId, p_branch_id: branchId },
-      ['party_id']
-    );
-    if (res.error !== null) throw new Error(res.error.message ?? 'RPC balance error');
-    const hit = res.data.find(r => r.party_id === customerId);
-    return { hasRow: true, balance: hit?.net_base_balance ?? 0 };
-  }
-
-  const res = await supabase
-    .from('party_balances')
-    .select('balance')
-    .eq('company_id', companyId)
-    .eq('party_id', customerId)
-    .maybeSingle();
-  if (res.error !== null) throw new Error(res.error.message);
-  return { hasRow: res.data !== null, balance: res.data?.balance ?? 0 };
-}
-
-async function fetchScopedPartyCurrencyBalances(
-  companyId: string,
-  customerId: string,
-  branchId: string | null | undefined
-): Promise<Array<{ currency_code: string; balance: number }>> {
-  if (hasNonEmptyStr(branchId)) {
+    // Single RPC call: fn_canonical_party_balances is just a wrapper around
+    // fn_canonical_party_currency_balances summing base_balance, so calling
+    // both in parallel doubled DB load for every customer selection.
     const res = await fetchAllRpcPages<{
       party_id: string;
       currency_code: string | null;
       currency_balance: number | null;
+      base_balance: number | null;
     }>(
       supabase,
       'fn_canonical_party_currency_balances',
@@ -72,24 +52,39 @@ async function fetchScopedPartyCurrencyBalances(
       ['party_id', 'currency_code']
     );
     if (res.error !== null) throw new Error(res.error.message ?? 'RPC currency balance error');
-    return res.data
-      .filter(r => r.party_id === customerId)
-      .map(r => ({
+    const partyRows = res.data.filter(r => r.party_id === customerId);
+    const totalBase = partyRows.reduce((sum, r) => sum + (Number(r.base_balance) || 0), 0);
+    return {
+      baseBal: { hasRow: true, balance: Math.round(totalBase * 100) / 100 },
+      balancesByCurrency: partyRows.map(r => ({
         currency_code: hasNonEmptyStr(r.currency_code) ? r.currency_code : 'SAR',
         balance: r.currency_balance ?? 0,
-      }));
+      })),
+    };
   }
 
-  const res = await supabase
-    .from('party_balances_by_currency')
-    .select('currency_code, balance')
-    .eq('company_id', companyId)
-    .eq('party_id', customerId);
-  if (res.error !== null) throw new Error(res.error.message);
-  return res.data.map(b => ({
-    currency_code: hasNonEmptyStr(b.currency_code) ? b.currency_code : 'SAR',
-    balance: b.balance ?? 0,
-  }));
+  const [baseRes, currRes] = await Promise.all([
+    supabase
+      .from('party_balances')
+      .select('balance')
+      .eq('company_id', companyId)
+      .eq('party_id', customerId)
+      .maybeSingle(),
+    supabase
+      .from('party_balances_by_currency')
+      .select('currency_code, balance')
+      .eq('company_id', companyId)
+      .eq('party_id', customerId),
+  ]);
+  if (baseRes.error !== null) throw new Error(baseRes.error.message);
+  if (currRes.error !== null) throw new Error(currRes.error.message);
+  return {
+    baseBal: { hasRow: baseRes.data !== null, balance: baseRes.data?.balance ?? 0 },
+    balancesByCurrency: currRes.data.map(b => ({
+      currency_code: hasNonEmptyStr(b.currency_code) ? b.currency_code : 'SAR',
+      balance: b.balance ?? 0,
+    })),
+  };
 }
 
 function mapLastPaymentRow(row: {
@@ -127,17 +122,17 @@ async function loadCustomerCreditAlert(
 
   if (hasNonEmptyStr(branchId)) paymentQuery = paymentQuery.eq('branch_id', branchId);
 
-  const [partyRes, baseBal, balancesByCurrency, lastPaymentRes] = await Promise.all([
+  const [partyRes, scopedBalances, lastPaymentRes] = await Promise.all([
     supabase
       .from('parties')
       .select('id, name, phone, status, credit_limit, payment_terms_days')
       .eq('id', customerId)
       .eq('company_id', companyId)
       .maybeSingle(),
-    fetchScopedPartyBaseBalance(companyId, customerId, branchId),
-    fetchScopedPartyCurrencyBalances(companyId, customerId, branchId),
+    fetchScopedPartyBalances(companyId, customerId, branchId),
     paymentQuery.order('payment_date', { ascending: false }).limit(1).maybeSingle(),
   ]);
+  const { baseBal, balancesByCurrency } = scopedBalances;
 
   if (partyRes.error !== null) throw new Error(partyRes.error.message);
   if (partyRes.data === null) return null;

@@ -21,6 +21,7 @@ import {
   buildInitialProductFromQuery,
   useAuditProductCreation,
 } from '../hooks/useAuditProductCreation';
+import { useAuditProductEdit } from '../hooks/useAuditProductEdit';
 import { useAuditProgressPersistence } from '../hooks/useAuditProgressPersistence';
 import { useAuthStore } from '../../auth/store';
 import { useWorkspaceTabStore } from '../../../core/store/workspaceTabStore';
@@ -217,6 +218,16 @@ const AuditSessionPageInner: React.FC<{ sessionId: string | undefined }> = ({ se
     onCreated: actions.handleAddItem,
     onClose: closeAddProduct,
   });
+
+  const { editingProduct, handleEditItem, closeEditProduct, handleUpdateProduct } =
+    useAuditProductEdit({
+      companyId: user?.company_id ?? '',
+      isCompleted,
+      displayItems,
+      categories,
+      saveProduct,
+      syncItems: syncItemsMutation,
+    });
 
   const handleSave = useCallback((): void => {
     void saveNowAsync();
@@ -416,6 +427,7 @@ const AuditSessionPageInner: React.FC<{ sessionId: string | undefined }> = ({ se
         highlightedProductId,
         debouncedFilter,
         isCompleted,
+        onEditItem: handleEditItem,
         onRemoveItem: actions.setItemToDelete,
         onQuantityChange: handleQuantityChange,
         onSave: handleSaveProgress,
@@ -455,6 +467,9 @@ const AuditSessionPageInner: React.FC<{ sessionId: string | undefined }> = ({ se
         onCreateProduct: handleCreateProduct,
         isSavingProduct,
         newProductInitialData,
+        editingProduct,
+        onCloseEditProduct: closeEditProduct,
+        onUpdateProduct: handleUpdateProduct,
       }}
     />
   );

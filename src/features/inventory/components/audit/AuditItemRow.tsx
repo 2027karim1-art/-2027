@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trash2, CheckCircle2, Clock } from 'lucide-react';
+import { Pencil, Trash2, CheckCircle2, Clock } from 'lucide-react';
 import { formatNumberDisplay, cn } from '../../../../core/utils';
 import { parseCountedInput } from '../../utils/auditQuantity';
 
@@ -30,6 +30,7 @@ export interface AuditItemRowProps {
   isCompleted: boolean;
   isHighlighted: boolean;
   showActions: boolean;
+  onEditItem?: ((target: AuditItemTarget) => void) | undefined;
   onRemoveItem?: ((target: AuditItemTarget) => void) | undefined;
   onQuantityChange?: ((productId: string, quantity: number | null) => void) | undefined;
   onFocusChange?: ((productId: string | null) => void) | undefined;
@@ -53,6 +54,7 @@ export const AuditItemRow = React.memo<AuditItemRowProps>(
     isCompleted,
     isHighlighted,
     showActions,
+    onEditItem,
     onRemoveItem,
     onQuantityChange,
     onFocusChange,
@@ -219,23 +221,44 @@ export const AuditItemRow = React.memo<AuditItemRowProps>(
         >
           {diff !== null ? (diff > 0 ? `+${diff}` : diff) : '—'}
         </td>
-        {showActions && onRemoveItem && (
-          <td className="p-3 text-center">
-            <button
-              type="button"
-              onClick={() => {
-                onRemoveItem({
-                  ...(rowItemId ? { id: rowItemId } : {}),
-                  productId,
-                  name: displayName,
-                });
-              }}
-              className="rounded-lg border border-transparent p-1.5 text-rose-500 transition-all hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 active:scale-95 dark:hover:border-rose-900/40 dark:hover:bg-rose-900/20"
-              title="إزالة من الجلسة"
-              aria-label={`إزالة ${displayName} من الجلسة`}
-            >
-              <Trash2 size={14} />
-            </button>
+        {showActions && (onEditItem || onRemoveItem) && (
+          <td className="p-2 text-center sm:p-3">
+            <div className="flex items-center justify-center gap-1">
+              {onEditItem && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onEditItem({
+                      ...(rowItemId ? { id: rowItemId } : {}),
+                      productId,
+                      name: displayName,
+                    });
+                  }}
+                  className="rounded-lg border border-transparent p-1.5 text-blue-500 transition-all hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 active:scale-95 dark:hover:border-blue-900/40 dark:hover:bg-blue-900/20"
+                  title="تعديل بيانات الصنف"
+                  aria-label={`تعديل بيانات ${displayName}`}
+                >
+                  <Pencil size={14} />
+                </button>
+              )}
+              {onRemoveItem && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onRemoveItem({
+                      ...(rowItemId ? { id: rowItemId } : {}),
+                      productId,
+                      name: displayName,
+                    });
+                  }}
+                  className="rounded-lg border border-transparent p-1.5 text-rose-500 transition-all hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 active:scale-95 dark:hover:border-rose-900/40 dark:hover:bg-rose-900/20"
+                  title="إزالة من الجلسة"
+                  aria-label={`إزالة ${displayName} من الجلسة`}
+                >
+                  <Trash2 size={14} />
+                </button>
+              )}
+            </div>
           </td>
         )}
       </tr>

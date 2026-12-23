@@ -40,57 +40,51 @@ export const accompanyingInfoService = {
     }
 
     // 2. جلب الأرصدة القانونية الموحدة للطرف بالعملة الأساسية ولكل عملة (مع احترام عزل الفروع)
-    const [baseRes, currRes] = await Promise.all([
-      branchId
-        ? fetchAllRpcPages<{ party_id: string; net_base_balance: number }>(
-            supabase,
-            'fn_canonical_party_balances',
-            { p_company_id: companyId, p_branch_id: branchId },
-            ['party_id']
-          ).then(r => {
-            if (r.error !== null) throw new Error(r.error.message);
-            const hit = r.data.find(row => row.party_id === partyId);
-            return { balance: hit?.net_base_balance ?? 0 };
-          })
-        : supabase
-            .from('party_balances')
-            .select('balance')
-            .eq('company_id', companyId)
-            .eq('party_id', partyId)
-            .maybeSingle()
-            .then(r => {
-              if (r.error !== null) throw new Error(r.error.message);
-              return { balance: Number(r.data?.balance) || 0 };
-            }),
-      branchId
-        ? fetchAllRpcPages<{
-            party_id: string;
-            currency_code: string | null;
-            currency_balance: number | null;
-          }>(
-            supabase,
-            'fn_canonical_party_currency_balances',
-            { p_company_id: companyId, p_branch_id: branchId },
-            ['party_id', 'currency_code']
-          ).then(r => {
-            if (r.error !== null) throw new Error(r.error.message);
-            return r.data
-              .filter(row => row.party_id === partyId)
-              .map(row => ({
-                currency_code: row.currency_code ?? 'SAR',
-                balance: row.currency_balance ?? 0,
-              }));
-          })
-        : supabase
-            .from('party_balances_by_currency')
-            .select('currency_code, balance')
-            .eq('company_id', companyId)
-            .eq('party_id', partyId)
-            .then(r => {
-              if (r.error !== null) throw new Error(r.error.message);
-              return r.data;
-            }),
-    ]);
+    // Single RPC call when branch-scoped: fn_canonical_party_balances merely sums
+    // base_balance from fn_canonical_party_currency_balances.
+    let baseRes: { balance: number };
+    let rawCurrencyRows: Array<{ currency_code: string | null; balance: number | null }>;
+
+    if (branchId) {
+      const r = await fetchAllRpcPages<{
+        party_id: string;
+        currency_code: string | null;
+        currency_balance: number | null;
+        base_balance: number | null;
+      }>(
+        supabase,
+        'fn_canonical_party_currency_balances',
+        { p_company_id: companyId, p_branch_id: branchId },
+        ['party_id', 'currency_code']
+      );
+      if (r.error !== null) throw new Error(r.error.message);
+      const partyRows = r.data.filter(row => row.party_id === partyId);
+      baseRes = {
+        balance: partyRows.reduce((sum, row) => sum + (Number(row.base_balance) || 0), 0),
+      };
+      rawCurrencyRows = partyRows.map(row => ({
+        currency_code: row.currency_code ?? 'SAR',
+        balance: row.currency_balance ?? 0,
+      }));
+    } else {
+      const [baseQueryRes, currQueryRes] = await Promise.all([
+        supabase
+          .from('party_balances')
+          .select('balance')
+          .eq('company_id', companyId)
+          .eq('party_id', partyId)
+          .maybeSingle(),
+        supabase
+          .from('party_balances_by_currency')
+          .select('currency_code, balance')
+          .eq('company_id', companyId)
+          .eq('party_id', partyId),
+      ]);
+      if (baseQueryRes.error !== null) throw new Error(baseQueryRes.error.message);
+      if (currQueryRes.error !== null) throw new Error(currQueryRes.error.message);
+      baseRes = { balance: Number(baseQueryRes.data?.balance) || 0 };
+      rawCurrencyRows = currQueryRes.data;
+    }
 
     const currencies: CurrencyBalanceRow[] = [];
     const currencyNames: Record<string, string> = {
@@ -100,7 +94,6 @@ export const accompanyingInfoService = {
     };
 
     const baseBalance = Math.round(baseRes.balance * 100) / 100;
-    const rawCurrencyRows = currRes;
 
     currencies.push({
       currency_code: 'BASE',

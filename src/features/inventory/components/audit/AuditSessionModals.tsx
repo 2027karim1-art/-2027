@@ -31,6 +31,10 @@ interface AuditSessionModalsProps {
   onCreateProduct: (formData: ProductFormData) => void;
   isSavingProduct: boolean;
   newProductInitialData: Product | null;
+
+  editingProduct: Product | null;
+  onCloseEditProduct: () => void;
+  onUpdateProduct: (formData: ProductFormData) => void;
 }
 
 export const AuditSessionModals: React.FC<AuditSessionModalsProps> = ({
@@ -59,6 +63,10 @@ export const AuditSessionModals: React.FC<AuditSessionModalsProps> = ({
   onCreateProduct,
   isSavingProduct,
   newProductInitialData,
+
+  editingProduct,
+  onCloseEditProduct,
+  onUpdateProduct,
 }) => {
   return (
     <>
@@ -107,6 +115,14 @@ export const AuditSessionModals: React.FC<AuditSessionModalsProps> = ({
         onSubmit={onCreateProduct}
         isSubmitting={isSavingProduct}
         initialData={newProductInitialData}
+      />
+
+      <AddProductModal
+        isOpen={Boolean(editingProduct)}
+        onClose={onCloseEditProduct}
+        onSubmit={onUpdateProduct}
+        isSubmitting={isSavingProduct}
+        initialData={editingProduct}
       />
     </>
   );

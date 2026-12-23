@@ -60,7 +60,12 @@ export const dashboardApi = {
     }
 
     if (bundleErr && !isMissingBundleRpc) {
-      logger.warn('DashboardApi', 'get_dashboard_bundle failed, falling back to parallel RPCs:', bundleErr);
+      logger.warn(
+        'DashboardApi',
+        'get_dashboard_bundle failed; skipping 10-RPC parallel fallback to avoid DB overload:',
+        bundleErr
+      );
+      throw bundleErr;
     }
 
     const [

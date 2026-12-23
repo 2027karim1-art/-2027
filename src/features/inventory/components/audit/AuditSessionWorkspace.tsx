@@ -24,6 +24,7 @@ export interface AuditSessionWorkspaceProps {
   highlightedProductId?: ComponentProps<typeof AuditItemsTable>['highlightedProductId'];
   debouncedFilter: string;
   isCompleted: boolean;
+  onEditItem?: ((target: AuditItemTarget) => void) | undefined;
   onRemoveItem: (target: AuditItemTarget) => void;
   onQuantityChange?: (productId: string, quantity: number | null) => void;
   onSave: () => void;
@@ -43,6 +44,7 @@ export const AuditSessionWorkspace = ({
   highlightedProductId,
   debouncedFilter,
   isCompleted,
+  onEditItem,
   onRemoveItem,
   onQuantityChange,
   onSave,
@@ -78,6 +80,7 @@ export const AuditSessionWorkspace = ({
         category={selectedCategory}
         statusFilter={statusFilter}
         isCompleted={isCompleted}
+        onEditItem={onEditItem}
         onRemoveItem={onRemoveItem}
         onQuantityChange={onQuantityChange}
         onSave={onSave}
