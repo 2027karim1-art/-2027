@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import InvoiceHeader from './InvoiceHeader';
 import InvoiceMeta from './InvoiceMeta';
@@ -9,11 +9,18 @@ import PrintableInvoice from '../PrintableInvoice';
 import PageLoader from '../../../../ui/base/PageLoader';
 import ErrorDisplay from '../../../../ui/base/ErrorDisplay';
 import DraftStatusBanner from '../../../../ui/common/DraftStatusBanner';
-import { InvoiceConfirmationModal } from '../../../../ui/common/InvoiceConfirmationModal';
 import { InvoiceNavigatorBar } from './InvoiceNavigatorBar';
-import { PreviousInvoiceView } from './PreviousInvoiceView';
 import { OpenInvoicesTabs } from './OpenInvoicesTabs';
 import { useCreateInvoiceController } from '../../hooks/useCreateInvoiceController';
+
+const PreviousInvoiceView = lazy(() =>
+  import('./PreviousInvoiceView').then(m => ({ default: m.PreviousInvoiceView }))
+);
+const InvoiceConfirmationModal = lazy(() =>
+  import('../../../../ui/common/InvoiceConfirmationModal').then(m => ({
+    default: m.InvoiceConfirmationModal,
+  }))
+);
 
 interface CreateInvoiceViewProps {
   onSuccess: () => void;
@@ -81,24 +88,26 @@ const CreateInvoiceView: React.FC<CreateInvoiceViewProps> = ({ onSuccess }) => {
 
         {navigation.currentViewingInvoice ? (
           /* وضع استعراض وتعديل فاتورة سابقة بنظام الميزان */
-          <PreviousInvoiceView
-            invoiceId={navigation.currentViewingInvoice.id}
-            onClose={handleExitViewing}
-            onCopiedToNewInvoice={handleExitViewing}
-            isEditing={isEditingPrevious}
-            onEditingChange={setIsEditingPrevious}
-            editSaveTriggerRef={editSaveTriggerRef}
-            onInvoiceUpdated={info => {
-              const curr = navigation.currentViewingInvoice;
-              if (curr) {
-                navigation.setCurrentViewingInvoice({
-                  ...curr,
-                  party_name: info.partyName,
-                  total_amount: info.totalAmount,
-                });
-              }
-            }}
-          />
+          <Suspense fallback={<PageLoader />}>
+            <PreviousInvoiceView
+              invoiceId={navigation.currentViewingInvoice.id}
+              onClose={handleExitViewing}
+              onCopiedToNewInvoice={handleExitViewing}
+              isEditing={isEditingPrevious}
+              onEditingChange={setIsEditingPrevious}
+              editSaveTriggerRef={editSaveTriggerRef}
+              onInvoiceUpdated={info => {
+                const curr = navigation.currentViewingInvoice;
+                if (curr) {
+                  navigation.setCurrentViewingInvoice({
+                    ...curr,
+                    party_name: info.partyName,
+                    total_amount: info.totalAmount,
+                  });
+                }
+              }}
+            />
+          </Suspense>
         ) : (
           /* وضع تحرير الفاتورة الجديدة المفتوحة */
           <>
@@ -202,35 +211,39 @@ const CreateInvoiceView: React.FC<CreateInvoiceViewProps> = ({ onSuccess }) => {
       </div>
 
       {/* Interactive Confirmation Modal */}
-      <InvoiceConfirmationModal
-        isOpen={showConfirmModal}
-        onClose={() => {
-          setShowConfirmModal(false);
-        }}
-        onConfirm={() => {
-          executeSave(targetStatus);
-        }}
-        onConfirmAndWhatsApp={() => {
-          executeSave(targetStatus, { sendWhatsApp: true });
-        }}
-        isSubmitting={isPending}
-        mode="sale"
-        invoiceNumber={nextInvoiceNumber ?? undefined}
-        partyName={selectedCustomer?.name ?? 'عميل نقدي'}
-        invoiceType={invoiceType}
-        currency={currency}
-        exchangeRate={currency === 'SAR' ? 1 : exchangeRate || 1}
-        exchangeOperator={exchangeOperator}
-        cashboxName={cashboxName}
-        warehouseName={warehouseName}
-        items={confirmModalItems}
-        subtotal={summary.subtotal}
-        discount={summary.discountAmount}
-        tax={0}
-        total={summary.totalAmount}
-        paidAmount={invoiceType === 'credit' ? paidAmount : undefined}
-        notes={notes}
-      />
+      {showConfirmModal && (
+        <Suspense fallback={null}>
+          <InvoiceConfirmationModal
+            isOpen={showConfirmModal}
+            onClose={() => {
+              setShowConfirmModal(false);
+            }}
+            onConfirm={() => {
+              executeSave(targetStatus);
+            }}
+            onConfirmAndWhatsApp={() => {
+              executeSave(targetStatus, { sendWhatsApp: true });
+            }}
+            isSubmitting={isPending}
+            mode="sale"
+            invoiceNumber={nextInvoiceNumber ?? undefined}
+            partyName={selectedCustomer?.name ?? 'عميل نقدي'}
+            invoiceType={invoiceType}
+            currency={currency}
+            exchangeRate={currency === 'SAR' ? 1 : exchangeRate || 1}
+            exchangeOperator={exchangeOperator}
+            cashboxName={cashboxName}
+            warehouseName={warehouseName}
+            items={confirmModalItems}
+            subtotal={summary.subtotal}
+            discount={summary.discountAmount}
+            tax={0}
+            total={summary.totalAmount}
+            paidAmount={invoiceType === 'credit' ? paidAmount : undefined}
+            notes={notes}
+          />
+        </Suspense>
+      )}
     </>
   );
 };
