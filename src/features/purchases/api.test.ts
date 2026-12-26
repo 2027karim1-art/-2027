@@ -49,8 +49,8 @@ describe('purchasesApi.createSupplierPayment — treasury account resolution', (
   it('falls back to the first active cashbox linked to a ledger account', async () => {
     mockGetCashboxes.mockResolvedValue({
       data: [
-        { id: 'cb-1', account_id: 'acc-cashbox-1' },
-        { id: 'cb-2', account_id: 'acc-cashbox-2' },
+        { id: 'cb-1', account_id: 'acc-cashbox-1', currency_code: 'SAR' },
+        { id: 'cb-2', account_id: 'acc-cashbox-2', currency_code: 'SAR' },
       ],
       error: null,
     });
@@ -65,8 +65,8 @@ describe('purchasesApi.createSupplierPayment — treasury account resolution', (
   it('skips cashboxes that are not linked to a ledger account', async () => {
     mockGetCashboxes.mockResolvedValue({
       data: [
-        { id: 'cb-orphan', account_id: null },
-        { id: 'cb-good', account_id: 'acc-linked' },
+        { id: 'cb-orphan', account_id: null, currency_code: 'SAR' },
+        { id: 'cb-good', account_id: 'acc-linked', currency_code: 'SAR' },
       ],
       error: null,
     });
@@ -79,19 +79,19 @@ describe('purchasesApi.createSupplierPayment — treasury account resolution', (
 
   it('fails with an Arabic message when no treasury account can be resolved', async () => {
     mockGetCashboxes.mockResolvedValue({
-      data: [{ id: 'cb-orphan', account_id: null }],
+      data: [{ id: 'cb-orphan', account_id: null, currency_code: 'SAR' }],
       error: null,
     });
 
     await expect(
       purchasesApi.createSupplierPayment(basePayment(), 'comp-1', 'user-1')
-    ).rejects.toThrow(/لا يوجد صندوق نشط مرتبط بحساب/);
+    ).rejects.toThrow(/لا يوجد صندوق نشط بعملة SAR مرتبط بحساب/);
     expect(mockRpc).not.toHaveBeenCalled();
   });
 
   it('throws when the bond RPC fails instead of reporting a false success', async () => {
     mockGetCashboxes.mockResolvedValue({
-      data: [{ id: 'cb-1', account_id: 'acc-1' }],
+      data: [{ id: 'cb-1', account_id: 'acc-1', currency_code: 'SAR' }],
       error: null,
     });
     mockRpc.mockResolvedValue({
