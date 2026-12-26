@@ -6,7 +6,7 @@ import { useProductsPaginated } from './hooks/useProductsPaginated';
 import { useProductMutations } from './hooks/useProducts';
 import { useInventoryView } from './hooks/useInventoryView';
 import type { Product } from './types';
-import ProductDetailPane from './components/ProductDetailPane';
+const ProductDetailPane = lazy(() => import('./components/ProductDetailPane'));
 import MicroHeader from '../../ui/base/MicroHeader';
 
 const ProductDetailModal = lazy(() => import('./components/ProductDetailModal'));
@@ -247,11 +247,13 @@ const InventoryPage: React.FC = () => {
                         ✕
                       </button>
                     </div>
-                    <ProductDetailPane
-                      product={selectedProduct}
-                      onEdit={handleEdit}
-                      onDelete={handleDeleteProduct}
-                    />
+                    <Suspense fallback={null}>
+                      <ProductDetailPane
+                        product={selectedProduct}
+                        onEdit={handleEdit}
+                        onDelete={handleDeleteProduct}
+                      />
+                    </Suspense>
                   </div>
                 </div>
                 {/* Table/Grid — right side */}

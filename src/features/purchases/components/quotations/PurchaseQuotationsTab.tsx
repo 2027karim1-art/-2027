@@ -1,5 +1,5 @@
 /* eslint-disable max-lines-per-function, complexity */
-import { useCallback, useEffect, useMemo, useState, type FC } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState, type FC } from 'react';
 import { FileText, Loader2 } from 'lucide-react';
 import { purchaseQuotationsApi } from '../../api/quotationsApi';
 import { shipmentsApi } from '../../api/shipmentsApi';
@@ -7,15 +7,20 @@ import type { PurchaseQuotationShipment } from '../../types/shipment';
 import { useAuthStore } from '../../../auth/store';
 import { useFeedbackStore } from '../../../feedback/store';
 import { usePurchaseStore } from '../../store';
-import QuotationComparisonView from './QuotationComparisonView';
-import CreatePurchaseQuotationModal from './create/CreatePurchaseQuotationModal';
 import { QuotationGroupCard } from './QuotationGroupCard';
 import { DetailedQuotationsTable } from './DetailedQuotationsTable';
 import { PurchaseQuotationsHeader } from './PurchaseQuotationsHeader';
 import { ShipmentsKpiWidget } from './shipment/ShipmentsKpiWidget';
-import { PurchaseShipmentModal } from './shipment/PurchaseShipmentModal';
-import QuotationDetailsModal from '../../../sales/components/quotations/QuotationDetailsModal';
 import type { QuotationRowAction } from '../../../sales/components/quotations/QuotationActionIcons';
+
+const QuotationComparisonView = lazy(() => import('./QuotationComparisonView'));
+const CreatePurchaseQuotationModal = lazy(() => import('./create/CreatePurchaseQuotationModal'));
+const PurchaseShipmentModal = lazy(() =>
+  import('./shipment/PurchaseShipmentModal').then(m => ({ default: m.PurchaseShipmentModal }))
+);
+const QuotationDetailsModal = lazy(
+  () => import('../../../sales/components/quotations/QuotationDetailsModal')
+);
 import {
   groupQuotations,
   matchesSearch,
@@ -205,13 +210,21 @@ export const PurchaseQuotationsTab: FC<Props> = ({ onConvertToPurchase }) => {
       />
 
       {compareGroupId !== null && (
-        <QuotationComparisonView
-          rfqGroupId={compareGroupId}
-          onClose={() => {
-            setCompareGroupId(null);
-          }}
-          {...(onConvertToPurchase !== undefined ? { onConvertToPurchase } : {})}
-        />
+        <Suspense
+          fallback={
+            <div className="flex items-center justify-center py-6">
+              <Loader2 className="h-5 w-5 animate-spin text-violet-500" />
+            </div>
+          }
+        >
+          <QuotationComparisonView
+            rfqGroupId={compareGroupId}
+            onClose={() => {
+              setCompareGroupId(null);
+            }}
+            {...(onConvertToPurchase !== undefined ? { onConvertToPurchase } : {})}
+          />
+        </Suspense>
       )}
 
       {loading ? (
@@ -275,49 +288,51 @@ export const PurchaseQuotationsTab: FC<Props> = ({ onConvertToPurchase }) => {
         </div>
       )}
 
-      {/* نافذة تفاصيل العرض (طباعة / إكسل / مشاركة / تحويل لفاتورة) */}
-      {quotationAction !== null && (
-        <QuotationDetailsModal
-          quotationId={quotationAction.quotationId}
-          initialAction={quotationAction.action}
-          onClose={() => {
-            setQuotationAction(null);
-          }}
-          onRefresh={() => {
-            void fetchQuotations();
-          }}
-          {...(onConvertToPurchase !== undefined ? { onConvertToInvoice: onConvertToPurchase } : {})}
-        />
-      )}
+      <Suspense fallback={null}>
+        {/* نافذة تفاصيل العرض (طباعة / إكسل / مشاركة / تحويل لفاتورة) */}
+        {quotationAction !== null && (
+          <QuotationDetailsModal
+            quotationId={quotationAction.quotationId}
+            initialAction={quotationAction.action}
+            onClose={() => {
+              setQuotationAction(null);
+            }}
+            onRefresh={() => {
+              void fetchQuotations();
+            }}
+            {...(onConvertToPurchase !== undefined ? { onConvertToInvoice: onConvertToPurchase } : {})}
+          />
+        )}
 
-      {/* نافذة تتبع الشحنة البرية عبر مكاتب الشحن (خط صنعاء - المهرة) */}
-      {activeShipment !== null && (
-        <PurchaseShipmentModal
-          quotationId={activeShipment.quotationId}
-          quotationNumber={activeShipment.quotationNumber}
-          supplierName={activeShipment.supplierName}
-          onClose={() => {
-            setActiveShipment(null);
-          }}
-          onSuccess={() => {
-            void fetchQuotations();
-            void fetchShipments();
-          }}
-          onConvertToPurchase={handleConvertFromShipment}
-        />
-      )}
+        {/* نافذة تتبع الشحنة البرية عبر مكاتب الشحن (خط صنعاء - المهرة) */}
+        {activeShipment !== null && (
+          <PurchaseShipmentModal
+            quotationId={activeShipment.quotationId}
+            quotationNumber={activeShipment.quotationNumber}
+            supplierName={activeShipment.supplierName}
+            onClose={() => {
+              setActiveShipment(null);
+            }}
+            onSuccess={() => {
+              void fetchQuotations();
+              void fetchShipments();
+            }}
+            onConvertToPurchase={handleConvertFromShipment}
+          />
+        )}
 
-      {showCreateModal && (
-        <CreatePurchaseQuotationModal
-          onClose={() => {
-            setShowCreateModal(false);
-          }}
-          onSuccess={() => {
-            setShowCreateModal(false);
-            void fetchQuotations();
-          }}
-        />
-      )}
+        {showCreateModal && (
+          <CreatePurchaseQuotationModal
+            onClose={() => {
+              setShowCreateModal(false);
+            }}
+            onSuccess={() => {
+              setShowCreateModal(false);
+              void fetchQuotations();
+            }}
+          />
+        )}
+      </Suspense>
     </div>
   );
 };

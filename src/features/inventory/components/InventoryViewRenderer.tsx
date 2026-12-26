@@ -1,9 +1,10 @@
 import type React from 'react';
 import { Suspense, lazy } from 'react';
 import ProductExcelGrid from './ProductExcelGrid';
-import ProductMicroCard from './ProductMicroCard';
-import ProductDetailPane from './ProductDetailPane';
 import type { Product } from '../types';
+
+const ProductMicroCard = lazy(() => import('./ProductMicroCard'));
+const ProductDetailPane = lazy(() => import('./ProductDetailPane'));
 
 const TransfersView = lazy(() => import('./TransfersView'));
 const StockAuditView = lazy(() => import('./StockAuditView'));
@@ -172,15 +173,17 @@ const InventoryViewRenderer: React.FC<InventoryViewRendererProps> = ({
             </div>
             {selectedProduct && (
               <div className="animate-in slide-in-from-right-4 fade-in h-full min-h-0 overflow-hidden duration-300 lg:col-span-4">
-                <ProductDetailPane
-                  product={selectedProduct}
-                  onEdit={handleEdit}
-                  onDelete={deleteProduct}
-                  onClose={() => {
-                    setSelectedProduct(null);
-                  }}
-                  onMaximize={onMaximizeProduct}
-                />
+                <Suspense fallback={null}>
+                  <ProductDetailPane
+                    product={selectedProduct}
+                    onEdit={handleEdit}
+                    onDelete={deleteProduct}
+                    onClose={() => {
+                      setSelectedProduct(null);
+                    }}
+                    onMaximize={onMaximizeProduct}
+                  />
+                </Suspense>
               </div>
             )}
           </div>
@@ -205,9 +208,11 @@ const InventoryViewRenderer: React.FC<InventoryViewRendererProps> = ({
         </div>
       ) : (
         <div className="custom-scrollbar grid min-h-0 flex-1 auto-rows-max grid-cols-2 content-start gap-1.5 overflow-y-auto p-1.5 pb-16 sm:grid-cols-3 sm:gap-2.5 sm:p-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-          {products.map(p => (
-            <ProductMicroCard key={p.id} product={p} onClick={setSelectedProduct} />
-          ))}
+          <Suspense fallback={null}>
+            {products.map(p => (
+              <ProductMicroCard key={p.id} product={p} onClick={setSelectedProduct} />
+            ))}
+          </Suspense>
         </div>
       );
   }
