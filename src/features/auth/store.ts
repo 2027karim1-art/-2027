@@ -370,7 +370,7 @@ export const useAuthStore = create<AuthState>()(
                   if (!session.user?.id) return;
 
                   try {
-                    const profileResult = await authApi.getProfile(session.user.id);
+                    const profileResult = await authApi.getProfile(session.user.id, session.user);
                     const resolved = profileResult as unknown as
                       { data?: Record<string, unknown> } | Record<string, unknown>;
                     const profile = (

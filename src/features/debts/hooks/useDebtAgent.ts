@@ -23,6 +23,7 @@ export const useDebtAgent = () => {
     queryFn: () => debtAgentService.getTelemetry(companyId ?? '', branchId),
     enabled: Boolean(companyId),
     refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
   });
 
   const feedQuery = useQuery<AgentActivityItem[]>({
@@ -30,6 +31,7 @@ export const useDebtAgent = () => {
     queryFn: () => debtAgentService.getActivityFeed(companyId ?? '', 30, branchId),
     enabled: Boolean(companyId),
     refetchInterval: 45_000,
+    refetchIntervalInBackground: false,
   });
 
   const queueQuery = useQuery<AgentQueueItem[]>({
@@ -37,6 +39,7 @@ export const useDebtAgent = () => {
     queryFn: () => debtAgentService.getUpcomingQueue(companyId ?? '', branchId),
     enabled: Boolean(companyId),
     refetchInterval: 45_000,
+    refetchIntervalInBackground: false,
   });
 
   const toggleAutonomous = useMutation({

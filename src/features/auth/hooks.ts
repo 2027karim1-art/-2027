@@ -109,7 +109,7 @@ export const useLogin = () => {
       if (loginError) throw loginError;
 
       if (data.user) {
-        const { data: profile, isAborted } = await authApi.getProfile(data.user.id);
+        const { data: profile, isAborted } = await authApi.getProfile(data.user.id, data.user);
 
         if (isAborted) {
           // Profile fetch was cancelled/timed out (rare, concurrent

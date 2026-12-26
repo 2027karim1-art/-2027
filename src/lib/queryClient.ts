@@ -51,6 +51,11 @@ const NO_RETRY_FRAGMENTS = [
   'timeout',
   'gateway',
   'service unavailable',
+  'failed to fetch',
+  'circuit open',
+  'err_name_not_resolved',
+  'err_network_changed',
+  'err_connection_',
 ] as const;
 
 export const shouldRetryQuery = (

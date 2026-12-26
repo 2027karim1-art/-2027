@@ -26,7 +26,10 @@ import type {
  */
 const healStaleCompanyId = async (user: AuthUser): Promise<void> => {
   try {
-    const profile = await authApi.getProfile(user.id);
+    const profile = await authApi.getProfile(user.id, {
+      email: user.email,
+      user_metadata: { full_name: user.full_name, avatar_url: user.avatar_url },
+    });
     const freshUser = profile.data as AuthUser | null;
     if (freshUser !== null && freshUser.company_id !== user.company_id) {
       logger.warn(
