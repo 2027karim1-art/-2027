@@ -91,6 +91,7 @@ const LedgerView: React.FC<Props> = ({ dateRange, accountId, showAccountSelector
   const urlAccountId = searchParams.get('accountId') ?? '';
   const { data: accounts } = useAccounts();
   const [internalAccountId, setInternalAccountId] = useState<string>(urlAccountId);
+  const [selectedCurrency, setSelectedCurrency] = useState<string>('ALL');
 
   useEffect(() => {
     if (urlAccountId) {
@@ -104,6 +105,10 @@ const LedgerView: React.FC<Props> = ({ dateRange, accountId, showAccountSelector
     accountId !== null && accountId !== undefined && accountId !== ''
       ? accountId
       : internalAccountId;
+
+  useEffect(() => {
+    setSelectedCurrency('ALL');
+  }, [effectiveAccountId]);
 
   const { data: ledger, isLoading } = useLedger(
     effectiveAccountId || null,
@@ -121,10 +126,67 @@ const LedgerView: React.FC<Props> = ({ dateRange, accountId, showAccountSelector
     [accounts, effectiveAccountId]
   );
 
-  const { tableData, lastLedgerEntry } = React.useMemo(() => {
-    const rows = ledger ?? [];
+  const availableCurrencies = React.useMemo(() => {
+    const map = new Map<string, { code: string; count: number; net: number }>();
+    for (const row of ledger ?? []) {
+      const code = (row.currency_code || selectedAccountCurrency || 'SAR').toUpperCase();
+      const prev = map.get(code) ?? { code, count: 0, net: 0 };
+      const isDebit = (row.debit_amount || 0) >= (row.credit_amount || 0);
+      const baseDelta = (row.debit_amount || 0) - (row.credit_amount || 0);
+      const hasForeign =
+        code !== 'SAR' &&
+        row.foreign_amount !== null &&
+        row.foreign_amount !== undefined &&
+        row.foreign_amount !== 0;
+      const delta = hasForeign
+        ? isDebit
+          ? magnitude(row.foreign_amount ?? 0)
+          : -magnitude(row.foreign_amount ?? 0)
+        : baseDelta;
+      prev.count += 1;
+      prev.net += delta;
+      map.set(code, prev);
+    }
+    return Array.from(map.values()).sort((a, b) => a.code.localeCompare(b.code));
+  }, [ledger, selectedAccountCurrency]);
+
+  const { tableData, lastLedgerEntry, activeRows } = React.useMemo(() => {
+    const allRows = ledger ?? [];
+    const rows =
+      selectedCurrency === 'ALL'
+        ? allRows
+        : (() => {
+            const filtered = allRows.filter(
+              r => (r.currency_code || selectedAccountCurrency || 'SAR').toUpperCase() === selectedCurrency
+            );
+            let runningBase = 0;
+            let runningForeign = 0;
+            return filtered.map(r => {
+              const baseDelta = (r.debit_amount || 0) - (r.credit_amount || 0);
+              const isDebit = (r.debit_amount || 0) >= (r.credit_amount || 0);
+              const hasForeign =
+                selectedCurrency !== 'SAR' &&
+                r.foreign_amount !== null &&
+                r.foreign_amount !== undefined &&
+                r.foreign_amount !== 0;
+              const foreignDelta = hasForeign
+                ? isDebit
+                  ? magnitude(r.foreign_amount ?? 0)
+                  : -magnitude(r.foreign_amount ?? 0)
+                : baseDelta;
+              runningBase += baseDelta;
+              runningForeign += foreignDelta;
+              return {
+                ...r,
+                balance: runningBase,
+                foreign_balance: runningForeign,
+              };
+            });
+          })();
+
     if (
       rows.length === 0 &&
+      selectedCurrency === 'ALL' &&
       selectedAccount &&
       (Math.abs(effectiveAccountBalance.balance) > 0.001 ||
         Math.abs(effectiveAccountBalance.foreignBalance) > 0.001)
@@ -143,12 +205,12 @@ const LedgerView: React.FC<Props> = ({ dateRange, accountId, showAccountSelector
         exchange_rate: 1,
         foreign_amount: 0,
       };
-      return { tableData: [synthetic], lastLedgerEntry: synthetic };
+      return { tableData: [synthetic], lastLedgerEntry: synthetic, activeRows: [synthetic] };
     }
 
     const { ordered, closingEntry } = orderLedgerRowsNewestFirst(rows);
-    return { tableData: ordered, lastLedgerEntry: closingEntry };
-  }, [ledger, selectedAccount, effectiveAccountBalance, dateRange.from]);
+    return { tableData: ordered, lastLedgerEntry: closingEntry, activeRows: rows };
+  }, [ledger, selectedCurrency, selectedAccount, selectedAccountCurrency, effectiveAccountBalance, dateRange.from]);
 
   const columns = [
     {
@@ -316,21 +378,60 @@ const LedgerView: React.FC<Props> = ({ dateRange, accountId, showAccountSelector
             placeholder="-- اختر حساباً لعرض كشف الحساب --"
             className="flex-1"
           />
-          {effectiveAccountId && ledger && ledger.length > 0 && (
+          {effectiveAccountId && activeRows.length > 0 && (
             <ShareButton
               size="sm"
               showLabel
               eventType="ledger"
-              title={`مشاركة كشف حساب ${selectedAccountName}`}
-              message={`📒 دفتر الأستاذ - كشف حساب\n━━━━━━━━━━━━━━\n📋 الحساب: ${selectedAccountName} (${selectedAccountCode})\n📗 إجمالي المدين: ${formatCurrency(ledger.reduce((s: number, r: LedgerEntry) => s + r.debit_amount, 0))}\n📕 إجمالي الدائن: ${formatCurrency(ledger.reduce((s: number, r: LedgerEntry) => s + r.credit_amount, 0))}\n💰 الرصيد النهائي: ${
-                selectedAccountCurrency !== '' &&
-                selectedAccountCurrency !== 'SAR' &&
-                lastLedgerEntry?.foreign_balance !== undefined
-                  ? `${formatCurrency(lastLedgerEntry.foreign_balance, selectedAccountCurrency)} (≈ ${formatCurrency(lastLedgerEntry.balance, 'SAR')})`
-                  : formatCurrency(lastLedgerEntry?.balance ?? 0)
+              title={`مشاركة كشف حساب ${selectedAccountName}${selectedCurrency !== 'ALL' ? ` - ${selectedCurrency}` : ''}`}
+              message={`📒 دفتر الأستاذ - كشف حساب${selectedCurrency !== 'ALL' ? ` (${selectedCurrency})` : ''}\n━━━━━━━━━━━━━━\n📋 الحساب: ${selectedAccountName} (${selectedAccountCode})\n📗 إجمالي المدين: ${formatCurrency(activeRows.reduce((s: number, r: LedgerEntry) => s + r.debit_amount, 0))}\n📕 إجمالي الدائن: ${formatCurrency(activeRows.reduce((s: number, r: LedgerEntry) => s + r.credit_amount, 0))}\n💰 الرصيد النهائي: ${
+                selectedCurrency !== 'ALL' && selectedCurrency !== 'SAR' && lastLedgerEntry?.foreign_balance !== undefined
+                  ? `${formatCurrency(lastLedgerEntry.foreign_balance, selectedCurrency)} (≈ ${formatCurrency(lastLedgerEntry.balance, 'SAR')})`
+                  : selectedCurrency === 'ALL' &&
+                      selectedAccountCurrency !== '' &&
+                      selectedAccountCurrency !== 'SAR' &&
+                      lastLedgerEntry?.foreign_balance !== undefined
+                    ? `${formatCurrency(lastLedgerEntry.foreign_balance, selectedAccountCurrency)} (≈ ${formatCurrency(lastLedgerEntry.balance, 'SAR')})`
+                    : formatCurrency(lastLedgerEntry?.balance ?? 0)
               }\n📅 الفترة: من ${dateRange.from} إلى ${dateRange.to}`}
             />
           )}
+        </div>
+      )}
+
+      {effectiveAccountId && !isLoading && availableCurrencies.length > 1 && (
+        <div className="no-print flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-2 shadow-sm">
+          <span className="ml-1 text-[11px] font-black text-[var(--app-text-secondary)]">
+            فصل حسب العملة:
+          </span>
+          <button
+            type="button"
+            onClick={() => setSelectedCurrency('ALL')}
+            className={`rounded-lg px-2.5 py-1 text-[11px] font-black transition-colors ${
+              selectedCurrency === 'ALL'
+                ? 'bg-blue-600 text-white shadow-xs'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+            }`}
+          >
+            الكل ({(ledger ?? []).length})
+          </button>
+          {availableCurrencies.map(curr => (
+            <button
+              key={curr.code}
+              type="button"
+              onClick={() => setSelectedCurrency(curr.code)}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-black transition-colors ${
+                selectedCurrency === curr.code
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200'
+              }`}
+            >
+              <span>{curr.code}</span>
+              <span className="font-mono text-[10px] opacity-85" dir="ltr">
+                ({curr.count}) · {formatCurrency(magnitude(curr.net), curr.code)}
+              </span>
+            </button>
+          ))}
         </div>
       )}
 
@@ -345,7 +446,7 @@ const LedgerView: React.FC<Props> = ({ dateRange, accountId, showAccountSelector
               columns={columns}
               data={tableData}
               resizeStorageKey="ledger_account_statement"
-              title={`كشف حساب: ${selectedAccountName} (${selectedAccountCode})`}
+              title={`كشف حساب: ${selectedAccountName} (${selectedAccountCode})${selectedCurrency !== 'ALL' ? ` — ${selectedCurrency}` : ''}`}
               colorTheme="blue"
             />
           </div>
