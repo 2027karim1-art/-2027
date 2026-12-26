@@ -70,11 +70,7 @@ export const broadcastCrossBranchActivity = async (
     // Mark as processed locally before sending to prevent self-echo
     processedEventIds.set(activity.id, Date.now());
 
-    await channel.send({
-      type: 'broadcast',
-      event: 'branch_activity',
-      payload: activity,
-    });
+    await channel.httpSend('branch_activity', activity);
   } catch (err) {
     logger.warn('CrossBranchActivity', 'Failed to broadcast activity', err);
   }

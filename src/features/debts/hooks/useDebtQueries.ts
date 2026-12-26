@@ -95,7 +95,9 @@ const useDebtQuery = <T>({
         ? previousData
         : undefined;
     },
-    ...(refetchInterval !== undefined ? { refetchInterval } : {}),
+    ...(refetchInterval !== undefined
+      ? { refetchInterval, refetchIntervalInBackground: false }
+      : {}),
   });
 };
 

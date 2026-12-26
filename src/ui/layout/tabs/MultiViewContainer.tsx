@@ -7,7 +7,7 @@
  * @module ui/layout/tabs/MultiViewContainer
  */
 
-import React, { useRef, useMemo } from 'react';
+import React, { useRef, useMemo, useEffect } from 'react';
 import { useOutlet, useLocation } from 'react-router-dom';
 import { useWorkspaceTabStore, type WorkspaceTab } from '../../../core/store/workspaceTabStore';
 import { useBreakpoint } from '../../../lib/hooks/useBreakpoint';
@@ -108,11 +108,23 @@ function areTabPanelPropsEqual(prevProps: TabPanelProps, nextProps: TabPanelProp
 
 /** Memoized panel: hidden tabs must never re-render with the container. */
 const TabPanel = React.memo(function TabPanel({ tabId, isActive, children }: TabPanelProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isActive && panelRef.current?.contains(document.activeElement)) {
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+    }
+  }, [isActive]);
+
   return (
     <div
+      ref={panelRef}
       id={`tabpanel-${tabId.replace(/[^a-zA-Z0-9_-]/g, '_')}`}
       role="tabpanel"
       aria-hidden={!isActive}
+      inert={!isActive}
       className={cn('h-full min-h-0 w-full flex-1 flex-col', isActive ? 'flex' : 'hidden')}
       style={{ display: isActive ? 'flex' : 'none' }}
     >

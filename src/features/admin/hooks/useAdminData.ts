@@ -20,6 +20,7 @@ export const usePlatformMetrics = () => {
     queryKey: ['admin_platform_metrics'],
     queryFn: () => adminService.getMetrics(),
     refetchInterval: 60000, // Refresh every minute
+    refetchIntervalInBackground: false,
   });
 };
 
@@ -50,6 +51,7 @@ export const useServiceTelemetry = () => {
     queryKey: ['admin_service_telemetry'],
     queryFn: () => adminService.getServiceTelemetry(),
     refetchInterval: 60000,
+    refetchIntervalInBackground: false,
   });
 };
 
