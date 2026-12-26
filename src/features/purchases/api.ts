@@ -248,7 +248,7 @@ export const purchasesApi = {
       .from('invoices')
       .select(
         `
-      *, party:party_id(*), invoice_items(*, product:products(id, name_ar, sku, part_number))
+      *, party:party_id(*), invoice_items(*, product:products(id, name_ar, sku, part_number, brand))
     `
       )
       .eq('id', purchaseId);

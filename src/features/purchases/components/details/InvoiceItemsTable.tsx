@@ -50,7 +50,7 @@ const SheetRibbon: React.FC<SheetRibbonProps> = ({ itemsCount, searchQuery, onSe
         onChange={e => {
           onSearchChange(e.target.value);
         }}
-        placeholder="بحث في الأصناف أو SKU..."
+        placeholder="بحث بالاسم أو SKU أو رقم القطعة أو الشركة..."
         className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-3 pr-8 text-xs font-bold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
       />
     </div>
@@ -123,11 +123,14 @@ const TableRowItem: React.FC<TableRowItemProps> = ({
   const sku = getItemSku(item.product);
   const name = getItemName(item);
   const isEven = index % 2 === 0;
-  const partNumber = item.product?.part_number;
-  const brand = item.product?.brand;
-  const hasDistinctPart =
-    typeof partNumber === 'string' && partNumber.length > 0 && partNumber !== sku;
-  const hasBrand = typeof brand === 'string' && brand.length > 0;
+  const partNumber =
+    typeof item.product?.part_number === 'string' && item.product.part_number.trim().length > 0
+      ? item.product.part_number.trim()
+      : '---';
+  const brand =
+    typeof item.product?.brand === 'string' && item.product.brand.trim().length > 0
+      ? item.product.brand.trim()
+      : '---';
 
   return (
     <tr
@@ -139,12 +142,17 @@ const TableRowItem: React.FC<TableRowItemProps> = ({
         {index + 1}
       </td>
       <SkuCell sku={sku} copiedSku={copiedSku} onCopySku={onCopySku} />
+      <td
+        className="border-l border-slate-200 px-3 py-2 text-center font-mono font-bold text-slate-700 dark:border-slate-700 dark:text-slate-300"
+        dir="ltr"
+      >
+        {partNumber}
+      </td>
+      <td className="border-l border-slate-200 px-3 py-2 text-center font-sans font-bold text-slate-700 dark:border-slate-700 dark:text-slate-300">
+        {brand}
+      </td>
       <td className="border-l border-slate-200 px-4 py-2 text-right font-sans dark:border-slate-700">
         <p className="font-bold text-slate-900 dark:text-slate-100">{name}</p>
-        <div className="flex items-center gap-2 text-[10px] text-slate-400">
-          {hasDistinctPart && <span>رقم القطعة: {partNumber}</span>}
-          {hasBrand && <span>• الماركة: {brand}</span>}
-        </div>
       </td>
       <td
         className="border-l border-slate-200 px-3 py-2 text-center font-bold text-blue-600 dark:border-slate-700 dark:text-blue-400"
@@ -178,22 +186,28 @@ const TableHeader: React.FC = () => (
   <thead>
     <tr className="select-none border-b border-slate-300 bg-slate-200/90 font-mono text-[10px] text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
       <th className="w-10 border-l border-slate-300 bg-slate-300/60 py-1 text-center dark:border-slate-700 dark:bg-slate-950"></th>
-      <th className="w-36 border-l border-slate-300 px-3 py-1 text-center dark:border-slate-700">
+      <th className="w-32 border-l border-slate-300 px-3 py-1 text-center dark:border-slate-700">
         A
       </th>
-      <th className="min-w-[220px] border-l border-slate-300 px-4 py-1 text-center dark:border-slate-700">
+      <th className="w-36 border-l border-slate-300 px-3 py-1 text-center dark:border-slate-700">
         B
       </th>
-      <th className="w-24 border-l border-slate-300 px-3 py-1 text-center dark:border-slate-700">
+      <th className="w-32 border-l border-slate-300 px-3 py-1 text-center dark:border-slate-700">
         C
       </th>
-      <th className="w-28 border-l border-slate-300 px-3 py-1 text-center dark:border-slate-700">
+      <th className="min-w-[200px] border-l border-slate-300 px-4 py-1 text-center dark:border-slate-700">
         D
       </th>
       <th className="w-24 border-l border-slate-300 px-3 py-1 text-center dark:border-slate-700">
         E
       </th>
-      <th className="w-32 px-3 py-1 text-center">F</th>
+      <th className="w-28 border-l border-slate-300 px-3 py-1 text-center dark:border-slate-700">
+        F
+      </th>
+      <th className="w-24 border-l border-slate-300 px-3 py-1 text-center dark:border-slate-700">
+        G
+      </th>
+      <th className="w-32 px-3 py-1 text-center">H</th>
     </tr>
     <tr className="border-b-2 border-slate-300 bg-slate-100 text-[11px] font-black text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
       <th className="border-l border-slate-300 bg-slate-200/60 py-2.5 text-center font-mono dark:border-slate-700 dark:bg-slate-900">
@@ -201,6 +215,12 @@ const TableHeader: React.FC = () => (
       </th>
       <th className="border-l border-slate-300 px-3 py-2.5 text-center dark:border-slate-700">
         رمز الصنف (SKU)
+      </th>
+      <th className="border-l border-slate-300 px-3 py-2.5 text-center dark:border-slate-700">
+        رقم القطعة
+      </th>
+      <th className="border-l border-slate-300 px-3 py-2.5 text-center dark:border-slate-700">
+        الشركة الصانعة
       </th>
       <th className="border-l border-slate-300 px-4 py-2.5 text-right dark:border-slate-700">
         بيان الصنف والوصف
@@ -239,7 +259,10 @@ const TableFooter: React.FC<TableFooterProps> = ({
       <td className="border-l border-slate-300 bg-slate-300/80 px-2 py-2 text-center font-mono font-black text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400">
         Σ
       </td>
-      <td className="border-l border-slate-300 px-3 py-2 font-bold text-slate-700 dark:border-slate-700 dark:text-slate-300">
+      <td
+        colSpan={3}
+        className="border-l border-slate-300 px-3 py-2 font-bold text-slate-700 dark:border-slate-700 dark:text-slate-300"
+      >
         إجمالي الورقة ({itemsLength} صنف)
       </td>
       <td className="border-l border-slate-300 px-4 py-2 font-bold text-slate-500 dark:border-slate-700 dark:text-slate-400">
@@ -343,7 +366,7 @@ const TableBody: React.FC<TableBodyProps> = ({
     ))}
     {filteredItems.length === 0 && (
       <tr>
-        <td colSpan={7} className="py-10 text-center text-xs font-bold text-slate-400">
+        <td colSpan={9} className="py-10 text-center text-xs font-bold text-slate-400">
           لا توجد أصناف مطابقة لعملية البحث الحالية
         </td>
       </tr>
@@ -372,7 +395,7 @@ export const InvoiceItemsTable: React.FC<InvoiceItemsTableProps> = ({
       />
 
       <div className="custom-scrollbar overflow-x-auto">
-        <table className="w-full min-w-[620px] border-collapse text-right font-sans text-xs sm:min-w-full">
+        <table className="w-full min-w-[820px] border-collapse text-right font-sans text-xs sm:min-w-full">
           <TableHeader />
           <TableBody
             filteredItems={filteredItems}

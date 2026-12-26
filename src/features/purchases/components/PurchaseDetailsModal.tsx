@@ -209,7 +209,9 @@ export const PurchaseDetailsModal: React.FC<PurchaseDetailsModalProps> = ({
       item =>
         item.product?.name_ar?.toLowerCase().includes(q) ||
         (item.description && item.description.toLowerCase().includes(q)) ||
-        item.product?.sku?.toLowerCase().includes(q)
+        item.product?.sku?.toLowerCase().includes(q) ||
+        item.product?.part_number?.toLowerCase().includes(q) ||
+        item.product?.brand?.toLowerCase().includes(q)
     );
   }, [invoice?.invoice_items, searchQuery]);
 
