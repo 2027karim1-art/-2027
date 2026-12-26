@@ -1,6 +1,7 @@
 import React from 'react';
 import type { UseFormRegister, UseFormWatch, UseFormSetValue } from 'react-hook-form';
 import type { ProductFormData } from '../../types';
+import { PRODUCT_UNIT_OPTIONS } from '../../schema';
 import { Layers } from 'lucide-react';
 import { cn } from '../../../../core/utils';
 import { useInventoryCategories } from '../../hooks/index';
@@ -41,23 +42,22 @@ const ProductCategory: React.FC<Props> = ({ register, watch, setValue }) => {
 
       <div>
         <label className="block text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest mb-1.5 px-1">{t('selling_unit')}</label>
-        <div className="flex h-[42px] bg-gray-100 dark:bg-slate-800 p-1 rounded-xl border dark:border-slate-700">
-          <button
-            type="button"
-            onClick={() => { setValue('unit', 'piece'); }}
-            className={cn(
-              "flex-1 rounded-lg text-[10px] font-bold transition-all",
-              currentUnit === 'piece' ? "bg-white dark:bg-slate-600 text-blue-600 shadow-sm" : "text-gray-400"
-            )}
-          >{t('piece')}</button>
-          <button
-            type="button"
-            onClick={() => { setValue('unit', 'set'); }}
-            className={cn(
-              "flex-1 rounded-lg text-[10px] font-bold transition-all",
-              currentUnit === 'set' ? "bg-white dark:bg-slate-600 text-blue-600 shadow-sm" : "text-gray-400"
-            )}
-          >{t('set')}</button>
+        <div className="grid grid-cols-3 gap-1.5 rounded-xl border bg-gray-100 p-1.5 dark:border-slate-700 dark:bg-slate-800 sm:grid-cols-5">
+          {PRODUCT_UNIT_OPTIONS.map(opt => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => { setValue('unit', opt.value); }}
+              className={cn(
+                'rounded-lg px-2 py-1.5 text-[11px] font-bold transition-all',
+                currentUnit === opt.value
+                  ? 'bg-white text-blue-600 shadow-sm dark:bg-slate-600 dark:text-blue-300'
+                  : 'text-gray-500 hover:bg-white/60 dark:text-slate-400 dark:hover:bg-slate-700/60'
+              )}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
       </div>
     </div>

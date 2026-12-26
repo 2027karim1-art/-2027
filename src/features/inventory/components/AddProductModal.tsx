@@ -4,7 +4,7 @@ import type { Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Save, Zap, ShieldCheck, Package, DollarSign, Box } from 'lucide-react';
 import type { ProductFormData, Product } from '../types';
-import { productFormSchema } from '../schema';
+import { productFormSchema, normalizeProductUnit } from '../schema';
 import Modal from '../../../ui/base/Modal';
 import Button from '../../../ui/base/Button';
 import { useTranslation } from '../../../lib/hooks/useTranslation';
@@ -74,7 +74,7 @@ const AddProductModal: React.FC<Props> = ({
     if (!isOpen) return;
 
     if (initialData) {
-      const normalizedUnit = initialData.unit === 'set' ? 'set' : 'piece';
+      const normalizedUnit = normalizeProductUnit(initialData.unit);
       const rawAlternatives =
         initialData.alternative_numbers ??
         (Array.isArray(initialData.alternatives) && initialData.alternatives.length > 0

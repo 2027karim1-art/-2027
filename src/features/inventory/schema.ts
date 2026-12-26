@@ -10,6 +10,33 @@ const numericStringOrNumber = z
     return parseNumberFlexible(val);
   });
 
+export const PRODUCT_UNIT_OPTIONS = [
+  { value: 'piece', label: 'حبة' },
+  { value: 'set', label: 'طقم' },
+  { value: 'carton', label: 'كرتون' },
+  { value: 'pack', label: 'بكت' },
+  { value: 'kg', label: 'كيلو' },
+  { value: 'meter', label: 'متر' },
+  { value: 'liter', label: 'لتر' },
+  { value: 'box', label: 'علبة' },
+  { value: 'dozen', label: 'درزن' },
+] as const;
+
+export type ProductUnit = (typeof PRODUCT_UNIT_OPTIONS)[number]['value'];
+
+export const normalizeProductUnit = (raw?: string | null): ProductUnit => {
+  const val = (raw ?? '').trim().toLowerCase();
+  if (val === 'set' || val.includes('طقم')) return 'set';
+  if (val === 'carton' || val.includes('كرتون')) return 'carton';
+  if (val === 'pack' || val.includes('بكت') || val.includes('باكت')) return 'pack';
+  if (val === 'kg' || val.includes('كيلو')) return 'kg';
+  if (val === 'meter' || val === 'm' || val.includes('متر')) return 'meter';
+  if (val === 'liter' || val === 'l' || val.includes('لتر')) return 'liter';
+  if (val === 'box' || val.includes('علب')) return 'box';
+  if (val === 'dozen' || val.includes('درزن')) return 'dozen';
+  return 'piece';
+};
+
 export const productFormSchema = z.object({
   name: z
     .string()
@@ -38,7 +65,10 @@ export const productFormSchema = z.object({
   stock_quantity: numericStringOrNumber.optional(),
   location: z.string().optional().nullable(),
   unit: z
-    .union([z.enum(['piece', 'set']), z.string()])
+    .union([
+      z.enum(['piece', 'set', 'carton', 'pack', 'kg', 'meter', 'liter', 'box', 'dozen']),
+      z.string(),
+    ])
     .optional()
     .default('piece'),
   category: z.string().optional(),

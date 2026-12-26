@@ -221,7 +221,7 @@ export interface ProductFormData {
   min_stock_level?: number | string | null | undefined;
   stock_quantity?: number | string | null | undefined;
   location?: string | null | undefined;
-  unit?: 'piece' | 'set' | undefined;
+  unit?: 'piece' | 'set' | 'carton' | 'pack' | 'kg' | 'meter' | 'liter' | 'box' | 'dozen' | string | undefined;
   category?: string | undefined;
   is_core?: boolean | undefined;
   item_type?: 'stock' | 'service' | undefined;
