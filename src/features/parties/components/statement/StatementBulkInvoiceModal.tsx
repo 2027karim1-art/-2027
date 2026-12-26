@@ -89,6 +89,13 @@ export const StatementBulkInvoiceModal: React.FC<StatementBulkInvoiceModalProps>
     return Array.from(map.entries());
   }, [selectedInvoices]);
 
+  const hasYerSource = useMemo(
+    () => selectedInvoices.some(inv => String(inv.currency || 'SAR').toUpperCase() === 'YER'),
+    [selectedInvoices]
+  );
+
+  const needsExchangeRate = targetCurrency === 'YER' || hasYerSource;
+
   const hasMixedPaymentMethods = useMemo(() => {
     const methods = new Set(
       selectedInvoices.map(inv => (inv.payment_method === 'cash' ? 'cash' : 'credit'))
@@ -113,17 +120,18 @@ export const StatementBulkInvoiceModal: React.FC<StatementBulkInvoiceModalProps>
       setErrorMessage('يجب تحديد فاتورتي مبيعات على الأقل لإجراء الدمج.');
       return;
     }
-    if (targetCurrency === 'YER' && (!Number.isFinite(exchangeRateDisplay) || exchangeRateDisplay <= 1)) {
-      setErrorMessage('يرجى إدخال سعر صرف صالح للريال اليمني (أكبر من 1).');
+    if (needsExchangeRate && (!Number.isFinite(exchangeRateDisplay) || exchangeRateDisplay <= 1)) {
+      setErrorMessage('يرجى إدخال سعر صرف صالح (أكبر من 1، مثال: 425 أو 450 أو 530).');
       return;
     }
 
     try {
+      const effectiveRate = needsExchangeRate ? exchangeRateDisplay : 1;
       if (isMerge) {
         await mergeMutation.mutateAsync({
           invoiceIds,
           targetCurrency,
-          exchangeRate: targetCurrency === 'SAR' ? 1 : exchangeRateDisplay,
+          exchangeRate: effectiveRate,
           targetDate: targetDate || undefined,
           notes: notes.trim() || undefined,
           combineDuplicateProducts,
@@ -132,7 +140,7 @@ export const StatementBulkInvoiceModal: React.FC<StatementBulkInvoiceModalProps>
         await convertCurrencyMutation.mutateAsync({
           invoiceIds,
           targetCurrency,
-          exchangeRate: targetCurrency === 'SAR' ? 1 : exchangeRateDisplay,
+          exchangeRate: effectiveRate,
         });
       }
       onSuccess();
@@ -243,7 +251,11 @@ export const StatementBulkInvoiceModal: React.FC<StatementBulkInvoiceModalProps>
                   type="button"
                   onClick={() => {
                     setTargetCurrency('SAR');
-                    setExchangeRateDisplay(1);
+                    if (!hasYerSource) {
+                      setExchangeRateDisplay(1);
+                    } else if (!Number.isFinite(exchangeRateDisplay) || exchangeRateDisplay <= 1) {
+                      setExchangeRateDisplay(defaultYerRate);
+                    }
                   }}
                   className={cn(
                     'flex-1 rounded-md py-1.5 text-xs font-black transition-colors',
@@ -258,7 +270,9 @@ export const StatementBulkInvoiceModal: React.FC<StatementBulkInvoiceModalProps>
                   type="button"
                   onClick={() => {
                     setTargetCurrency('YER');
-                    setExchangeRateDisplay(defaultYerRate);
+                    if (!Number.isFinite(exchangeRateDisplay) || exchangeRateDisplay <= 1) {
+                      setExchangeRateDisplay(defaultYerRate);
+                    }
                   }}
                   className={cn(
                     'flex-1 rounded-md py-1.5 text-xs font-black transition-colors',
@@ -272,19 +286,28 @@ export const StatementBulkInvoiceModal: React.FC<StatementBulkInvoiceModalProps>
               </div>
             </div>
 
-            {targetCurrency === 'YER' && (
+            {needsExchangeRate && (
               <div>
                 <label className="mb-1.5 block text-xs font-bold text-[var(--app-text-secondary)]">
-                  سعر الصرف (1 ر.س = ر.ي)
+                  {targetCurrency === 'SAR'
+                    ? 'سعر صرف التحويل من ر.ي إلى ر.س (1 ر.س = ر.ي)'
+                    : 'سعر الصرف (1 ر.س = ر.ي)'}
                 </label>
                 <input
                   type="number"
-                  min={2}
+                  min={1.01}
                   step="any"
                   value={exchangeRateDisplay}
                   onChange={e => setExchangeRateDisplay(Number(e.target.value))}
                   className="w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-3 py-1.5 text-center font-mono text-xs font-black text-[var(--app-text)] focus:border-blue-500 focus:outline-none"
                 />
+                {Number.isFinite(exchangeRateDisplay) && exchangeRateDisplay > 1 && (
+                  <p className="mt-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400" dir="ltr">
+                    {targetCurrency === 'SAR'
+                      ? `${Math.round(100 * exchangeRateDisplay).toLocaleString()} YER → 100.00 SAR`
+                      : `100.00 SAR → ${Math.round(100 * exchangeRateDisplay).toLocaleString()} YER`}
+                  </p>
+                )}
               </div>
             )}
 
