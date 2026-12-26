@@ -213,6 +213,7 @@ export const useRequisitionsController = () => {
       showNotification('error', 'المتصفح منع نافذة الطباعة — اسمح بالنوافذ المنبثقة أو استخدم تصدير PDF');
       return;
     }
+    printWindow.opener = null;
 
     const html = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">

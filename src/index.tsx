@@ -19,6 +19,35 @@ window.addEventListener('vite:preloadError', _event => {
   }
 });
 
+// --- Global crash hardening: capture uncaught async rejections and runtime errors ---
+window.addEventListener('unhandledrejection', event => {
+  const reason: unknown = event.reason;
+  const msg =
+    reason instanceof Error
+      ? reason.message
+      : typeof reason === 'string'
+        ? reason
+        : '';
+  const lower = msg.toLowerCase();
+  if (lower.includes('abort') || lower.includes('resizeobserver')) {
+    event.preventDefault();
+    return;
+  }
+  logger.error('UNHANDLED_REJECTION', 'Uncaught promise rejection', { message: msg || 'unknown' });
+});
+
+window.addEventListener('error', event => {
+  const msg = event.message ?? '';
+  if (msg.toLowerCase().includes('resizeobserver')) {
+    return;
+  }
+  logger.error('RUNTIME_ERROR', 'Uncaught window error', {
+    message: msg,
+    source: event.filename,
+    line: event.lineno,
+  });
+});
+
 interface SupabaseErrorBody {
   code?: string | undefined;
   message?: string | undefined;
