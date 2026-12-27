@@ -1202,41 +1202,7 @@ a:focus-visible {
     gap: 0.45rem;
   }
 
-  /* ضغط أحجام العناوين والنصوص الكبيرة لتلائم شاشات الهواتف بتوازن */
-  h1 {
-    font-size: 1rem;
-    line-height: 1.3;
-  }
-
-  h2 {
-    font-size: 0.9rem;
-    line-height: 1.3;
-  }
-
-  h3 {
-    font-size: 0.825rem;
-    line-height: 1.3;
-  }
-
-  .text-4xl {
-    font-size: 1.25rem;
-  }
-
-  .text-3xl {
-    font-size: 1.125rem;
-  }
-
-  .text-2xl {
-    font-size: 1rem;
-  }
-
-  .text-xl {
-    font-size: 0.925rem;
-  }
-
-  .text-5xl {
-    font-size: 1.375rem;
-  }
+  /* (أحجام الخطوط والعناوين موحّدة في القسم السفلي لتدرج بصري متسق على الهاتف) */
 
   /* مسافات متناسقة ومضغوطة لـ gap-3 / gap-2.5 و p-3.5 / p-3 / p-2.5 */
   .gap-3 {
@@ -1286,14 +1252,6 @@ a:focus-visible {
   .py-2\.5 {
     padding-top: 0.3125rem;
     padding-bottom: 0.3125rem;
-  }
-
-  .text-lg {
-    font-size: 0.875rem;
-  }
-
-  .text-base {
-    font-size: 0.8125rem;
   }
 
   .stat-card {
@@ -2933,11 +2891,69 @@ html:not(.dark) :is(table, .excel-cell-content, .printable-invoice-container, [d
     inset: -4px -2px;
   }
 
-  /* Smallest text classes stay crisp at 10px on phones without overpowering larger text. */
-  .text-\[9px\],
-  .text-\[10px\] {
-    font-size: 10px;
+  /* Unified compact mobile typography scale (fixes inverted px vs rem hierarchy on phones) */
+  .text-\[9px\] {
+    font-size: 8.5px;
     line-height: 1.3;
+  }
+  .text-\[10px\],
+  .text-\[10\.5px\] {
+    font-size: 9px;
+    line-height: 1.32;
+  }
+  .text-\[11px\],
+  .text-\[11\.5px\] {
+    font-size: 9.5px;
+    line-height: 1.35;
+  }
+  .text-xs,
+  .text-\[12px\] {
+    font-size: 9.75px;
+    line-height: 1.35;
+  }
+  .text-\[13px\] {
+    font-size: 10.5px;
+    line-height: 1.38;
+  }
+  .text-sm,
+  .text-\[14px\] {
+    font-size: 10.75px;
+    line-height: 1.38;
+  }
+  .text-base {
+    font-size: 11.25px;
+    line-height: 1.4;
+  }
+  h3,
+  .text-lg {
+    font-size: 11.75px;
+    line-height: 1.32;
+  }
+  h2,
+  .text-xl {
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+  h1,
+  .text-2xl {
+    font-size: 13.25px;
+    line-height: 1.28;
+  }
+  .text-3xl {
+    font-size: 14.5px;
+    line-height: 1.22;
+  }
+  .text-4xl {
+    font-size: 16px;
+    line-height: 1.18;
+  }
+  .text-5xl {
+    font-size: 17.5px;
+    line-height: 1.15;
+  }
+  .tracking-wider,
+  .tracking-widest {
+    letter-spacing: normal;
   }
 
   /* Chat launcher: smaller, translucent, and lifted above the bottom action bars
