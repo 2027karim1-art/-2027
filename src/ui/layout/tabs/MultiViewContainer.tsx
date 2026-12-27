@@ -7,7 +7,7 @@
  * @module ui/layout/tabs/MultiViewContainer
  */
 
-import React, { useRef, useMemo, useEffect } from 'react';
+import React, { useRef, useMemo, useLayoutEffect } from 'react';
 import { useOutlet, useLocation } from 'react-router-dom';
 import { useWorkspaceTabStore, type WorkspaceTab } from '../../../core/store/workspaceTabStore';
 import { useBreakpoint } from '../../../lib/hooks/useBreakpoint';
@@ -110,7 +110,7 @@ function areTabPanelPropsEqual(prevProps: TabPanelProps, nextProps: TabPanelProp
 const TabPanel = React.memo(function TabPanel({ tabId, isActive, children }: TabPanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isActive && panelRef.current?.contains(document.activeElement)) {
       if (document.activeElement instanceof HTMLElement) {
         document.activeElement.blur();
