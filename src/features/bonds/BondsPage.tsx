@@ -22,7 +22,7 @@ import Button from '../../ui/base/Button';
 import PageLoader from '../../ui/base/PageLoader';
 import BondsList from './components/BondsList';
 import { BondsQuickKpiBar } from './components/BondsQuickKpiBar';
-import { CollapsibleSection } from '../../ui/common/CollapsibleSection';
+import { CollapsibleSection, useCollapsibleState } from '../../ui/common/CollapsibleSection';
 import { BondsToolbar } from './components/BondsToolbar';
 import { useBondsFilter } from './hooks/useBondsFilter';
 import { useBondsTotals } from './hooks/useBondsTotals';
@@ -135,7 +135,10 @@ const BondsPage: React.FC = () => {
   } = useBonds(isJournalTab ? 'receipt' : activeTab, { enabled: !isJournalTab });
   const { mutate: createBond, isPending: isCreating } = useBondMutation();
   const { createJournal, isCreating: isCreatingJournal } = useJournalMutation();
-  const { data: serverAnalytics } = useBondsAnalytics();
+  const [isKpiBarOpen, toggleKpiBar] = useCollapsibleState('bonds:kpi_bar');
+  const { data: serverAnalytics } = useBondsAnalytics(undefined, {
+    enabled: viewType === 'analytics' || isKpiBarOpen,
+  });
   const companyId = useAuthStore(s => s.user?.company_id);
   const { data: settingsCompany } = useCompany();
   const invoiceSettings = useInvoiceSettings();
@@ -429,6 +432,8 @@ const BondsPage: React.FC = () => {
           <div className="px-1.5 pt-1.5 sm:px-3 sm:pt-2.5 md:px-5 md:pt-3">
             <CollapsibleSection
               storageKey="bonds:kpi_bar"
+              isOpen={isKpiBarOpen}
+              onToggle={toggleKpiBar}
               title="البطاقات وإحصائيات السندات"
               iconClassName="text-emerald-600 dark:text-emerald-400"
             >

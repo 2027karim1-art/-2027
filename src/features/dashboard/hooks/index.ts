@@ -22,10 +22,14 @@ interface UseDashboardDataResult extends DashboardDataPayload {
   data: DashboardDataPayload | null;
 }
 
-export const useDashboardData = (period: DashboardPeriod = 'today'): UseDashboardDataResult => {
+export const useDashboardData = (
+  period: DashboardPeriod = 'today',
+  options?: { enabled?: boolean }
+): UseDashboardDataResult => {
   const user = useAuthStore(s => s.user);
   const companyId = user?.company_id;
   const { branchId } = useBranchFilter();
+  const isEnabled = options?.enabled ?? true;
 
   const { dateFrom, dateTo } = useMemo(() => getPeriodDates(period), [period]);
 
@@ -58,7 +62,7 @@ export const useDashboardData = (period: DashboardPeriod = 'today'): UseDashboar
         throw err;
       }
     },
-    enabled: !!companyId,
+    enabled: Boolean(companyId) && isEnabled,
     placeholderData: keepPreviousDataIfSameScope(companyId, branchId, period),
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,

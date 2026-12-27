@@ -23,7 +23,7 @@ const ExpensesPage: React.FC = () => {
   const [period, setPeriod] = useState<PeriodType>('today');
   const [selectedLedgerAccountId, setSelectedLedgerAccountId] = useState<string | null>(null);
 
-  const { expenses, isLoading, stats } = useExpensesData(searchTerm);
+  const { expenses, isLoading, stats } = useExpensesData(searchTerm, { includeStats: false });
   const { data: categories = [] } = useExpenseCategories();
   const { createExpense, isCreating, deleteExpense } = useExpenseActions();
   const { t } = useTranslation();

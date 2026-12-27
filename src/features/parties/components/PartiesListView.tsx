@@ -6,7 +6,7 @@ import type { Column } from '../../../ui/common/ExcelTable';
 import PartiesStats from './PartiesStats';
 import PartiesCardsView from './PartiesCardsView';
 import ExcelTable from '../../../ui/common/ExcelTable';
-import { CollapsibleSection } from '../../../ui/common/CollapsibleSection';
+import { CollapsibleSection, useCollapsibleState } from '../../../ui/common/CollapsibleSection';
 import { cn } from '../../../core/utils';
 import { useAccompanyingInfoStore } from '../../accompanying-info';
 import {
@@ -241,10 +241,13 @@ export const PartiesListView: React.FC<PartiesListViewProps> = ({
     selectedCategory !== 'all' ||
     roleFilter !== 'all';
 
+  const [isStatsOpen, toggleStats] = useCollapsibleState(`parties:stats:${partyType}`);
+
   const effectiveStats: PartyStats = useMemo(() => {
-    if (!isFiltered && stats) return stats;
+    if (!isStatsOpen) return calculatePartyStats([], partyType);
+    if (!isFiltered && stats && stats.totalCount > 0) return stats;
     return calculatePartyStats(filteredParties, partyType);
-  }, [isFiltered, stats, filteredParties, partyType]);
+  }, [isStatsOpen, isFiltered, stats, filteredParties, partyType]);
 
   const handleResetAll = () => {
     setActiveFilter('all');
@@ -298,6 +301,8 @@ export const PartiesListView: React.FC<PartiesListViewProps> = ({
       )}
       <CollapsibleSection
         storageKey={`parties:stats:${partyType}`}
+        isOpen={isStatsOpen}
+        onToggle={toggleStats}
         title={
           partyType === 'supplier'
             ? 'البطاقات وإحصائيات الموردين'

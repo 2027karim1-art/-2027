@@ -57,9 +57,13 @@ export const useBonds = (type?: BondType, options?: { enabled?: boolean }) => {
   };
 };
 
-export const useBondsAnalytics = (period?: 'today' | 'week' | 'month' | 'quarter' | 'year') => {
+export const useBondsAnalytics = (
+  period?: 'today' | 'week' | 'month' | 'quarter' | 'year',
+  options?: { enabled?: boolean }
+) => {
   const { user } = useAuthStore();
   const { branchId } = useBranchFilter();
+  const isEnabled = options?.enabled ?? true;
   return useQuery({
     queryKey: ['bonds_analytics', user?.company_id, branchId, period],
     meta: buildQueryScopeMeta(user?.company_id, branchId),
@@ -67,7 +71,7 @@ export const useBondsAnalytics = (period?: 'today' | 'week' | 'month' | 'quarter
       user?.company_id
         ? bondsService.getBondsStats(user.company_id, branchId, period)
         : Promise.resolve(null),
-    enabled: Boolean(user?.company_id),
+    enabled: Boolean(user?.company_id) && isEnabled,
     staleTime: 5 * 60 * 1000,
     gcTime: 15 * 60 * 1000,
     placeholderData: keepPreviousDataIfSameScope(user?.company_id, branchId),

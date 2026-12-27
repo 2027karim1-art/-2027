@@ -131,7 +131,9 @@ const PartiesPage: React.FC<PartiesPageProps> = ({ partyType, title, icon, iconC
     isError,
     refetch,
     stats,
-  } = useParties(partyType, searchTerm, { includeStats: true });
+  } = useParties(partyType, searchTerm, {
+    includeStats: activeView === 'analytics',
+  });
   const { saveParty, deleteParty, isSaving } = usePartyMutations(partyType);
 
   // Modal states

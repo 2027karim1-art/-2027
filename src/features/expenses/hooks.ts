@@ -77,10 +77,14 @@ export const useExpenseCategoryMutation = () => {
   });
 };
 
-export const useExpensesData = (searchTerm = '') => {
+export const useExpensesData = (
+  searchTerm = '',
+  options?: { includeStats?: boolean }
+) => {
   const { user } = useAuthStore();
   const companyId = user?.company_id;
   const { branchId } = useBranchFilter();
+  const includeStats = options?.includeStats ?? true;
 
   const query = useQuery({
     queryKey: ['expenses', companyId, branchId],
@@ -121,18 +125,19 @@ export const useExpensesData = (searchTerm = '') => {
       Boolean(companyId)
         ? expensesService.getStatsFromServer(companyId ?? '', branchId)
         : Promise.resolve(expensesService.calculateStats([])),
-    enabled: Boolean(companyId),
+    enabled: Boolean(companyId) && includeStats,
     staleTime: 60 * 1000,
     gcTime: 10 * 60 * 1000,
     placeholderData: keepPreviousDataIfSameScope(companyId, branchId),
   });
 
   const stats = useMemo(() => {
+    if (!includeStats) return null;
     if (!deferredSearchTerm.trim() && serverStatsQuery.data) {
       return serverStatsQuery.data;
     }
     return expensesService.calculateStats(filteredExpenses);
-  }, [deferredSearchTerm, serverStatsQuery.data, filteredExpenses]);
+  }, [includeStats, deferredSearchTerm, serverStatsQuery.data, filteredExpenses]);
 
   return { ...query, expenses: filteredExpenses, stats };
 };

@@ -22,8 +22,13 @@ const ARABIC_MONTHS = [
   'ديسمبر',
 ];
 
-export const useDashboardMetrics = (period: DashboardPeriod = 'today') => {
-  const dashboardData = useDashboardData(period);
+export const useDashboardMetrics = (
+  period: DashboardPeriod = 'today',
+  options?: { enabled?: boolean; includeMonthlyPerformance?: boolean }
+) => {
+  const isEnabled = options?.enabled ?? true;
+  const includeMonthly = options?.includeMonthlyPerformance ?? isEnabled;
+  const dashboardData = useDashboardData(period, { enabled: isEnabled });
   const { stats, salesData } = dashboardData;
   const { user } = useAuthStore();
   const { branchId } = useBranchFilter();
@@ -54,7 +59,7 @@ export const useDashboardMetrics = (period: DashboardPeriod = 'today') => {
         return null;
       }
     },
-    enabled: !!companyId,
+    enabled: Boolean(companyId) && includeMonthly,
     staleTime: 5 * 60 * 1000, // 5 minutes — monthly journal data changes infrequently
     gcTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false, // monthly chart doesn't need instant refresh on tab focus

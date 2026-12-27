@@ -13,7 +13,7 @@ import type { LucideIcon } from 'lucide-react';
 import StatCard from '../../../ui/common/StatCard';
 import DualCurrencyStatCard from '../../../ui/common/DualCurrencyStatCard';
 import { AnalyticsUnifiedFilterBar } from '../../../ui/common/AnalyticsUnifiedFilterBar';
-import { CollapsibleSection } from '../../../ui/common/CollapsibleSection';
+import { CollapsibleSection, useCollapsibleState } from '../../../ui/common/CollapsibleSection';
 import { useAnalyticsFilterStore } from '../../../core/store/analyticsFilterStore';
 import { cn } from '../../../core/utils';
 import { formatCurrency } from '../../../core/utils/currencyUtils';
@@ -356,7 +356,13 @@ const AnalyticsPlaceholder: React.FC<{ isError: boolean; onRetry: () => void }> 
 
 const OverviewPage: React.FC = () => {
   const { currency } = useAnalyticsFilterStore();
-  const { data: analytics, isLoading, isError, refetch } = useDebtAnalytics();
+  const [isStatsOpen, toggleStats] = useCollapsibleState('debts:overview_stats');
+  const [isAgingOpen, toggleAging] = useCollapsibleState('debts:overview_aging');
+  const [isCurrencyOpen, toggleCurrency] = useCollapsibleState('debts:overview_currency');
+  const anyAnalyticsOpen = isStatsOpen || isAgingOpen || isCurrencyOpen;
+  const { data: analytics, isLoading, isError, refetch } = useDebtAnalytics({
+    enabled: anyAnalyticsOpen,
+  });
   const [bucket, setBucket] = useState<DebtQueueBucket>('all');
   const { data: company } = useCompany();
 
@@ -364,7 +370,7 @@ const OverviewPage: React.FC = () => {
   const baseCurrency =
     companyCurrency !== undefined && companyCurrency !== '' ? companyCurrency : 'SAR';
   const a = (analytics ?? {}) as DebtAnalytics;
-  const analyticsUnavailable = isAnalyticsUnavailable(isLoading, isError, analytics);
+  const analyticsUnavailable = anyAnalyticsOpen && isAnalyticsUnavailable(isLoading, isError, analytics);
 
   const handleRetry = (): void => {
     void refetch();
@@ -382,6 +388,8 @@ const OverviewPage: React.FC = () => {
         <>
           <CollapsibleSection
             storageKey="debts:overview_stats"
+            isOpen={isStatsOpen}
+            onToggle={toggleStats}
             title="البطاقات ومؤشرات المديونية والتحصيل"
             icon={Wallet}
             iconClassName="text-blue-600 dark:text-blue-400"
@@ -397,6 +405,8 @@ const OverviewPage: React.FC = () => {
           </CollapsibleSection>
           <CollapsibleSection
             storageKey="debts:overview_aging"
+            isOpen={isAgingOpen}
+            onToggle={toggleAging}
             title="شرائح أعمار الديون"
             icon={CalendarClock}
             iconClassName="text-amber-600 dark:text-amber-400"
@@ -414,6 +424,8 @@ const OverviewPage: React.FC = () => {
       {!analyticsUnavailable && (
         <CollapsibleSection
           storageKey="debts:overview_currency"
+          isOpen={isCurrencyOpen}
+          onToggle={toggleCurrency}
           title="توزيع المديونية حسب العملة"
           icon={Wallet}
           iconClassName="text-emerald-600 dark:text-emerald-400"

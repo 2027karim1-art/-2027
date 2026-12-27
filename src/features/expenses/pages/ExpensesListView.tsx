@@ -4,7 +4,7 @@ import ExpenseStats from '../components/ExpenseStats';
 import ExpenseTable from '../components/ExpenseTable';
 import ExpenseBreakdownChart from '../components/ExpenseBreakdownChart';
 import Card from '../../../ui/base/Card';
-import { CollapsibleSection } from '../../../ui/common/CollapsibleSection';
+import { CollapsibleSection, useCollapsibleState } from '../../../ui/common/CollapsibleSection';
 import { formatCurrency } from '../../../core/utils';
 import { expensesService } from '../service';
 import type { Expense } from '../types';
@@ -113,10 +113,14 @@ const ExpensesListView: React.FC<ExpensesListViewProps> = ({
     return result;
   }, [expenses, showVoided, currencyFilter, categoryFilter, dateFrom, dateTo, sortBy, sortOrder]);
 
-  // Compute live stats matching the active filtered subset
+  const [isStatsOpen, toggleStats] = useCollapsibleState('expenses:stats');
+  const [isChartsOpen, toggleCharts] = useCollapsibleState('expenses:charts');
+
+  // Compute live stats only when stats section is expanded
   const liveStats = useMemo(() => {
+    if (!isStatsOpen) return null;
     return expensesService.calculateStats(filteredExpenses);
-  }, [filteredExpenses]);
+  }, [isStatsOpen, filteredExpenses]);
 
   const hasActiveFilters = Boolean(
     currencyFilter !== 'all' ||
@@ -140,8 +144,8 @@ const ExpensesListView: React.FC<ExpensesListViewProps> = ({
   };
 
   const breakdownData = useMemo(
-    () => expensesService.getCategoryBreakdown(filteredExpenses),
-    [filteredExpenses]
+    () => (isChartsOpen ? expensesService.getCategoryBreakdown(filteredExpenses) : []),
+    [isChartsOpen, filteredExpenses]
   );
 
   return (
@@ -149,10 +153,12 @@ const ExpensesListView: React.FC<ExpensesListViewProps> = ({
       {/* Live Active KPI Stats (collapsed by default) */}
       <CollapsibleSection
         storageKey="expenses:stats"
+        isOpen={isStatsOpen}
+        onToggle={toggleStats}
         title="البطاقات وإحصائيات المصروفات"
         iconClassName="text-rose-600 dark:text-rose-400"
       >
-        <ExpenseStats customStats={liveStats} />
+        {liveStats ? <ExpenseStats customStats={liveStats} /> : null}
       </CollapsibleSection>
 
       {/* High-Density Filtering & Sorting Toolbar */}
@@ -336,6 +342,8 @@ const ExpensesListView: React.FC<ExpensesListViewProps> = ({
 
       <CollapsibleSection
         storageKey="expenses:charts"
+        isOpen={isChartsOpen}
+        onToggle={toggleCharts}
         title="الرسوم البيانية وملخص توزيع المصاريف"
         iconClassName="text-blue-600 dark:text-blue-400"
       >

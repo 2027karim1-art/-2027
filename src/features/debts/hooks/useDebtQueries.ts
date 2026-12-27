@@ -112,12 +112,16 @@ export const useDebtDashboard = (): UseQueryResult<FollowUpDashboardRow[]> => {
   });
 };
 
-export const useDebtAnalytics = (): UseQueryResult<DebtAnalytics | null> => {
+export const useDebtAnalytics = (options?: {
+  enabled?: boolean;
+}): UseQueryResult<DebtAnalytics | null> => {
   const { branchId } = useCustomerBranchScope();
+  const isEnabled = options?.enabled ?? true;
   return useDebtQuery<DebtAnalytics | null>({
     scope: 'analytics',
     extra: [branchId],
     empty: null,
+    enabled: isEnabled,
     refetchInterval: DEBT_LIVE_POLL_MS,
     fetcher: companyId => debtsService.getAnalytics(companyId, branchId),
   });

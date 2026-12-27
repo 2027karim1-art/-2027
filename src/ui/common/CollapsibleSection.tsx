@@ -44,41 +44,10 @@ export function collapseAllSections(): void {
   }
 }
 
-export interface CollapsibleSectionProps {
-  /** Unique key used to persist open/closed state in localStorage */
-  storageKey: string;
-  /** Short label shown on the compact toggle bar */
-  title: string;
-  /** Optional Lucide icon displayed next to the title */
-  icon?: LucideIcon;
-  /** Optional Tailwind color class for the icon */
-  iconClassName?: string;
-  /** Defaults to false so cards, stats, and charts stay hidden until opted in */
-  defaultOpen?: boolean;
-  /** Optional compact badge displayed next to the title */
-  badge?: React.ReactNode;
-  /** Optional extra controls rendered alongside the toggle button when open */
-  headerExtras?: React.ReactNode;
-  /** Outer container className */
-  className?: string;
-  /** Expanded content container className */
-  contentClassName?: string;
-  /** Content is only mounted while expanded (avoids unnecessary RPCs & chart renders) */
-  children: React.ReactNode;
-}
-
-export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-  storageKey,
-  title,
-  icon: Icon = BarChart3,
-  iconClassName = 'text-blue-600 dark:text-blue-400',
-  defaultOpen = false,
-  badge,
-  headerExtras,
-  className,
-  contentClassName,
-  children,
-}) => {
+export function useCollapsibleState(
+  storageKey: string,
+  defaultOpen = false
+): [boolean, () => void] {
   const [isOpen, setIsOpen] = useState<boolean>(() => readInitialOpen(storageKey, defaultOpen));
 
   useEffect(() => {
@@ -98,6 +67,54 @@ export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
       return next;
     });
   }, [storageKey]);
+
+  return [isOpen, toggle];
+}
+
+export interface CollapsibleSectionProps {
+  /** Unique key used to persist open/closed state in localStorage */
+  storageKey: string;
+  /** Short label shown on the compact toggle bar */
+  title: string;
+  /** Optional Lucide icon displayed next to the title */
+  icon?: LucideIcon;
+  /** Optional Tailwind color class for the icon */
+  iconClassName?: string;
+  /** Defaults to false so cards, stats, and charts stay hidden until opted in */
+  defaultOpen?: boolean;
+  /** Optional controlled open state (use with useCollapsibleState to gate parent queries) */
+  isOpen?: boolean;
+  /** Optional controlled toggle handler */
+  onToggle?: () => void;
+  /** Optional compact badge displayed next to the title */
+  badge?: React.ReactNode;
+  /** Optional extra controls rendered alongside the toggle button when open */
+  headerExtras?: React.ReactNode;
+  /** Outer container className */
+  className?: string;
+  /** Expanded content container className */
+  contentClassName?: string;
+  /** Content is only mounted while expanded (avoids unnecessary RPCs & chart renders) */
+  children: React.ReactNode;
+}
+
+export const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
+  storageKey,
+  title,
+  icon: Icon = BarChart3,
+  iconClassName = 'text-blue-600 dark:text-blue-400',
+  defaultOpen = false,
+  isOpen: controlledOpen,
+  onToggle: controlledToggle,
+  badge,
+  headerExtras,
+  className,
+  contentClassName,
+  children,
+}) => {
+  const [internalOpen, internalToggle] = useCollapsibleState(storageKey, defaultOpen);
+  const isOpen = controlledOpen ?? internalOpen;
+  const toggle = controlledToggle ?? internalToggle;
 
   return (
     <section

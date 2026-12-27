@@ -13,7 +13,7 @@ import ChartSkeleton from '../../ui/base/ChartSkeleton';
 import { DeferredSection } from '../../ui/base/DeferredSection';
 import { RefreshCw, Activity, TrendingUp, BarChart3, Bell, Layers } from 'lucide-react';
 import { GlobalErrorBoundary } from '../../ui/common/GlobalErrorBoundary';
-import { CollapsibleSection } from '../../ui/common/CollapsibleSection';
+import { CollapsibleSection, useCollapsibleState } from '../../ui/common/CollapsibleSection';
 import { formatCurrency, cn } from '../../core/utils';
 
 // Lazy Loaded Widgets
@@ -96,6 +96,12 @@ const DashboardPage: React.FC = () => {
   // عادةً لمراجعة يوم العمل الجاري لا الشهر بأكمله.
   const [period, setPeriod] = useState<DashboardPeriod>('today');
 
+  const [isKpisOpen, toggleKpis] = useCollapsibleState('dashboard:kpis');
+  const [isChartsOpen, toggleCharts] = useCollapsibleState('dashboard:charts');
+  const [isWidgetsOpen, toggleWidgets] = useCollapsibleState('dashboard:widgets');
+  const [isAlertsOpen, toggleAlerts] = useCollapsibleState('dashboard:alerts_targets');
+  const anySectionOpen = isKpisOpen || isChartsOpen || isWidgetsOpen || isAlertsOpen;
+
   const {
     stats,
     salesData,
@@ -115,11 +121,14 @@ const DashboardPage: React.FC = () => {
     salesValue,
     recentActivities,
     periodLabel,
-  } = useDashboardMetrics(period);
+  } = useDashboardMetrics(period, {
+    enabled: anySectionOpen,
+    includeMonthlyPerformance: isChartsOpen,
+  });
   const { dailyTarget, periodTarget, supported, setDailyTarget } = useSalesTarget(period);
 
-  if (isLoading) return <DashboardLoading />;
-  if (isError) return <DashboardError refetch={refetch} isFetching={isFetching} />;
+  if (anySectionOpen && isLoading) return <DashboardLoading />;
+  if (anySectionOpen && isError) return <DashboardError refetch={refetch} isFetching={isFetching} />;
 
   return (
     <div className="font-cairo relative flex h-full flex-col bg-[var(--app-bg)]">
@@ -180,6 +189,8 @@ const DashboardPage: React.FC = () => {
             {/* 1. المؤشرات الرئيسية ومقارنة الفروع والصحة المالية */}
             <CollapsibleSection
               storageKey="dashboard:kpis"
+              isOpen={isKpisOpen}
+              onToggle={toggleKpis}
               title="البطاقات والمؤشرات الرئيسية والصحة المالية"
               icon={Activity}
               iconClassName="text-emerald-600 dark:text-emerald-400"
@@ -220,6 +231,8 @@ const DashboardPage: React.FC = () => {
             {/* 2. الرسوم البيانية والتحليلات المالية */}
             <CollapsibleSection
               storageKey="dashboard:charts"
+              isOpen={isChartsOpen}
+              onToggle={toggleCharts}
               title="الرسوم البيانية والتحليلات المالية"
               icon={BarChart3}
               iconClassName="text-blue-600 dark:text-blue-400"
@@ -354,6 +367,8 @@ const DashboardPage: React.FC = () => {
             {/* 3. المخزون والأنشطة وعروض الأسعار والأعلى أداءً */}
             <CollapsibleSection
               storageKey="dashboard:widgets"
+              isOpen={isWidgetsOpen}
+              onToggle={toggleWidgets}
               title="المخزون والأنشطة وشرائح العملاء والأعلى أداءً"
               icon={Layers}
               iconClassName="text-indigo-600 dark:text-indigo-400"
@@ -444,6 +459,8 @@ const DashboardPage: React.FC = () => {
             {/* 4. التنبيهات والمقترحات والأهداف الذكية */}
             <CollapsibleSection
               storageKey="dashboard:alerts_targets"
+              isOpen={isAlertsOpen}
+              onToggle={toggleAlerts}
               title="التنبيهات والمقترحات والأهداف الذكية"
               icon={Bell}
               iconClassName="text-amber-600 dark:text-amber-400"
