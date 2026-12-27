@@ -14,7 +14,10 @@ import { useSettingsStore } from '../../settings/settingsStore';
 import { useFeedbackStore } from '../../feedback/store';
 import { usePaymentAccounts } from '../../accounting/hooks/index';
 import { useWarehouses } from '../../inventory/hooks/useWarehouses';
-import InvoiceHeader from '../../sales/components/create/InvoiceHeader';
+import InvoiceHeader, {
+  type InvoiceHeaderPartyBalance,
+} from '../../sales/components/create/InvoiceHeader';
+import { usePartyInvoiceBalance } from '../../sales/hooks/usePartyInvoiceBalance';
 import InvoiceActions from '../../sales/components/create/InvoiceActions';
 import { InvoiceNavigatorBar } from '../../sales/components/create/InvoiceNavigatorBar';
 import { useInvoiceNavigation } from '../../sales/hooks/useInvoiceNavigation';
@@ -77,6 +80,39 @@ const CreatePurchaseModal: React.FC<Props> = ({ onSuccess }) => {
   const viewingInvoiceId = navigation.currentViewingInvoice?.id ?? null;
   const { data: viewingPurchaseDetails, isLoading: viewingLoading } =
     usePurchaseDetails(viewingInvoiceId);
+
+  const {
+    isLoading: supplierBalLoading,
+    computed: supplierBalComputed,
+    snapshot: supplierBalanceSnapshot,
+  } = usePartyInvoiceBalance({
+    mode: 'purchase',
+    party: supplier ? { id: supplier.id, name: supplier.name } : null,
+    invoiceCurrency: currency,
+    exchangeRate,
+    exchangeOperator: getDefaultExchangeOperator(currency),
+    invoiceType,
+    totalAmount: totals.grandTotal,
+    paidAmount: paidAmount || 0,
+  });
+
+  const headerPartyBalance: InvoiceHeaderPartyBalance | null = supplier?.id
+    ? supplierBalLoading
+      ? {
+          previousAmount: 0,
+          currency: (currency || 'SAR').toUpperCase(),
+          status: 'settled',
+          isLoading: true,
+        }
+      : supplierBalComputed
+        ? {
+            previousAmount: supplierBalComputed.previousAmount,
+            currency: supplierBalComputed.previousCurrency,
+            status: supplierBalComputed.status,
+            convertedEquivalent: supplierBalComputed.convertedEquivalent,
+          }
+        : null
+    : null;
 
   // اكتشاف تكرار فاتورة المشتريات (نفس رقم الفاتورة أو نفس المورد والتاريخ والإجمالي)
   const trimmedInvNum = invoiceNumber.trim();
@@ -437,13 +473,16 @@ const CreatePurchaseModal: React.FC<Props> = ({ onSuccess }) => {
               </div>
             )}
             {company && (
-              <div className="hidden md:block">
-                <InvoiceHeader
-                  company={company}
-                  documentTypeTitle="فاتورة توريد مشتريات"
-                  isCredit={invoiceType === 'credit'}
-                />
-              </div>
+              <InvoiceHeader
+                company={company}
+                mode="purchase"
+                documentTypeTitle="فاتورة توريد مشتريات"
+                isCredit={invoiceType === 'credit'}
+                invoiceNumber={hasText(invoiceNumber) ? invoiceNumber : undefined}
+                currency={currency}
+                party={supplier ? { id: supplier.id, name: supplier.name } : null}
+                partyBalance={headerPartyBalance}
+              />
             )}
             <PurchaseMeta />
             <InteractivePurchaseTable />
@@ -455,6 +494,7 @@ const CreatePurchaseModal: React.FC<Props> = ({ onSuccess }) => {
               currency={currency}
               exchangeRate={exchangeRate}
               notes={notes}
+              balanceSnapshot={supplierBalanceSnapshot}
               onNotesChange={val => {
                 setMetadata('notes', val);
               }}

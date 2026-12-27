@@ -1,8 +1,12 @@
 import React from 'react';
-import { AlertTriangle, ArrowRightLeft, HandCoins, Tag, Wallet, X } from 'lucide-react';
-import { cn, formatCurrency, toBaseCurrency } from '../../../../core/utils';
+import { AlertTriangle, ArrowRightLeft, HandCoins, Tag, X } from 'lucide-react';
+import { formatCurrency, toBaseCurrency } from '../../../../core/utils';
 import type { PurchaseStoreState } from './purchaseValidation';
 import { CalculatorInput } from '@/ui/common/CalculatorInput';
+import {
+  ElectronicTotalLedger,
+  type ElectronicBalanceSnapshot,
+} from '@/ui/common/ElectronicTotalLedger';
 
 interface PurchaseTotalsSectionProps {
   totals: PurchaseStoreState['totals'];
@@ -12,6 +16,7 @@ interface PurchaseTotalsSectionProps {
   currency: string;
   exchangeRate?: number | undefined;
   notes?: string | undefined;
+  balanceSnapshot?: ElectronicBalanceSnapshot | null | undefined;
   onNotesChange?: ((value: string) => void) | undefined;
   onPaidAmountChange: (value: number) => void;
   onInvoiceDiscountChange?: ((value: number) => void) | undefined;
@@ -29,6 +34,7 @@ export const PurchaseTotalsSection: React.FC<PurchaseTotalsSectionProps> = ({
   currency,
   exchangeRate = 1,
   notes = '',
+  balanceSnapshot,
   onNotesChange,
   onPaidAmountChange,
   onInvoiceDiscountChange,
@@ -175,7 +181,7 @@ export const PurchaseTotalsSection: React.FC<PurchaseTotalsSectionProps> = ({
         )}
 
         {/* Balanced Totals Breakdown & Net Total Column */}
-        <div className="flex w-full shrink-0 flex-col border-t border-slate-200 dark:border-slate-800 lg:w-[340px] lg:border-l lg:border-t-0 xl:w-[400px]">
+        <div className="flex w-full shrink-0 flex-col border-t border-slate-200 dark:border-slate-800 lg:w-[380px] lg:border-l lg:border-t-0 xl:w-[440px]">
           <div className="grid grid-cols-2">
             <div className="border-b border-l p-2.5 text-right dark:border-slate-800 sm:p-3.5">
               <span className="block text-[11px] font-bold uppercase tracking-widest text-gray-400">
@@ -236,46 +242,16 @@ export const PurchaseTotalsSection: React.FC<PurchaseTotalsSectionProps> = ({
               )}
             </div>
           </div>
-          <div className="group relative flex flex-1 flex-col justify-between overflow-hidden bg-slate-950 p-3.5 text-white sm:p-4">
-            <div className="flex items-center justify-between gap-3">
-              <div className="relative z-10 min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="block text-xs font-extrabold uppercase tracking-[0.15em] text-blue-400">
-                    صافي الفاتورة
-                  </span>
-                  <span
-                    className={cn(
-                      'rounded-md px-2 py-0.5 text-[11px] font-black',
-                      currency === 'YER'
-                        ? 'border border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
-                        : 'border border-blue-500/40 bg-blue-500/20 text-blue-300'
-                    )}
-                  >
-                    {currency === 'YER'
-                      ? 'الريال اليمني (YER)'
-                      : currency === 'SAR'
-                        ? 'الريال السعودي (SAR)'
-                        : currency}
-                  </span>
-                </div>
-                <h2
-                  dir="ltr"
-                  className="mt-1.5 font-mono text-2xl font-black leading-none tracking-tight text-white transition-transform duration-300 group-hover:scale-[1.02] sm:text-3xl xl:text-4xl"
-                >
-                  {formatCurrency(totals.grandTotal, currency)}
-                </h2>
-                {isForeign && (
-                  <p className="mt-1.5 font-mono text-xs font-bold text-amber-300 sm:mt-2 sm:text-sm">
-                    المعادل: ≈ {formatCurrency(baseEquivalent, 'SAR')} (صرف {effectiveRate})
-                  </p>
-                )}
-              </div>
-              <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-600 shadow-lg shadow-blue-500/40 sm:h-14 sm:w-14 sm:rounded-2xl">
-                <Wallet size={24} className="sm:h-7 sm:w-7" />
-              </div>
-            </div>
-            <div className="absolute left-0 top-0 h-1 w-full animate-pulse bg-blue-500" />
-          </div>
+          <ElectronicTotalLedger
+            title="إجمالي فاتورة المشتريات"
+            totalAmount={totals.grandTotal}
+            currency={currency}
+            baseEquivalent={isForeign ? baseEquivalent : undefined}
+            exchangeRate={isForeign ? effectiveRate : undefined}
+            modeLabel={invoiceType === 'credit' ? 'آجل' : 'نقدي'}
+            tone={invoiceType === 'credit' ? 'credit' : 'default'}
+            balanceSnapshot={balanceSnapshot}
+          />
         </div>
       </div>
     </div>

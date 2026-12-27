@@ -176,18 +176,114 @@ const CreateBondModal: React.FC<CreateBondModalProps> = ({
       size={isFullscreen ? 'full' : '5xl'}
     >
       <div className="font-cairo w-full space-y-4">
-        {/* Compact fullscreen toggle */}
-        <div className="hidden justify-end sm:flex">
-          <button
-            type="button"
-            onClick={() => {
-              setIsFullscreen(!isFullscreen);
-            }}
-            className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-blue-600 transition-colors hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/30"
-          >
-            {isFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
-            <span>{isFullscreen ? 'تصغير النافذة' : 'ملء الشاشة'}</span>
-          </button>
+        {/* Modern Electronic Live Bond Status Strip */}
+        <div
+          className={cn(
+            'relative flex flex-wrap items-center justify-between gap-2 overflow-hidden rounded-2xl border px-3 py-2 text-white shadow-sm',
+            type === 'receipt'
+              ? 'border-emerald-500/40 bg-gradient-to-l from-emerald-950 via-slate-950 to-slate-950'
+              : type === 'payment'
+                ? 'border-rose-500/40 bg-gradient-to-l from-rose-950 via-slate-950 to-slate-950'
+                : 'border-indigo-500/40 bg-gradient-to-l from-indigo-950 via-slate-950 to-slate-950'
+          )}
+        >
+          <div
+            className={cn(
+              'absolute left-0 right-0 top-0 h-[2px]',
+              type === 'receipt'
+                ? 'bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400'
+                : type === 'payment'
+                  ? 'bg-gradient-to-r from-rose-500 via-amber-400 to-rose-600'
+                  : 'bg-gradient-to-r from-indigo-500 via-blue-400 to-cyan-400'
+            )}
+          />
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 pt-0.5">
+            <span
+              className={cn(
+                'rounded-md border px-2 py-0.5 text-[10px] font-black',
+                type === 'receipt'
+                  ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300'
+                  : type === 'payment'
+                    ? 'border-rose-400/40 bg-rose-500/15 text-rose-300'
+                    : 'border-indigo-400/40 bg-indigo-500/15 text-indigo-200'
+              )}
+            >
+              {theme.title}
+            </span>
+            {counterpartyType === 'party' && selectedParty ? (
+              <div className="flex min-w-0 flex-wrap items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 py-1 text-xs">
+                <span className="truncate font-black text-white">{selectedParty.name}</span>
+                {partyBalanceSummary?.previousDirection && (
+                  <>
+                    <span className="text-slate-600">|</span>
+                    <span className="flex items-center gap-1 font-mono text-[11px] font-black tabular-nums">
+                      <span className="text-slate-400">الحساب:</span>
+                      <span
+                        dir="ltr"
+                        className={
+                          partyBalanceSummary.previousDirection.status === 'debit'
+                            ? 'text-rose-300'
+                            : partyBalanceSummary.previousDirection.status === 'credit'
+                              ? 'text-emerald-300'
+                              : 'text-slate-200'
+                        }
+                      >
+                        {partyBalanceSummary.previousDirection.absAmount.toLocaleString('en-US', {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}{' '}
+                        {partyBalanceSummary.previous.primaryCurrency}
+                      </span>
+                      <span
+                        className={cn(
+                          'rounded border px-1 py-0 text-[10px]',
+                          partyBalanceSummary.previousDirection.status === 'debit'
+                            ? 'border-rose-400/40 bg-rose-500/20 text-rose-200'
+                            : partyBalanceSummary.previousDirection.status === 'credit'
+                              ? 'border-emerald-400/40 bg-emerald-500/20 text-emerald-200'
+                              : 'border-slate-500/40 bg-slate-700/60 text-slate-200'
+                        )}
+                      >
+                        {partyBalanceSummary.previousDirection.label}
+                      </span>
+                    </span>
+                  </>
+                )}
+              </div>
+            ) : (
+              <span className="text-[11px] font-bold text-slate-400">
+                {type === 'transfer'
+                  ? selectedCashAccount?.name && selectedCounterpartyAccount?.name
+                    ? `${selectedCashAccount.name} ← ${selectedCounterpartyAccount.name}`
+                    : 'تحويل بين الحسابات / الصناديق'
+                  : 'اختر الطرف المقابل لعرض رصيده المباشر'}
+              </span>
+            )}
+          </div>
+          <div className="flex shrink-0 items-center gap-2 pt-0.5">
+            {enteredAmount > 0 && (
+              <span
+                dir="ltr"
+                className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-xs font-black tabular-nums text-white"
+              >
+                {enteredAmount.toLocaleString('en-US', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}{' '}
+                {selectedCurrency}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setIsFullscreen(!isFullscreen);
+              }}
+              className="hidden items-center gap-1 rounded-lg border border-slate-700 bg-slate-900/80 px-2 py-1 text-[11px] font-bold text-slate-200 transition-colors hover:bg-slate-800 sm:flex"
+            >
+              {isFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+              <span>{isFullscreen ? 'تصغير' : 'ملء الشاشة'}</span>
+            </button>
+          </div>
         </div>
 
         <form

@@ -11,6 +11,8 @@ import ErrorDisplay from '../../../../ui/base/ErrorDisplay';
 import { InvoiceNavigatorBar } from './InvoiceNavigatorBar';
 import { OpenInvoicesTabs } from './OpenInvoicesTabs';
 import { useCreateInvoiceController } from '../../hooks/useCreateInvoiceController';
+import { usePartyInvoiceBalance } from '../../hooks/usePartyInvoiceBalance';
+import type { InvoiceHeaderPartyBalance } from './InvoiceHeader';
 
 const PreviousInvoiceView = lazy(() =>
   import('./PreviousInvoiceView').then(m => ({ default: m.PreviousInvoiceView }))
@@ -57,6 +59,35 @@ const CreateInvoiceView: React.FC<CreateInvoiceViewProps> = ({ onSuccess }) => {
     cashboxName,
     warehouseName,
   } = useCreateInvoiceController(onSuccess);
+
+  const { isLoading: partyBalLoading, computed: partyBalComputed } = usePartyInvoiceBalance({
+    mode: 'sale',
+    party: selectedCustomer,
+    invoiceCurrency: currency,
+    exchangeRate,
+    exchangeOperator,
+    invoiceType,
+    totalAmount: summary.totalAmount,
+    paidAmount: paidAmount || 0,
+  });
+
+  const headerPartyBalance: InvoiceHeaderPartyBalance | null = selectedCustomer?.id
+    ? partyBalLoading
+      ? {
+          previousAmount: 0,
+          currency: (currency || 'SAR').toUpperCase(),
+          status: 'settled',
+          isLoading: true,
+        }
+      : partyBalComputed
+        ? {
+            previousAmount: partyBalComputed.previousAmount,
+            currency: partyBalComputed.previousCurrency,
+            status: partyBalComputed.status,
+            convertedEquivalent: partyBalComputed.convertedEquivalent,
+          }
+        : null
+    : null;
 
   const [isEditingPrevious, setIsEditingPrevious] = useState(false);
   const editSaveTriggerRef = useRef<(() => void) | null>(null);
@@ -138,9 +169,15 @@ const CreateInvoiceView: React.FC<CreateInvoiceViewProps> = ({ onSuccess }) => {
                 </div>
               )}
               {comp && (
-                <div className="hidden md:block">
-                  <InvoiceHeader company={comp} isCredit={invoiceType === 'credit'} />
-                </div>
+                <InvoiceHeader
+                  company={comp}
+                  mode="sale"
+                  isCredit={invoiceType === 'credit'}
+                  invoiceNumber={nextInvoiceNumber ?? (numberLoading ? '...' : '---')}
+                  currency={currency}
+                  party={selectedCustomer}
+                  partyBalance={headerPartyBalance}
+                />
               )}
               <InvoiceMeta invoiceNumber={nextInvoiceNumber ?? (numberLoading ? '...' : '---')} />
               <InteractiveInvoiceTable />

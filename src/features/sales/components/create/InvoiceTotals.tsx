@@ -2,11 +2,13 @@ import React from 'react';
 import { useSalesStore } from '../../store';
 import { useDiscountStore } from '../../../settings/taxDiscountStore';
 import { formatCurrency, cn, toBaseCurrency } from '../../../../core/utils';
-import { Wallet, HandCoins } from 'lucide-react';
+import { HandCoins } from 'lucide-react';
 import { CustomerCreditAlertCard } from './CustomerCreditAlertCard';
 import { CreditDebtWarning } from './CreditDebtWarning';
 import { InvoiceProfitMarginCard } from './InvoiceProfitMarginCard';
 import { CalculatorInput } from '@/ui/common/CalculatorInput';
+import { ElectronicTotalLedger } from '@/ui/common/ElectronicTotalLedger';
+import { usePartyInvoiceBalance } from '../../hooks/usePartyInvoiceBalance';
 
 interface InvoiceTotalsProps {
   notes: string;
@@ -75,68 +77,6 @@ const TotalsBreakdown: React.FC<BreakdownProps> = ({
   </div>
 );
 
-const NetTotalDisplay: React.FC<{
-  totalAmount: number;
-  currency: string;
-  exchangeRate: number;
-  exchangeOperator?: string;
-}> = ({ totalAmount, currency, exchangeRate, exchangeOperator }) => {
-  const isForeign = currency !== 'SAR';
-  const effectiveRate =
-    exchangeOperator === 'divide' && exchangeRate < 1 ? 1 / exchangeRate : exchangeRate || 410;
-  let baseEquivalent = totalAmount;
-  if (isForeign) {
-    try {
-      baseEquivalent = toBaseCurrency({
-        amount: totalAmount,
-        currency_code: currency,
-        exchange_rate: effectiveRate,
-      });
-    } catch {
-      baseEquivalent = totalAmount / effectiveRate;
-    }
-  }
-
-  return (
-    <div className="group relative flex flex-1 flex-col justify-between overflow-hidden bg-slate-950 p-2.5 text-white sm:p-4">
-      <div className="flex items-start justify-between">
-        <div className="relative z-10">
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="block text-[10px] font-bold uppercase tracking-[0.15em] text-blue-400">
-              صافي الفاتورة
-            </span>
-            <span
-              className={cn(
-                'rounded-md px-1.5 py-0.5 text-[10px] font-black',
-                currency === 'YER'
-                  ? 'border border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
-                  : 'border border-blue-500/40 bg-blue-500/20 text-blue-300'
-              )}
-            >
-              {currency === 'YER' ? 'الريال اليمني (YER)' : 'الريال السعودي (SAR)'}
-            </span>
-          </div>
-          <h2
-            dir="ltr"
-            className="mt-0.5 font-mono text-lg font-bold leading-none tracking-tighter text-white transition-transform duration-500 group-hover:scale-105 sm:mt-1 sm:text-2xl lg:text-3xl"
-          >
-            {formatCurrency(totalAmount, currency)}
-          </h2>
-          {isForeign && (
-            <p className="mt-0.5 font-mono text-[11px] font-bold text-amber-300 sm:mt-1 sm:text-xs">
-              المعادل: ≈ {formatCurrency(baseEquivalent, 'SAR')} (صرف {effectiveRate})
-            </p>
-          )}
-        </div>
-        <div className="relative z-10 rounded-lg bg-blue-600 p-1.5 shadow-lg shadow-blue-500/40 sm:rounded-xl sm:p-3">
-          <Wallet size={16} className="sm:h-5 sm:w-5" />
-        </div>
-      </div>
-      <div className="absolute left-0 top-0 h-0.5 w-full animate-pulse bg-blue-500"></div>
-    </div>
-  );
-};
-
 const InvoiceTotals: React.FC<InvoiceTotalsProps> = ({ notes, onNotesChange }) => {
   const {
     items,
@@ -150,6 +90,32 @@ const InvoiceTotals: React.FC<InvoiceTotalsProps> = ({ notes, onNotesChange }) =
     setMetadata,
   } = useSalesStore();
   const { discountEnabled } = useDiscountStore();
+  const { snapshot: balanceSnapshot } = usePartyInvoiceBalance({
+    mode: 'sale',
+    party: selectedCustomer,
+    invoiceCurrency: currency,
+    exchangeRate,
+    exchangeOperator,
+    invoiceType,
+    totalAmount: summary.totalAmount,
+    paidAmount: paidAmount || 0,
+  });
+
+  const isForeign = currency !== 'SAR';
+  const effectiveRate =
+    exchangeOperator === 'divide' && exchangeRate < 1 ? 1 / exchangeRate : exchangeRate || 410;
+  let baseEquivalent: number | undefined;
+  if (isForeign) {
+    try {
+      baseEquivalent = toBaseCurrency({
+        amount: summary.totalAmount,
+        currency_code: currency,
+        exchange_rate: effectiveRate,
+      });
+    } catch {
+      baseEquivalent = summary.totalAmount / effectiveRate;
+    }
+  }
 
   return (
     <div className="rounded-b-2xl border-t-2 border-gray-100 bg-[var(--app-surface)] dark:border-slate-800">
@@ -266,18 +232,22 @@ const InvoiceTotals: React.FC<InvoiceTotalsProps> = ({ notes, onNotesChange }) =
           </div>
         )}
 
-        <div className="flex w-full shrink-0 flex-col border-t border-slate-200 dark:border-slate-800 lg:w-80 lg:border-l lg:border-t-0 xl:w-96">
+        <div className="flex w-full shrink-0 flex-col border-t border-slate-200 dark:border-slate-800 lg:w-[380px] lg:border-l lg:border-t-0 xl:w-[440px]">
           <TotalsBreakdown
             subtotal={summary.subtotal}
             discountAmount={summary.discountAmount}
             currency={currency}
             discountEnabled={discountEnabled}
           />
-          <NetTotalDisplay
+          <ElectronicTotalLedger
+            title="صافي الفاتورة الحالية"
             totalAmount={summary.totalAmount}
             currency={currency}
-            exchangeRate={exchangeRate}
-            exchangeOperator={exchangeOperator}
+            baseEquivalent={baseEquivalent}
+            exchangeRate={isForeign ? effectiveRate : undefined}
+            modeLabel={invoiceType === 'credit' ? 'آجل' : 'نقدي'}
+            tone={invoiceType === 'credit' ? 'credit' : 'default'}
+            balanceSnapshot={balanceSnapshot}
           />
         </div>
       </div>
