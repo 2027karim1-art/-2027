@@ -4,6 +4,7 @@ import { parseError } from '../../core/utils/errorUtils';
 import { supabase } from '../../lib/supabaseClient';
 import { edgeClient, shouldUseLocalFailover } from '@/core/offline/edgeClient';
 import { optArg } from '@/core/utils/rpcArgs';
+import { withAbortSignal } from '@/core/lib/queryHelpers';
 import type { Database } from '@/core/database.types';
 import type { BondFormData, BondType } from './types';
 
@@ -13,6 +14,7 @@ interface GetBondsFilter {
   type?: BondType | undefined;
   limitNum?: number | undefined;
   offsetNum?: number | undefined;
+  signal?: AbortSignal | undefined;
 }
 
 const isNonEmptyStr = (v: unknown): v is string => typeof v === 'string' && v !== '';
@@ -84,7 +86,7 @@ function resolveGetBondsRange(
   typeOrOpts?: BondType | GetBondsFilter,
   limitNum = 200,
   offsetNum = 0
-): { resolvedType: BondType | undefined; from: number; to: number } {
+): { resolvedType: BondType | undefined; from: number; to: number; signal: AbortSignal | undefined } {
   const opts: GetBondsFilter =
     typeof typeOrOpts === 'object' ? typeOrOpts : { type: typeOrOpts };
   const safeLimit = Math.max(1, opts.limitNum ?? limitNum);
@@ -93,6 +95,7 @@ function resolveGetBondsRange(
     resolvedType: opts.type,
     from: safeOffset,
     to: safeOffset + safeLimit - 1,
+    signal: opts.signal,
   };
 }
 
@@ -105,7 +108,7 @@ export const bondsApi = {
     limitNum = 200,
     offsetNum = 0
   ) => {
-    const { resolvedType, from, to } = resolveGetBondsRange(typeOrOpts, limitNum, offsetNum);
+    const { resolvedType, from, to, signal } = resolveGetBondsRange(typeOrOpts, limitNum, offsetNum);
 
     let query = supabase
       .from('payments')
@@ -134,7 +137,7 @@ export const bondsApi = {
       query = query.eq('branch_id', branchId);
     }
 
-    return await query;
+    return await withAbortSignal(query, signal);
   },
 
   getBondById: async (bondId: string) => {

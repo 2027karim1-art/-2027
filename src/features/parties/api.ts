@@ -4,7 +4,15 @@ import { supabase } from '../../lib/supabaseClient';
 import type { PartyFormData, PartyType } from './types';
 import { mapToInsert, mapToUpdate } from '../../core/utils/supabaseMappers';
 import { fetchAllRpcPages } from '../../core/utils/dataFetching';
+import { withAbortSignal } from '../../core/lib/queryHelpers';
 import { edgeClient, shouldUseLocalFailover } from '@/core/offline/edgeClient';
+
+/**
+ * Explicit projection for `parties` table reads — excludes heavy `search_vector`
+ * tsvector and unused CRM telemetry columns to shrink list/search payloads.
+ */
+export const PARTY_BASE_COLUMNS =
+  'id, company_id, branch_id, category_id, name, type, status, phone, phone_secondary, email, address, tax_number, credit_limit, payment_terms_days, is_collectible, customer_since, last_invoice_date, portal_token, created_at, updated_at, deleted_at';
 
 async function fetchMirrorPartiesFallback(
   companyId: string,
@@ -198,13 +206,14 @@ async function fetchAllParties(
   companyId: string,
   typeFilter: string[],
   branchId?: string | null,
-  requestedType: PartyType = 'customer'
+  requestedType: PartyType = 'customer',
+  signal?: AbortSignal
 ): Promise<{ data: Array<Record<string, unknown>>; error: PostgrestError | null }> {
   const buildPageQuery = (from: number, includeCount = false) => {
     let query = supabase
       .from('parties')
       .select(
-        '*, party_categories(id, name)',
+        `${PARTY_BASE_COLUMNS}, party_categories(id, name)`,
         includeCount ? { count: 'exact' } : undefined
       )
       .eq('company_id', companyId)
@@ -222,10 +231,12 @@ async function fetchAllParties(
       }
     }
 
-    return query
+    const ordered = query
       .order('name', { ascending: true })
       .order('id', { ascending: true })
       .range(from, from + PARTIES_PAGE_SIZE - 1);
+
+    return withAbortSignal(ordered, signal);
   };
 
   // الصفحة الأولى مع count لتحديد عدد الصفحات المتبقية وجلبها بالتوازي بدل الانتظار المتسلسل
@@ -270,7 +281,12 @@ let partyBalancesBranchRpcUnavailable = false;
 let partyBalancesJsonRpcUnavailable = false;
 
 export const partiesApi = {
-  getParties: async (companyId: string, type: PartyType, branchId?: string | null) => {
+  getParties: async (
+    companyId: string,
+    type: PartyType,
+    branchId?: string | null,
+    signal?: AbortSignal
+  ) => {
     // 'all' → جلب جميع الأطراف بغض النظر عن النوع (عملاء وموردين وموظفين)
     const typeFilter =
       type === 'all'
@@ -350,7 +366,7 @@ export const partiesApi = {
     // ⚡ Wave 80: Single RPC call returns BOTH currency breakdown & base balances
     // (fallback to fetchBalances() ONLY if legacy backend doesn't include base_balance).
     const [partiesRes, currencyResult] = await Promise.all([
-      fetchAllParties(companyId, typeFilter, branchId, type),
+      fetchAllParties(companyId, typeFilter, branchId, type, signal),
       fetchCurrenciesSafe(),
     ]);
 
@@ -463,7 +479,8 @@ export const partiesApi = {
     companyId: string,
     type: PartyType,
     query: string,
-    _branchId?: string | null
+    _branchId?: string | null,
+    signal?: AbortSignal
   ) => {
     const sanitized = query.replace(/[%_\\*()]/g, '');
     if (!sanitized.trim()) return { data: [], error: null };
@@ -471,17 +488,20 @@ export const partiesApi = {
     const typeFilter = type === 'all' ? ['customer', 'supplier', 'both'] : [type, 'both'];
     const req = supabase
       .from('parties')
-      .select('*')
+      .select(PARTY_BASE_COLUMNS)
       .eq('company_id', companyId)
       .in('type', typeFilter)
       .is('deleted_at', null);
 
-    return await req
-      .textSearch('search_vector', sanitized, {
-        config: 'simple',
-        type: 'plain',
-      })
-      .limit(10);
+    return await withAbortSignal(
+      req
+        .textSearch('search_vector', sanitized, {
+          config: 'simple',
+          type: 'plain',
+        })
+        .limit(10),
+      signal
+    );
   },
 
   getTransactionDetails: async (partyId: string) => {

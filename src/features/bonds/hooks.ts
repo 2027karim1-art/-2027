@@ -22,15 +22,17 @@ export const useBonds = (type?: BondType, options?: { enabled?: boolean }) => {
 
   const query = useInfiniteQuery({
     queryKey: ['bonds', user?.company_id, branchId, type],
+    meta: buildQueryScopeMeta(user?.company_id, branchId),
     initialPageParam: 0,
-    queryFn: ({ pageParam = 0 }) =>
+    queryFn: ({ pageParam = 0, signal }) =>
       user?.company_id
         ? bondsService.fetchBondsPage(
             user.company_id,
             branchId,
             type,
             BONDS_PAGE_SIZE,
-            pageParam * BONDS_PAGE_SIZE
+            pageParam * BONDS_PAGE_SIZE,
+            signal
           )
         : Promise.resolve({ items: [] as Bond[], totalCount: 0 }),
     getNextPageParam: (lastPage, allPages) => {

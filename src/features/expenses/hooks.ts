@@ -3,7 +3,7 @@ import { expensesService } from './service';
 import { useAuthStore } from '../auth/store';
 import { useFeedbackStore } from '../feedback/store';
 import type { ExpenseFormData } from './types';
-import { useMemo, useRef } from 'react';
+import { useDeferredValue, useMemo, useRef } from 'react';
 import { createIdempotencyKey } from '../../core/utils/idempotency';
 import { REPLAY_NOTICE_MESSAGE } from '../../core/utils/idempotentReplay';
 import { assertPermission } from '../../core/hooks/usePermission';
@@ -93,10 +93,12 @@ export const useExpensesData = (searchTerm = '') => {
     placeholderData: keepPreviousDataIfSameScope(companyId, branchId),
   });
 
+  const deferredSearchTerm = useDeferredValue(searchTerm);
+
   const filteredExpenses = useMemo(() => {
     if (!query.data) return [];
-    if (!searchTerm.trim()) return query.data;
-    const term = searchTerm.toLowerCase().trim();
+    if (!deferredSearchTerm.trim()) return query.data;
+    const term = deferredSearchTerm.toLowerCase().trim();
     return query.data.filter(e => {
       const haystack = [
         e.description ?? '',
@@ -110,7 +112,7 @@ export const useExpensesData = (searchTerm = '') => {
         .toLowerCase();
       return haystack.includes(term);
     });
-  }, [query.data, searchTerm]);
+  }, [query.data, deferredSearchTerm]);
 
   const serverStatsQuery = useQuery({
     queryKey: ['expenses_stats', companyId, branchId],
@@ -126,11 +128,11 @@ export const useExpensesData = (searchTerm = '') => {
   });
 
   const stats = useMemo(() => {
-    if (!searchTerm.trim() && serverStatsQuery.data) {
+    if (!deferredSearchTerm.trim() && serverStatsQuery.data) {
       return serverStatsQuery.data;
     }
     return expensesService.calculateStats(filteredExpenses);
-  }, [searchTerm, serverStatsQuery.data, filteredExpenses]);
+  }, [deferredSearchTerm, serverStatsQuery.data, filteredExpenses]);
 
   return { ...query, expenses: filteredExpenses, stats };
 };

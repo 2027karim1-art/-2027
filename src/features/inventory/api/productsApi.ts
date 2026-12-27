@@ -4,6 +4,14 @@ import type { Json } from '../../../core/database.types';
 import type { ProductUOM } from '../types';
 import { normalizeArabic } from '@/core/utils/search';
 import { edgeClient, shouldUseLocalFailover } from '@/core/offline/edgeClient';
+import { withAbortSignal } from '@/core/lib/queryHelpers';
+
+/**
+ * Explicit projection for single-product reads — excludes `search_vector`,
+ * `global_search_text`, and `normalized_search_text` generated columns.
+ */
+const PRODUCT_DETAIL_COLUMNS =
+  'id, company_id, name_ar, sku, part_number, brand, category_id, size, description, specifications, purchase_price, cost_price, sale_price, min_stock_level, unit, image_url, is_core, is_kit, item_type, has_core_charge, core_charge_amount, alternative_numbers, barcode, location, origin_country, quality_grade, classification_status, status, created_at, updated_at, deleted_at';
 
 /** Products CRUD and search */
 export const productsApi = {
@@ -65,8 +73,11 @@ export const productsApi = {
     return signal ? query.abortSignal(signal) : query;
   },
 
-  getProductById: async (id: string) => {
-    return await supabase.from('products').select('*').eq('id', id).single();
+  getProductById: async (id: string, signal?: AbortSignal) => {
+    return await withAbortSignal(
+      supabase.from('products').select(PRODUCT_DETAIL_COLUMNS).eq('id', id).single(),
+      signal
+    );
   },
 
   createProduct: async (productData: TableInsert<'products'>) => {
@@ -328,7 +339,7 @@ export const productsApi = {
   getCategories: async (companyId: string) => {
     const { data, error } = await supabase
       .from('product_categories')
-      .select('*')
+      .select('id, name, parent_id, description')
       .eq('company_id', companyId)
       .is('deleted_at', null)
       .order('name', { ascending: true });

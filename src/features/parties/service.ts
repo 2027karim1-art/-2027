@@ -1,6 +1,6 @@
 import { parseError } from '../../core/utils/errorUtils';
 import { supabase } from '../../lib/supabaseClient';
-import { partiesApi } from './api';
+import { PARTY_BASE_COLUMNS, partiesApi } from './api';
 import {
   calculatePartyStats,
   fetchPartyStatement,
@@ -20,9 +20,10 @@ export const partiesService = {
   getParties: async (
     companyId: string,
     type: PartyType,
-    branchId?: string | null
+    branchId?: string | null,
+    signal?: AbortSignal
   ): Promise<Party[]> => {
-    const { data, error } = await partiesApi.getParties(companyId, type, branchId);
+    const { data, error } = await partiesApi.getParties(companyId, type, branchId, signal);
     if (error) throw error;
     return (data || []).map((p: Record<string, unknown>) => {
       const balanceRecords = p.party_balances as Array<{ balance: number; type: string }> | null;
@@ -61,7 +62,7 @@ export const partiesService = {
   ): Promise<PartyCategory[]> => {
     const { data: categories, error: catError } = await supabase
       .from('party_categories')
-      .select('*')
+      .select('id, name, type')
       .eq('company_id', companyId)
       .eq('type', type)
       .order('name', { ascending: true });
@@ -165,9 +166,10 @@ export const partiesService = {
     companyId: string,
     type: PartyType,
     query: string,
-    branchId?: string | null
+    branchId?: string | null,
+    signal?: AbortSignal
   ) => {
-    const { data, error } = await partiesApi.search(companyId, type, query, branchId);
+    const { data, error } = await partiesApi.search(companyId, type, query, branchId, signal);
     if (error) throw parseError(error);
     return (data || []) as unknown as Party[];
   },
@@ -192,7 +194,7 @@ export const partiesService = {
     if (type === 'customer' && branchId) {
       const { data: branchExact, error: branchErr } = await supabase
         .from('parties')
-        .select('*')
+        .select(PARTY_BASE_COLUMNS)
         .eq('company_id', companyId)
         .eq('type', 'customer')
         .eq('branch_id', branchId)

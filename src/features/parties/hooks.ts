@@ -43,9 +43,9 @@ export const useParties = (
   const query = useQuery({
     queryKey: ['parties', companyId, type, branchId],
     meta: buildQueryScopeMeta(companyId, branchId),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       if (!companyId) return [];
-      const data = await partiesService.getParties(companyId, type, branchId);
+      const data = await partiesService.getParties(companyId, type, branchId, signal);
       partyCache.set(companyId, type, data, branchId);
       return data;
     },
@@ -87,6 +87,7 @@ export const useCategories = (type: PartyType) => {
   const scopedBranchId = type === 'customer' ? customerBranchId : activeBranchId;
   return useQuery({
     queryKey: ['party_categories', user?.company_id, type, scopedBranchId],
+    meta: buildQueryScopeMeta(user?.company_id, scopedBranchId),
     queryFn: () =>
       user?.company_id
         ? partiesService.getCategoriesWithStats(user.company_id, type, scopedBranchId)

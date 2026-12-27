@@ -34,20 +34,18 @@ interface RawPaymentRow {
 }
 
 export const bondsService = {
+  // eslint-disable-next-line max-params
   fetchBondsPage: async (
     companyId: string,
     branchId?: string | null,
     type?: BondType,
     limit = 200,
-    offset = 0
+    offset = 0,
+    signal?: AbortSignal
   ): Promise<{ items: Bond[]; totalCount: number }> => {
-    const { data, count, error } = await bondsApi.getBonds(
-      companyId,
-      branchId,
-      type,
-      limit,
-      offset
-    );
+    const { data, count, error } = signal
+      ? await bondsApi.getBonds(companyId, branchId, { type, limitNum: limit, offsetNum: offset, signal })
+      : await bondsApi.getBonds(companyId, branchId, type, limit, offset);
     if (error) throw error;
 
     const items = ((data as unknown as RawPaymentRow[]) || []).map((p: RawPaymentRow) => {
