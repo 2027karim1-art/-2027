@@ -3,7 +3,7 @@ import { BarChart3 } from 'lucide-react';
 import { useThemeStore } from '@/lib/themeStore';
 import MicroHeader from '../../../ui/base/MicroHeader';
 import Button from '../../../ui/base/Button';
-import { CollapsibleSection } from '../../../ui/common/CollapsibleSection';
+import { CollapsibleSection, useCollapsibleState } from '../../../ui/common/CollapsibleSection';
 import BondKpiCards from './BondKpiCards';
 import BondTrendChart from './BondTrendChart';
 import BondAccountDistributionChart from './BondAccountDistributionChart';
@@ -28,8 +28,14 @@ const BondsAnalyticsView: React.FC<Props> = ({ onSwitchToList }) => {
   const { theme } = useThemeStore();
   const isDark = theme === 'dark';
 
-  // Fetch analytics from server — re-fetches when period changes
-  const { data: serverAnalytics, isLoading } = useBondsAnalytics(period);
+  const [isKpisOpen, toggleKpis] = useCollapsibleState('bonds:analytics_kpis');
+  const [isChartsOpen, toggleCharts] = useCollapsibleState('bonds:analytics_charts');
+  const anyAnalyticsOpen = isKpisOpen || isChartsOpen;
+
+  // Fetch analytics strictly on demand when KPIs or charts are expanded
+  const { data: serverAnalytics, isLoading } = useBondsAnalytics(period, {
+    enabled: anyAnalyticsOpen,
+  });
 
   const safeData = serverAnalytics as Record<string, unknown> | null;
 
@@ -90,19 +96,26 @@ const BondsAnalyticsView: React.FC<Props> = ({ onSwitchToList }) => {
         }
       />
 
-      <div className="no-scrollbar flex-1 overflow-y-auto p-8 pb-20">
-        {isLoading ? (
+      <div className="no-scrollbar flex-1 overflow-y-auto p-4 pb-20 md:p-8">
+        {anyAnalyticsOpen && isLoading ? (
           <div className="flex h-48 items-center justify-center">
             <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600" />
           </div>
         ) : (
-          <div className="mx-auto max-w-none space-y-10">
+          <div className="mx-auto max-w-none space-y-4 md:space-y-8">
             {/* KPI Cards */}
-            <BondKpiCards totals={totals} analytics={analytics} />
+            <BondKpiCards
+              totals={totals}
+              analytics={analytics}
+              isOpen={isKpisOpen}
+              onToggle={toggleKpis}
+            />
 
             {/* Charts Row (collapsible by default) */}
             <CollapsibleSection
               storageKey="bonds:analytics_charts"
+              isOpen={isChartsOpen}
+              onToggle={toggleCharts}
               title="الرسوم البيانية لحركة وتوزيع السندات"
               icon={BarChart3}
               iconClassName="text-blue-600 dark:text-blue-400"

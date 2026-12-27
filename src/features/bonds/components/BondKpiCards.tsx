@@ -15,14 +15,18 @@ interface BondKpiCardsProps {
         avgAmount: number;
         count: number;
     };
+    isOpen?: boolean;
+    onToggle?: () => void;
 }
 
-const BondKpiCards: React.FC<BondKpiCardsProps> = ({ totals, analytics }) => {
+const BondKpiCards: React.FC<BondKpiCardsProps> = ({ totals, analytics, isOpen, onToggle }) => {
     return (
         <CollapsibleSection
             storageKey="bonds:analytics_kpis"
             title="بطاقات مؤشرات السندات"
             iconClassName="text-emerald-600 dark:text-emerald-400"
+            {...(isOpen !== undefined ? { isOpen } : {})}
+            {...(onToggle !== undefined ? { onToggle } : {})}
         >
         <div data-stat-cards="" className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-4 lg:gap-6">
             <div className="group relative min-w-0 overflow-hidden rounded-lg bg-gradient-to-br from-emerald-600 to-teal-700 p-1.5 text-white shadow-sm transition-transform duration-500 hover:scale-[1.02] sm:rounded-2xl sm:p-5 sm:shadow-xl sm:shadow-emerald-500/20 lg:p-6">
