@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Suspense, lazy, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import type { Party, PartyType } from '../../types';
 import { type StatementMovement, partiesService } from '../../service';
 import type { StatementPartyScope } from '../../hooks/useStatementController';
@@ -15,6 +15,8 @@ import {
   Truck,
   Layers,
   Calendar,
+  ChevronDown,
+  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import { cn } from '../../../../core/utils';
@@ -113,10 +115,30 @@ export const StatementControls: React.FC<StatementControlsProps> = ({
     movements: StatementMovement[];
   } | null>(null);
   const pdfCaptureRef = useRef<HTMLDivElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
+  const [isMobileControlsOpen, setIsMobileControlsOpen] = useState(false);
   const [isWhatsAppModalOpen, setIsWhatsAppModalOpen] = useState(false);
   const user = useAuthStore(state => state.user);
   const { showToast } = useFeedbackStore();
   const { data: settingsCompany } = useCompany();
+
+  useEffect(() => {
+    if (!isMobileControlsOpen) return;
+    const onOutside = (e: MouseEvent): void => {
+      if (controlsRef.current && !controlsRef.current.contains(e.target as Node)) {
+        setIsMobileControlsOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') setIsMobileControlsOpen(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [isMobileControlsOpen]);
 
   const selectedParty = parties?.find(p => p.id === selectedPartyId);
   const chronologicalStatement = useMemo(() => {
@@ -384,8 +406,73 @@ export const StatementControls: React.FC<StatementControlsProps> = ({
   const hasDateFilter = Boolean(startDate || endDate);
 
   return (
-    <div className="no-print shrink-0 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-2 py-1.5 shadow-2xs">
-      <div className="flex flex-wrap items-center gap-1.5">
+    <div ref={controlsRef} className="no-print relative z-30 shrink-0 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-2 py-1.5 shadow-2xs">
+      {/* Mobile Compact Summary Toggle Bar */}
+      <div className="flex items-center justify-between gap-1.5 md:hidden">
+        <button
+          type="button"
+          onClick={() => {
+            setIsMobileControlsOpen(prev => !prev);
+          }}
+          aria-expanded={isMobileControlsOpen}
+          className={cn(
+            'inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-black transition-all active:scale-95',
+            isMobileControlsOpen
+              ? 'border-blue-600 bg-blue-600 text-white'
+              : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)]'
+          )}
+        >
+          <SlidersHorizontal size={12} />
+          <span>بحث وفلاتر الكشف</span>
+          {hasDateFilter && <span className="h-2 w-2 rounded-full bg-amber-500" />}
+          <ChevronDown
+            size={12}
+            className={cn('transition-transform', isMobileControlsOpen && 'rotate-180')}
+          />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setIsMobileControlsOpen(prev => !prev);
+          }}
+          className="flex min-w-0 flex-1 items-center justify-end gap-1 text-[10px] font-bold"
+        >
+          <span
+            className={cn(
+              'truncate rounded-md border px-1.5 py-0.5',
+              selectedParty?.name
+                ? 'border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-200'
+                : 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
+            )}
+          >
+            {selectedParty?.name || 'اختر حساباً'}
+          </span>
+        </button>
+      </div>
+
+      <div
+        className={cn(
+          'flex-wrap items-center gap-1.5 md:flex',
+          isMobileControlsOpen
+            ? 'max-md:absolute max-md:left-0 max-md:right-0 max-md:top-full max-md:z-40 max-md:mt-1 max-md:flex max-md:rounded-xl max-md:border max-md:border-blue-500/70 max-md:bg-[var(--app-surface)] max-md:p-2 max-md:shadow-2xl'
+            : 'hidden'
+        )}
+      >
+        {/* Mobile close header */}
+        <div className="flex w-full items-center justify-between border-b border-[var(--app-border)] pb-1 md:hidden">
+          <span className="text-[11px] font-black text-[var(--app-text)]">البحث والفترة والتصدير</span>
+          <button
+            type="button"
+            onClick={() => {
+              setIsMobileControlsOpen(false);
+            }}
+            className="inline-flex items-center gap-0.5 rounded bg-[var(--app-bg)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--app-text-secondary)]"
+          >
+            <X size={11} />
+            إغلاق
+          </button>
+        </div>
         {/* 1. Unified Party Scope Switcher (All / Customers / Suppliers) */}
         {partyType !== 'employee' && onPartyScopeChange && (
           <div className="inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-slate-200/80 bg-slate-100/80 p-0.5 dark:border-slate-700/80 dark:bg-slate-900/70">

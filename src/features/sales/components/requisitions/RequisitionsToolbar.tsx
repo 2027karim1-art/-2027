@@ -19,6 +19,7 @@ import {
   Search,
   Send,
   SendHorizontal,
+  SlidersHorizontal,
   TrendingDown,
   User,
   X,
@@ -117,6 +118,8 @@ export const RequisitionsToolbar: React.FC<RequisitionsToolbarProps> = ({
 }) => {
   const [supplierDropdownOpen, setSupplierDropdownOpen] = useState(false);
   const [supplierQuery, setSupplierQuery] = useState('');
+  const [isMobileMetaOpen, setIsMobileMetaOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const supplierBoxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -124,12 +127,23 @@ export const RequisitionsToolbar: React.FC<RequisitionsToolbarProps> = ({
       if (supplierBoxRef.current && !supplierBoxRef.current.contains(e.target as Node)) {
         setSupplierDropdownOpen(false);
       }
+      if (isMobileMetaOpen && wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+        setIsMobileMetaOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isMobileMetaOpen) {
+        setIsMobileMetaOpen(false);
+        setSupplierDropdownOpen(false);
+      }
     };
     document.addEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onKey);
     };
-  }, []);
+  }, [isMobileMetaOpen]);
 
   const filteredSuppliers = useMemo(() => {
     const q = supplierQuery.trim().toLowerCase();
@@ -147,8 +161,66 @@ export const RequisitionsToolbar: React.FC<RequisitionsToolbarProps> = ({
 
   return (
     <>
-      {/* Control & Header Toolbar */}
-      <div className="flex flex-col gap-2.5 rounded-xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div ref={wrapperRef} className="relative z-30">
+        {/* Mobile Compact Summary Toggle Bar */}
+        <div className="flex items-center justify-between gap-1.5 rounded-xl border border-slate-200 bg-white px-2 py-1.5 shadow-xs dark:border-slate-800 dark:bg-slate-900 md:hidden">
+          <button
+            type="button"
+            onClick={() => {
+              setIsMobileMetaOpen(prev => !prev);
+            }}
+            aria-expanded={isMobileMetaOpen}
+            className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-black transition-all active:scale-95 ${
+              isMobileMetaOpen
+                ? 'border-blue-600 bg-blue-600 text-white'
+                : 'border-slate-300 bg-slate-50 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
+            }`}
+          >
+            <SlidersHorizontal size={12} />
+            <span>بيانات الطلب والأدوات</span>
+            <ChevronDown
+              size={12}
+              className={`transition-transform ${isMobileMetaOpen ? 'rotate-180' : ''}`}
+            />
+          </button>
+
+          <div className="flex min-w-0 items-center gap-1 text-[10px] font-bold">
+            {supplier?.name && (
+              <span className="max-w-[120px] truncate rounded-md border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-blue-900 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-200">
+                {supplier.name}
+              </span>
+            )}
+            <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+              {totalItemsCount} صنف
+            </span>
+          </div>
+        </div>
+
+        {/* Control & Header Toolbar */}
+        <div
+          className={`flex-col gap-2.5 rounded-xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900 md:flex ${
+            isMobileMetaOpen
+              ? 'max-md:absolute max-md:left-0 max-md:right-0 max-md:top-full max-md:z-40 max-md:mt-1 max-md:flex max-md:border-blue-500/70 max-md:p-2 max-md:shadow-2xl'
+              : 'hidden'
+          }`}
+        >
+          {/* Mobile close header */}
+          <div className="flex items-center justify-between border-b border-slate-200 pb-1 dark:border-slate-800 md:hidden">
+            <span className="text-[11px] font-black text-slate-700 dark:text-slate-200">
+              بيانات الطلب والأدوات
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setIsMobileMetaOpen(false);
+                setSupplierDropdownOpen(false);
+              }}
+              className="inline-flex items-center gap-0.5 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            >
+              <X size={11} />
+              إغلاق
+            </button>
+          </div>
         {/* Row 1: Title, Document Number, Status, Supplier & Phone */}
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex items-center gap-1.5">
@@ -448,6 +520,7 @@ export const RequisitionsToolbar: React.FC<RequisitionsToolbarProps> = ({
               <RotateCcw size={15} />
             </button>
           </div>
+        </div>
         </div>
       </div>
 

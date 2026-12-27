@@ -1,5 +1,13 @@
-import React, { useState } from 'react';
-import { Check, Coins, Search, User } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Check,
+  ChevronDown,
+  Coins,
+  Search,
+  SlidersHorizontal,
+  User,
+  X,
+} from 'lucide-react';
 import { useParties } from '../../../parties/hooks';
 import { filterAccountsByCurrency } from '../../../accounting/utils/currencyCashboxBinding';
 import { cn } from '../../../../core/utils';
@@ -52,10 +60,104 @@ export const EditInvoiceMetaBar: React.FC<EditInvoiceMetaBarProps> = ({
   const isPurchase = mode === 'purchase';
   const [partySearchQuery, setPartySearchQuery] = useState('');
   const [isPartyDropdownOpen, setIsPartyDropdownOpen] = useState(false);
+  const [isMobileMetaOpen, setIsMobileMetaOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const { data: filteredParties } = useParties('all', partySearchQuery);
 
+  useEffect(() => {
+    if (!isMobileMetaOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+        setIsMobileMetaOpen(false);
+        setIsPartyDropdownOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsMobileMetaOpen(false);
+        setIsPartyDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [isMobileMetaOpen]);
+
   return (
-    <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-[var(--app-border)] bg-[var(--app-bg)] p-2.5 sm:gap-3 sm:p-3.5 lg:grid-cols-4">
+    <div ref={wrapperRef} className="relative z-30">
+      {/* Mobile Compact Summary Toggle Bar */}
+      <div className="flex items-center justify-between gap-1.5 rounded-xl border border-[var(--app-border)] bg-[var(--app-bg)] px-2 py-1.5 md:hidden">
+        <button
+          type="button"
+          onClick={() => {
+            setIsMobileMetaOpen(prev => !prev);
+          }}
+          aria-expanded={isMobileMetaOpen}
+          className={cn(
+            'inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-black transition-all active:scale-95',
+            isMobileMetaOpen
+              ? 'border-blue-600 bg-blue-600 text-white'
+              : 'border-[var(--app-border)] bg-[var(--app-surface)] text-[var(--app-text)]'
+          )}
+        >
+          <SlidersHorizontal size={12} />
+          <span>بيانات الفاتورة</span>
+          <ChevronDown
+            size={12}
+            className={cn('transition-transform', isMobileMetaOpen && 'rotate-180')}
+          />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setIsMobileMetaOpen(prev => !prev);
+          }}
+          className="flex min-w-0 flex-1 items-center justify-end gap-1 text-[10px] font-bold"
+        >
+          <span className="truncate rounded-md border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-blue-900 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-200">
+            {customerName || (isPurchase ? 'مورد نقدي' : 'عميل نقدي')}
+          </span>
+          <span
+            className={cn(
+              'shrink-0 rounded-md px-1.5 py-0.5 font-black text-white',
+              paymentMethod === 'cash' ? 'bg-emerald-600' : 'bg-amber-600'
+            )}
+          >
+            {paymentMethod === 'cash' ? 'نقدي' : 'آجل'}
+          </span>
+          <span className="shrink-0 rounded-md border border-[var(--app-border)] bg-[var(--app-surface)] px-1.5 py-0.5 font-mono text-[var(--app-text)]">
+            {currencyCode}
+          </span>
+        </button>
+      </div>
+
+      <div
+        className={cn(
+          'grid grid-cols-2 gap-2.5 rounded-xl border border-[var(--app-border)] bg-[var(--app-bg)] p-2.5 sm:gap-3 sm:p-3.5 lg:grid-cols-4',
+          isMobileMetaOpen
+            ? 'max-md:absolute max-md:left-0 max-md:right-0 max-md:top-full max-md:z-40 max-md:mt-1 max-md:border-blue-500/70 max-md:shadow-2xl'
+            : 'hidden md:grid'
+        )}
+      >
+        {/* Mobile close header */}
+        <div className="col-span-2 flex items-center justify-between border-b border-[var(--app-border)] pb-1 md:hidden">
+          <span className="text-[11px] font-black text-[var(--app-text)]">تعديل بيانات الفاتورة</span>
+          <button
+            type="button"
+            onClick={() => {
+              setIsMobileMetaOpen(false);
+              setIsPartyDropdownOpen(false);
+            }}
+            className="inline-flex items-center gap-0.5 rounded bg-[var(--app-surface)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--app-text-secondary)]"
+          >
+            <X size={11} />
+            إغلاق
+          </button>
+        </div>
       {/* Customer / Supplier Selector */}
       <div className="relative">
         <label className="mb-1 block text-xs font-bold text-[var(--app-text-secondary)]">
@@ -257,6 +359,7 @@ export const EditInvoiceMetaBar: React.FC<EditInvoiceMetaBarProps> = ({
             تحويل كامل: ستُنقل الفاتورة من حساب ({originalCurrency}) إلى حساب ({currencyCode}) وتُلغى من العملة القديمة تلقائياً
           </span>
         )}
+      </div>
       </div>
     </div>
   );

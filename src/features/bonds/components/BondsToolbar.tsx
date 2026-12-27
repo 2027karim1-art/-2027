@@ -1,6 +1,6 @@
 /* eslint-disable complexity, max-lines-per-function, @typescript-eslint/explicit-function-return-type, @typescript-eslint/strict-boolean-expressions, @typescript-eslint/prefer-nullish-coalescing */
-import { useId, useState, type FC } from 'react';
-import { Calendar, ChevronDown, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type FC } from 'react';
+import { Calendar, ChevronDown, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 import type { DatePreset } from '../../../core/types/invoiceSearch';
 import { getDateRangeForPreset } from '../../../core/utils/dateUtils';
 import type { BondSortBy, BondSortOrder } from '../hooks/useBondsFilter';
@@ -51,16 +51,99 @@ export const BondsToolbar: FC<BondsToolbarProps> = ({
   onResetFilters,
 }) => {
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const fromId = useId();
   const toId = useId();
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMobileMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [isMobileMenuOpen]);
 
   const advancedCount =
     (currencyFilter !== 'all' ? 1 : 0) +
     (sortBy !== 'date' || sortOrder !== 'desc' ? 1 : 0) +
     (datePreset === 'custom' ? 1 : 0);
+  const activePresetLabel =
+    BOND_DATE_PRESETS.find(p => p.id === datePreset)?.label || 'فترة مخصصة';
 
   return (
-    <div className="mb-2 flex flex-col gap-2 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-2 shadow-xs sm:mb-3 sm:p-2.5">
+    <div ref={wrapperRef} className="relative z-30 mb-2 sm:mb-3">
+      {/* Mobile Compact Summary Toggle Bar */}
+      <div className="flex items-center justify-between gap-1.5 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-2 py-1.5 shadow-xs md:hidden">
+        <button
+          type="button"
+          onClick={() => {
+            setIsMobileMenuOpen(prev => !prev);
+          }}
+          aria-expanded={isMobileMenuOpen}
+          className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-black transition-all active:scale-95 ${
+            isMobileMenuOpen
+              ? 'border-blue-600 bg-blue-600 text-white'
+              : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)]'
+          }`}
+        >
+          <SlidersHorizontal size={12} />
+          <span>تصفية السندات</span>
+          {advancedCount > 0 && (
+            <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 font-mono text-[10px] font-black text-white">
+              {advancedCount}
+            </span>
+          )}
+          <ChevronDown
+            size={12}
+            className={isMobileMenuOpen ? 'rotate-180 transition-transform' : 'transition-transform'}
+          />
+        </button>
+
+        <div className="flex items-center gap-1">
+          <span className="rounded-md bg-[var(--app-bg)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--app-text-secondary)]">
+            {activePresetLabel}
+          </span>
+          <span className="rounded-full bg-blue-50 px-2 py-0.5 font-mono text-[10px] font-extrabold text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+            {totalServerCount && totalServerCount > displayedCount
+              ? `${String(displayedCount)}/${String(totalServerCount)}`
+              : `${String(displayedCount)} سند`}
+          </span>
+        </div>
+      </div>
+
+      <div
+        className={`flex-col gap-2 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-2 shadow-xs sm:p-2.5 md:flex ${
+          isMobileMenuOpen
+            ? 'max-md:absolute max-md:left-0 max-md:right-0 max-md:top-full max-md:z-40 max-md:mt-1 max-md:flex max-md:border-blue-500/70 max-md:shadow-2xl'
+            : 'hidden'
+        }`}
+      >
+        {/* Mobile close header */}
+        <div className="flex items-center justify-between border-b border-[var(--app-border)] pb-1 md:hidden">
+          <span className="text-[11px] font-black text-[var(--app-text)]">الفترة والفرز</span>
+          <button
+            type="button"
+            onClick={() => {
+              setIsMobileMenuOpen(false);
+            }}
+            className="inline-flex items-center gap-0.5 rounded bg-[var(--app-bg)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--app-text-secondary)]"
+          >
+            <X size={11} />
+            إغلاق
+          </button>
+        </div>
+
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* 5 Essential Date Presets */}
         <div className="no-scrollbar flex items-center gap-1 overflow-x-auto">
@@ -199,6 +282,7 @@ export const BondsToolbar: FC<BondsToolbarProps> = ({
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

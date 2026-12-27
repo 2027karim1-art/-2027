@@ -1,5 +1,15 @@
-import React from 'react';
-import { User, Phone, MapPin, Calendar, CreditCard, DollarSign } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  User,
+  Phone,
+  MapPin,
+  Calendar,
+  CreditCard,
+  DollarSign,
+  ChevronDown,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
 import { cn, formatCurrency } from '../../../../core/utils';
 import type { PurchasePrintInvoice } from '../PurchaseInvoicePrintTemplate';
 
@@ -218,12 +228,79 @@ const TotalCard: React.FC<{ invoice: PurchaseDetailInvoice; totalUnitsCount: num
 };
 
 export const InvoiceMetaCards: React.FC<InvoiceMetaCardsProps> = ({ invoice, totalUnitsCount }) => {
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const supplierName = invoice.party?.name ?? 'مورد عام';
+  const currencyCode = invoice.currency_code ?? 'SAR';
+
   return (
-    <div className="grid grid-cols-4 gap-1 text-xs sm:gap-2">
-      <SupplierCard invoice={invoice} />
-      <DatesCard invoice={invoice} />
-      <StatusCard invoice={invoice} />
-      <TotalCard invoice={invoice} totalUnitsCount={totalUnitsCount} />
+    <div className="relative z-30">
+      {/* Mobile Compact Summary Toggle Bar */}
+      <div className="flex items-center justify-between gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1.5 dark:border-slate-800 dark:bg-slate-900 md:hidden">
+        <button
+          type="button"
+          onClick={() => {
+            setIsMobileOpen(prev => !prev);
+          }}
+          aria-expanded={isMobileOpen}
+          className={cn(
+            'inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-black transition-all active:scale-95',
+            isMobileOpen
+              ? 'border-blue-600 bg-blue-600 text-white'
+              : 'border-slate-300 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
+          )}
+        >
+          <SlidersHorizontal size={12} />
+          <span>بيانات الفاتورة</span>
+          <ChevronDown
+            size={12}
+            className={cn('transition-transform', isMobileOpen && 'rotate-180')}
+          />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setIsMobileOpen(prev => !prev);
+          }}
+          className="flex min-w-0 flex-1 items-center justify-end gap-1 text-[10px] font-bold"
+        >
+          <span className="truncate rounded-md border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-blue-900 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-200">
+            {supplierName}
+          </span>
+          <span className="shrink-0 rounded-md bg-emerald-100 px-1.5 py-0.5 font-mono font-black text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300" dir="ltr">
+            {formatCurrency(invoice.total_amount, currencyCode)}
+          </span>
+        </button>
+      </div>
+
+      <div
+        className={cn(
+          'grid grid-cols-2 gap-1.5 text-xs sm:gap-2 md:grid md:grid-cols-4',
+          isMobileOpen
+            ? 'max-md:absolute max-md:left-0 max-md:right-0 max-md:top-full max-md:z-40 max-md:mt-1 max-md:rounded-xl max-md:border max-md:border-blue-500/70 max-md:bg-white max-md:p-2 max-md:shadow-2xl dark:max-md:bg-slate-900'
+            : 'hidden'
+        )}
+      >
+        <div className="col-span-2 flex items-center justify-between border-b border-slate-200 pb-1 dark:border-slate-800 md:hidden">
+          <span className="text-[11px] font-black text-slate-700 dark:text-slate-200">
+            تفاصيل الفاتورة
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setIsMobileOpen(false);
+            }}
+            className="inline-flex items-center gap-0.5 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            <X size={11} />
+            إغلاق
+          </button>
+        </div>
+        <SupplierCard invoice={invoice} />
+        <DatesCard invoice={invoice} />
+        <StatusCard invoice={invoice} />
+        <TotalCard invoice={invoice} totalUnitsCount={totalUnitsCount} />
+      </div>
     </div>
   );
 };
