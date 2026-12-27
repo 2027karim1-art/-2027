@@ -64,7 +64,7 @@ export function usePrayerTimes(): { prayerTimes: PrayerTimesResult | null } {
           const currentCity = useDhikrStore.getState().city || '';
           new Notification(`حان الآن موعد أذان ${justHit.label}`, {
             body: `الله أكبر الله أكبر — تقبل الله منا ومنكم صالح الأعمال (${currentCity})`,
-            icon: '/pwa-icon-192.png',
+            icon: '/icons/icon-192.png',
           });
         } catch {
           // Ignore notification error

@@ -1,12 +1,14 @@
 import { type FC, useCallback, useEffect, useRef, useState } from 'react';
 import { AlertOctagon, CheckCircle2, Clock, RefreshCcw } from 'lucide-react';
-import { supabase } from '@/lib/supabaseClient';
+import {
+  fetchSyncDeadLetterQueue,
+  resolveSyncDeadLetter,
+  type SyncDeadLetterItem,
+} from './shieldApi';
 import { useAuthStore } from '@/features/auth/store';
 import { useFeedbackStore } from '@/features/feedback/store';
-import type { Database } from '@/core/database.types';
 
-type DeadLetterItem =
-  Database['public']['Functions']['get_sync_dead_letter_queue']['Returns'][number];
+type DeadLetterItem = SyncDeadLetterItem;
 
 const ENTITY_LABELS = new Map<string, string>([
   ['invoice_sale', 'فاتورة مبيعات'],
@@ -103,12 +105,7 @@ const useDeadLetterController = (
     const seq = ++reqSeqRef.current;
     setIsLoading(true);
     try {
-      const { data, error } = await supabase.rpc('get_sync_dead_letter_queue', {
-        p_company_id: companyId,
-        p_include_resolved: includeResolved,
-        p_limit: 80,
-      });
-      if (error !== null) throw error;
+      const data = await fetchSyncDeadLetterQueue(companyId, includeResolved, 80);
       if (seq === reqSeqRef.current) setItems(data);
     } catch {
       if (seq === reqSeqRef.current) {
@@ -127,8 +124,7 @@ const useDeadLetterController = (
     if (companyId === '') return;
     setIsBusy(true);
     try {
-      const { error } = await supabase.rpc('resolve_sync_dead_letter', { p_company_id: companyId, p_dead_letter_id: id });
-      if (error !== null) throw error;
+      await resolveSyncDeadLetter(companyId, id);
       setItems(prev => (includeResolved ? prev.map(x => (x.id === id ? { ...x, resolved: true } : x)) : prev.filter(x => x.id !== id)));
       showToast('تم إغلاق سجل الخطأ بنجاح', 'success');
     } catch { showToast('إغلاق السجل متاح للمالك والمسؤول فقط', 'error'); } finally { setIsBusy(false); }

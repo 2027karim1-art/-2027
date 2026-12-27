@@ -9,7 +9,7 @@
  * `/debts/followup` ويجب تحويلها إلى `/#/debts/followup` حتى يعمل openWindow.
  * ========================================================================== */
 
-const DEFAULT_ICON = '/pwa-icon-192.png';
+const DEFAULT_ICON = '/icons/icon-192.png';
 
 /** يحوّل مسار التطبيق إلى رابط كامل متوافق مع HashRouter. */
 function toHashUrl(link) {

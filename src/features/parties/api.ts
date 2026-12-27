@@ -546,6 +546,35 @@ export const partiesApi = {
     };
   },
 
+  getCustomerSegmentationCounts: async (companyId: string) => {
+    const [totalRes, activeRes, vipRes] = await Promise.all([
+      supabase
+        .from('parties')
+        .select('id', { count: 'exact', head: true })
+        .eq('company_id', companyId)
+        .in('type', ['customer', 'both'])
+        .is('deleted_at', null),
+      supabase
+        .from('parties')
+        .select('id', { count: 'exact', head: true })
+        .eq('company_id', companyId)
+        .in('type', ['customer', 'both'])
+        .is('deleted_at', null)
+        .or('status.eq.active,status.is.null'),
+      supabase
+        .from('party_balances')
+        .select('party_id', { count: 'exact', head: true })
+        .eq('company_id', companyId)
+        .in('type', ['customer', 'both'])
+        .gt('balance', 10000),
+    ]);
+    return {
+      total: totalRes.count ?? 0,
+      active: activeRes.count ?? 0,
+      vip: vipRes.count ?? 0,
+    };
+  },
+
   // دمج طرفين مكررين ذرياً ونقل كافة الفواتير والقيود للطرف الأساسي
   mergePartiesRPC: async (companyId: string, sourcePartyId: string, targetPartyId: string) => {
     return await supabase.rpc('merge_duplicate_parties', {

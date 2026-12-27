@@ -97,8 +97,8 @@ export function showDesktopNotification(options: DesktopNotificationOptions): No
   }
 
   try {
-    const icon = options.icon || '/pwa-icon-192.png';
-    const badge = options.badge || '/pwa-icon-192.png';
+    const icon = options.icon || '/icons/icon-192.png';
+    const badge = options.badge || '/icons/icon-192.png';
 
     // requireInteraction: true keeps notification pinned on desktop above all apps until clicked
     const nativeNotif = new Notification(options.title, {
