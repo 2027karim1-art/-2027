@@ -82,8 +82,11 @@ const AddProductModal: React.FC<Props> = ({
           : '');
 
       reset({
-        name: initialData.name !== '' ? initialData.name : initialData.name_ar,
-        sku: initialData.sku,
+        name:
+          typeof initialData.name === 'string' && initialData.name !== ''
+            ? initialData.name
+            : (initialData.name_ar ?? ''),
+        sku: initialData.sku ?? '',
         part_number: initialData.part_number ?? '',
         brand: initialData.brand ?? '',
         size: initialData.size ?? '',
@@ -92,17 +95,17 @@ const AddProductModal: React.FC<Props> = ({
         item_type: initialData.item_type ?? 'stock',
         image_url: initialData.image_url ?? null,
         cost_price:
-          initialData.cost_price !== 0
+          initialData.cost_price !== undefined && initialData.cost_price !== 0
             ? initialData.cost_price
             : (initialData.purchase_price ?? ''),
-        selling_price: initialData.selling_price ?? initialData.sale_price,
-        min_stock_level: initialData.min_stock_level,
+        selling_price: initialData.selling_price ?? initialData.sale_price ?? '',
+        min_stock_level: initialData.min_stock_level ?? 0,
         is_core: Boolean(initialData.is_core),
-        stock_quantity: initialData.stock_quantity,
+        stock_quantity: initialData.stock_quantity ?? 0,
         unit: normalizedUnit,
         category:
           initialData.category_id ??
-          (initialData.category !== null && initialData.category.length === 36
+          (typeof initialData.category === 'string' && initialData.category.length === 36
             ? initialData.category
             : ''),
         location: initialData.location ?? '',

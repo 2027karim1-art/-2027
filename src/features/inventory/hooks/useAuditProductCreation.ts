@@ -21,6 +21,15 @@ export const buildInitialProductFromQuery = (query: string): Product | null => {
     name_ar: isBarcode ? '' : trimmed,
     barcode: isBarcode ? trimmed : '',
     sku: isBarcode ? '' : trimmed,
+    part_number: '',
+    brand: '',
+    category: '',
+    unit: 'piece',
+    cost_price: 0,
+    selling_price: 0,
+    min_stock_level: 0,
+    stock_quantity: 0,
+    is_core: false,
   } as unknown as Product;
 };
 
