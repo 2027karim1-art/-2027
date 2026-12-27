@@ -1,4 +1,6 @@
-# ADR-007 — Unify Query Cache & Harden ZATCA Edge Function
+# ADR-027 — Unify Query Cache & Harden ZATCA Edge Function
+
+> Renumbered from `ADR-007` to `ADR-027` to avoid colliding with [ADR-007](ADR-007-accounting-security-hardening.md) (Accounting Security Hardening).
 
 **Status:** Accepted
 **Date:** 2026-08-18

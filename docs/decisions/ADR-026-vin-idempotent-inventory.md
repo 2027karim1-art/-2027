@@ -1,4 +1,6 @@
-# ADR-005: VIN Intelligence — Idempotent Inventory Add & Tenant-Scoped Drafts
+# ADR-026: VIN Intelligence — Idempotent Inventory Add & Tenant-Scoped Drafts
+
+> أُعيد ترقيمه من `ADR-005` إلى `ADR-026` لتجنّب التعارض مع [ADR-005](ADR-005-accounting-engine-reconciliation.md) الخاص بتسوية المحرك المحاسبي.
 
 - **الحالة:** مقبول (Accepted)
 - **التاريخ:** 2026-08-26
