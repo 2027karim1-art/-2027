@@ -4,6 +4,7 @@ import ExpenseStats from '../components/ExpenseStats';
 import ExpenseTable from '../components/ExpenseTable';
 import ExpenseBreakdownChart from '../components/ExpenseBreakdownChart';
 import Card from '../../../ui/base/Card';
+import { CollapsibleSection } from '../../../ui/common/CollapsibleSection';
 import { formatCurrency } from '../../../core/utils';
 import { expensesService } from '../service';
 import type { Expense } from '../types';
@@ -145,8 +146,14 @@ const ExpensesListView: React.FC<ExpensesListViewProps> = ({
 
   return (
     <div className="mx-auto max-w-none space-y-2.5 md:space-y-4">
-      {/* Live Active KPI Stats */}
-      <ExpenseStats customStats={liveStats} />
+      {/* Live Active KPI Stats (collapsed by default) */}
+      <CollapsibleSection
+        storageKey="expenses:stats"
+        title="البطاقات وإحصائيات المصروفات"
+        iconClassName="text-rose-600 dark:text-rose-400"
+      >
+        <ExpenseStats customStats={liveStats} />
+      </CollapsibleSection>
 
       {/* High-Density Filtering & Sorting Toolbar */}
       <div className="flex flex-col gap-1.5 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-2 shadow-xs md:gap-2 md:p-2.5">
@@ -327,67 +334,73 @@ const ExpensesListView: React.FC<ExpensesListViewProps> = ({
         )}
       </div>
 
-      <div className="animate-in fade-in grid grid-cols-2 gap-2 duration-500 md:gap-6">
-        <Card className="p-2.5 md:p-6">
-          <h3 className="mb-2 flex items-center gap-2 text-xs font-bold text-gray-700 dark:text-slate-300 md:mb-6 md:text-sm">
-            توزيع المصاريف حسب الفئة
-          </h3>
-          <ExpenseBreakdownChart data={breakdownData} />
-        </Card>
-        <Card className="p-2.5 md:p-6">
-          <div className="mb-2 flex items-center justify-between md:mb-6">
-            <h3 className="text-xs font-bold text-gray-700 dark:text-slate-300 md:text-sm">ملخص مالي</h3>
-            {onOpenLedger && (
-              <button
-                type="button"
-                onClick={() => {
-                  onOpenLedger();
-                }}
-                className="flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:underline dark:text-blue-400"
-              >
-                <span>كشف الحسابات التفصيلي</span>
-                <BookOpen size={11} />
-              </button>
-            )}
-          </div>
-          <div className="space-y-1.5 md:space-y-4">
-            {breakdownData.map(item => {
-              const matchedCat = categories.find(c => c.name === item.name);
-              return (
-                <div
-                  key={item.name}
-                  className="flex items-center justify-between rounded-xl bg-gray-50 p-2 dark:bg-slate-800/50 md:rounded-2xl md:p-3"
+      <CollapsibleSection
+        storageKey="expenses:charts"
+        title="الرسوم البيانية وملخص توزيع المصاريف"
+        iconClassName="text-blue-600 dark:text-blue-400"
+      >
+        <div className="animate-in fade-in grid grid-cols-1 gap-2 duration-500 sm:grid-cols-2 md:gap-6">
+          <Card className="p-2.5 md:p-6">
+            <h3 className="mb-2 flex items-center gap-2 text-xs font-bold text-gray-700 dark:text-slate-300 md:mb-6 md:text-sm">
+              توزيع المصاريف حسب الفئة
+            </h3>
+            <ExpenseBreakdownChart data={breakdownData} />
+          </Card>
+          <Card className="p-2.5 md:p-6">
+            <div className="mb-2 flex items-center justify-between md:mb-6">
+              <h3 className="text-xs font-bold text-gray-700 dark:text-slate-300 md:text-sm">ملخص مالي</h3>
+              {onOpenLedger && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenLedger();
+                  }}
+                  className="flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:underline dark:text-blue-400"
                 >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className="h-3 w-3 rounded-full"
-                      style={{ backgroundColor: item.color }}
-                    ></div>
-                    <span className="text-xs font-bold">{item.name}</span>
+                  <span>كشف الحسابات التفصيلي</span>
+                  <BookOpen size={11} />
+                </button>
+              )}
+            </div>
+            <div className="space-y-1.5 md:space-y-4">
+              {breakdownData.map(item => {
+                const matchedCat = categories.find(c => c.name === item.name);
+                return (
+                  <div
+                    key={item.name}
+                    className="flex items-center justify-between rounded-xl bg-gray-50 p-2 dark:bg-slate-800/50 md:rounded-2xl md:p-3"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div
+                        className="h-3 w-3 rounded-full"
+                        style={{ backgroundColor: item.color }}
+                      ></div>
+                      <span className="text-xs font-bold">{item.name}</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span dir="ltr" className="font-mono text-xs font-bold">
+                        {formatCurrency(item.value)}
+                      </span>
+                      {onOpenLedger && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onOpenLedger(matchedCat?.id);
+                          }}
+                          className="shadow-2xs rounded-lg border border-[var(--app-border)] bg-white px-2 py-1 text-[10px] font-bold text-blue-600 hover:bg-blue-50 dark:bg-slate-700 dark:text-blue-300 dark:hover:bg-slate-600"
+                          title="عرض كشف حساب هذا البند"
+                        >
+                          كشف الحساب
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span dir="ltr" className="font-mono text-xs font-bold">
-                      {formatCurrency(item.value)}
-                    </span>
-                    {onOpenLedger && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onOpenLedger(matchedCat?.id);
-                        }}
-                        className="shadow-2xs rounded-lg border border-[var(--app-border)] bg-white px-2 py-1 text-[10px] font-bold text-blue-600 hover:bg-blue-50 dark:bg-slate-700 dark:text-blue-300 dark:hover:bg-slate-600"
-                        title="عرض كشف حساب هذا البند"
-                      >
-                        كشف الحساب
-                      </button>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </Card>
-      </div>
+                );
+              })}
+            </div>
+          </Card>
+        </div>
+      </CollapsibleSection>
 
       <div className="animate-in fade-in slide-in-from-bottom-2">
         <ExpenseTable

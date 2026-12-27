@@ -12,6 +12,7 @@ import { useWorkspaceTabStore } from '../../../core/store/workspaceTabStore';
 import MicroHeader from '../../../ui/base/MicroHeader';
 import Button from '../../../ui/base/Button';
 import { ConfirmModal } from '../../../ui/base/ConfirmModal';
+import { CollapsibleSection } from '../../../ui/common/CollapsibleSection';
 import AddProductModal from '../components/AddProductModal';
 import AuditSearchPanel, { getWarehouseStock } from '../components/audit/AuditSearchPanel';
 import type { SearchResultProduct } from '../services/productSearchService';
@@ -319,50 +320,56 @@ const QuickAuditPage: React.FC = () => {
 
       <div className="custom-scrollbar flex-1 overflow-y-auto p-4 pb-16">
         <div className="mx-auto max-w-[1600px] space-y-4">
-          {/* Stats Row */}
-          <div className="grid grid-cols-3 gap-3">
-            <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-[var(--app-surface)] p-3 shadow-sm dark:border-slate-800">
-              <div className="shrink-0 rounded-lg bg-blue-50 p-2 dark:bg-blue-900/30">
-                <Zap size={16} className="text-blue-600 dark:text-blue-400" />
+          {/* Stats Row (collapsed by default) */}
+          <CollapsibleSection
+            storageKey="inventory:quick_audit_stats"
+            title="بطاقات إحصائيات الجرد السريع"
+            iconClassName="text-blue-600 dark:text-blue-400"
+          >
+            <div className="grid grid-cols-3 gap-2 md:gap-3">
+              <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-[var(--app-surface)] p-3 shadow-sm dark:border-slate-800">
+                <div className="shrink-0 rounded-lg bg-blue-50 p-2 dark:bg-blue-900/30">
+                  <Zap size={16} className="text-blue-600 dark:text-blue-400" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase text-gray-500 dark:text-slate-500">
+                    أصناف مضافة
+                  </p>
+                  <p className="mt-0.5 text-xl font-black leading-none text-gray-900 dark:text-white">
+                    {stats.totalItems}
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase text-gray-500 dark:text-slate-500">
-                  أصناف مضافة
-                </p>
-                <p className="mt-0.5 text-xl font-black leading-none text-gray-900 dark:text-white">
-                  {stats.totalItems}
-                </p>
+              <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-[var(--app-surface)] p-3 shadow-sm dark:border-slate-800">
+                <div className="shrink-0 rounded-lg bg-amber-50 p-2 dark:bg-amber-900/30">
+                  <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase text-gray-500 dark:text-slate-500">
+                    أصناف متغيرة
+                  </p>
+                  <p className="mt-0.5 text-xl font-black leading-none text-amber-600 dark:text-amber-400">
+                    {stats.changedItems}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-[var(--app-surface)] p-3 shadow-sm dark:border-slate-800">
+                <div className="shrink-0 rounded-lg bg-emerald-50 p-2 dark:bg-emerald-900/30">
+                  <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase text-gray-500 dark:text-slate-500">
+                    صافي الفرق
+                  </p>
+                  <p
+                    className={`mt-0.5 text-xl font-black leading-none ${stats.totalDiff > 0 ? 'text-emerald-600' : stats.totalDiff < 0 ? 'text-rose-600' : 'text-gray-900 dark:text-white'}`}
+                  >
+                    {stats.totalDiff > 0 ? `+${stats.totalDiff}` : stats.totalDiff}
+                  </p>
+                </div>
               </div>
             </div>
-            <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-[var(--app-surface)] p-3 shadow-sm dark:border-slate-800">
-              <div className="shrink-0 rounded-lg bg-amber-50 p-2 dark:bg-amber-900/30">
-                <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase text-gray-500 dark:text-slate-500">
-                  أصناف متغيرة
-                </p>
-                <p className="mt-0.5 text-xl font-black leading-none text-amber-600 dark:text-amber-400">
-                  {stats.changedItems}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-[var(--app-surface)] p-3 shadow-sm dark:border-slate-800">
-              <div className="shrink-0 rounded-lg bg-emerald-50 p-2 dark:bg-emerald-900/30">
-                <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase text-gray-500 dark:text-slate-500">
-                  صافي الفرق
-                </p>
-                <p
-                  className={`mt-0.5 text-xl font-black leading-none ${stats.totalDiff > 0 ? 'text-emerald-600' : stats.totalDiff < 0 ? 'text-rose-600' : 'text-gray-900 dark:text-white'}`}
-                >
-                  {stats.totalDiff > 0 ? `+${stats.totalDiff}` : stats.totalDiff}
-                </p>
-              </div>
-            </div>
-          </div>
+          </CollapsibleSection>
 
           {/* Search Panel */}
           <AuditSearchPanel

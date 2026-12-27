@@ -6,6 +6,7 @@ import type { Column } from '../../../ui/common/ExcelTable';
 import PartiesStats from './PartiesStats';
 import PartiesCardsView from './PartiesCardsView';
 import ExcelTable from '../../../ui/common/ExcelTable';
+import { CollapsibleSection } from '../../../ui/common/CollapsibleSection';
 import { cn } from '../../../core/utils';
 import { useAccompanyingInfoStore } from '../../accompanying-info';
 import {
@@ -295,17 +296,33 @@ export const PartiesListView: React.FC<PartiesListViewProps> = ({
           )}
         </div>
       )}
-      <PartiesStats
-        stats={effectiveStats}
-        type={partyType}
-        activeFilter={activeFilter}
-        onFilterChange={setActiveFilter}
-        activeCurrencyFilter={currencyFilter}
-        onCurrencyFilterChange={setCurrencyFilter}
-        isFiltered={isFiltered}
-        onResetFilters={handleResetAll}
-        showFilterControls={false}
-      />
+      <CollapsibleSection
+        storageKey={`parties:stats:${partyType}`}
+        title={
+          partyType === 'supplier'
+            ? 'البطاقات وإحصائيات الموردين'
+            : partyType === 'employee'
+              ? 'البطاقات وإحصائيات الموظفين'
+              : 'البطاقات وإحصائيات العملاء'
+        }
+        iconClassName={
+          partyType === 'supplier'
+            ? 'text-blue-600 dark:text-blue-400'
+            : 'text-emerald-600 dark:text-emerald-400'
+        }
+      >
+        <PartiesStats
+          stats={effectiveStats}
+          type={partyType}
+          activeFilter={activeFilter}
+          onFilterChange={setActiveFilter}
+          activeCurrencyFilter={currencyFilter}
+          onCurrencyFilterChange={setCurrencyFilter}
+          isFiltered={isFiltered}
+          onResetFilters={handleResetAll}
+          showFilterControls={false}
+        />
+      </CollapsibleSection>
 
       {/* Dedicated Strict Per-Currency Tabs Strip */}
       <div

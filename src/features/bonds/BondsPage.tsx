@@ -22,6 +22,7 @@ import Button from '../../ui/base/Button';
 import PageLoader from '../../ui/base/PageLoader';
 import BondsList from './components/BondsList';
 import { BondsQuickKpiBar } from './components/BondsQuickKpiBar';
+import { CollapsibleSection } from '../../ui/common/CollapsibleSection';
 import { BondsToolbar } from './components/BondsToolbar';
 import { useBondsFilter } from './hooks/useBondsFilter';
 import { useBondsTotals } from './hooks/useBondsTotals';
@@ -424,13 +425,21 @@ const BondsPage: React.FC = () => {
         </div>
       ) : (
         <>
-          {/* Desktop Quick KPI Summary Bar with Active Filtering */}
-          <BondsQuickKpiBar
-            totals={totals}
-            analytics={analytics}
-            isFiltered={hasActiveFilters}
-            onResetFilters={handleResetFilters}
-          />
+          {/* Optional Quick KPI Summary Bar (collapsed by default) */}
+          <div className="px-1.5 pt-1.5 sm:px-3 sm:pt-2.5 md:px-5 md:pt-3">
+            <CollapsibleSection
+              storageKey="bonds:kpi_bar"
+              title="البطاقات وإحصائيات السندات"
+              iconClassName="text-emerald-600 dark:text-emerald-400"
+            >
+              <BondsQuickKpiBar
+                totals={totals}
+                analytics={analytics}
+                isFiltered={hasActiveFilters}
+                onResetFilters={handleResetFilters}
+              />
+            </CollapsibleSection>
+          </div>
 
           <div className="relative z-20 flex flex-1 flex-col overflow-hidden">
             <div className="custom-scrollbar flex-1 overflow-y-auto px-2 pb-24 pt-3 md:px-5 md:pt-4">

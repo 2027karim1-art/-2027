@@ -4,6 +4,7 @@ import LedgerView from '../reports/LedgerView';
 import TreasurySummaryStats from './TreasurySummaryStats';
 import TreasuryActions from './TreasuryActions';
 import EmptyState from '../../../../ui/base/EmptyState';
+import { CollapsibleSection } from '../../../../ui/common/CollapsibleSection';
 import { Wallet, Info, ArrowLeft } from 'lucide-react';
 import CreateBondModal from '../../../bonds/components/CreateBondModal';
 import FxRevaluationModal from './FxRevaluationModal';
@@ -124,8 +125,14 @@ const TreasuryView: React.FC<Props> = ({ dateRange }) => {
       <main className="w-full flex-1 overflow-y-auto p-4">
         {selectedAccountId ? (
           <div className="animate-in fade-in slide-in-from-bottom-2 space-y-6 duration-500">
-            {/* Summary Cards */}
-            <TreasurySummaryStats accountId={selectedAccountId} dateRange={dateRange} />
+            {/* Summary Cards (collapsed by default — skips ledger stats while collapsed) */}
+            <CollapsibleSection
+              storageKey="treasury:summary_stats"
+              title="البطاقات والملخص المالي للصندوق"
+              iconClassName="text-blue-600 dark:text-amber-400"
+            >
+              <TreasurySummaryStats accountId={selectedAccountId} dateRange={dateRange} />
+            </CollapsibleSection>
 
             {/* If parent header account: show informative banner and quick navigation chips */}
             {isParentAccount ? (

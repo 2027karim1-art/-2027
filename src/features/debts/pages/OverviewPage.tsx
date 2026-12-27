@@ -13,6 +13,7 @@ import type { LucideIcon } from 'lucide-react';
 import StatCard from '../../../ui/common/StatCard';
 import DualCurrencyStatCard from '../../../ui/common/DualCurrencyStatCard';
 import { AnalyticsUnifiedFilterBar } from '../../../ui/common/AnalyticsUnifiedFilterBar';
+import { CollapsibleSection } from '../../../ui/common/CollapsibleSection';
 import { useAnalyticsFilterStore } from '../../../core/store/analyticsFilterStore';
 import { cn } from '../../../core/utils';
 import { formatCurrency } from '../../../core/utils/currencyUtils';
@@ -379,15 +380,29 @@ const OverviewPage: React.FC = () => {
         <AnalyticsPlaceholder isError={isError} onRetry={handleRetry} />
       ) : (
         <>
-          <StatsGrid
-            analytics={analytics ?? null}
-            isLoading={isLoading}
-            baseCurrency={baseCurrency}
-            currencyMode={currency}
-            bucket={bucket}
-            onSelectBucket={setBucket}
-          />
-          <AgingBuckets aging={a.aging} baseCurrency={baseCurrency} />
+          <CollapsibleSection
+            storageKey="debts:overview_stats"
+            title="البطاقات ومؤشرات المديونية والتحصيل"
+            icon={Wallet}
+            iconClassName="text-blue-600 dark:text-blue-400"
+          >
+            <StatsGrid
+              analytics={analytics ?? null}
+              isLoading={isLoading}
+              baseCurrency={baseCurrency}
+              currencyMode={currency}
+              bucket={bucket}
+              onSelectBucket={setBucket}
+            />
+          </CollapsibleSection>
+          <CollapsibleSection
+            storageKey="debts:overview_aging"
+            title="شرائح أعمار الديون"
+            icon={CalendarClock}
+            iconClassName="text-amber-600 dark:text-amber-400"
+          >
+            <AgingBuckets aging={a.aging} baseCurrency={baseCurrency} />
+          </CollapsibleSection>
         </>
       )}
       {/* شرائح الفلترة: تُغطّي كل بِكِتات الطابور، وتبقى ظاهرة حتى لو تعذّرت
@@ -396,7 +411,16 @@ const OverviewPage: React.FC = () => {
       <PriorityQueueCard bucket={bucket} onBucketChange={setBucket} />
       {/* S1: الإجراءات المجدولة (customer_activities.pending) — كانت بلا قارئ */}
       <FollowupActionsCard />
-      {!analyticsUnavailable && <CurrencyBreakdown byCurrency={a.by_currency} />}
+      {!analyticsUnavailable && (
+        <CollapsibleSection
+          storageKey="debts:overview_currency"
+          title="توزيع المديونية حسب العملة"
+          icon={Wallet}
+          iconClassName="text-emerald-600 dark:text-emerald-400"
+        >
+          <CurrencyBreakdown byCurrency={a.by_currency} />
+        </CollapsibleSection>
+      )}
     </div>
   );
 };

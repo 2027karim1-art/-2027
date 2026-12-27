@@ -11,6 +11,7 @@ import {
 import { formatCurrency } from '../../../../core/utils';
 import Card from '../../../../ui/base/Card';
 import StatCard from '../../../../ui/common/StatCard';
+import { CollapsibleSection } from '../../../../ui/common/CollapsibleSection';
 import type { DailyDrawerSummary } from '../../types';
 import type { ReconciliationPageController } from '../../pages/useReconciliationPageController';
 
@@ -76,7 +77,12 @@ export const SummaryStats: React.FC<{ view: ReconciliationPageController['view']
   const varianceStyle = VARIANCE_STAT_STYLE[cashVarianceInfo.status];
 
   return (
-    <div data-stat-cards="" className="grid grid-cols-4 gap-1 sm:gap-2">
+    <CollapsibleSection
+      storageKey="reconciliation:summary_stats"
+      title="بطاقات ملخص المطابقة والدرج"
+      iconClassName="text-blue-600 dark:text-blue-400"
+    >
+    <div data-stat-cards="" className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
       <StatCard
         variant="compact"
         title="المتوقع بالدرج"
@@ -122,6 +128,7 @@ export const SummaryStats: React.FC<{ view: ReconciliationPageController['view']
         iconBgClass={view.netIsNegative ? 'bg-red-500' : 'bg-indigo-500'}
       />
     </div>
+    </CollapsibleSection>
   );
 };
 

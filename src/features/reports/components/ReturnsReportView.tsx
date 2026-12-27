@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '../../../core/utils';
+import { CollapsibleSection } from '../../../ui/common/CollapsibleSection';
 import { useReturnsReport } from '../hooks/useReturnsReport';
 import ReturnsFilterBar from './returns/ReturnsFilterBar';
 import ReturnsStatsGrid from './returns/ReturnsStatsGrid';
@@ -51,8 +52,14 @@ const ReturnsReportView: React.FC = () => {
         handlePrint={handlePrint}
       />
 
-      {/* Core Metrics Grid */}
-      <ReturnsStatsGrid stats={stats} />
+      {/* Core Metrics Grid (collapsible by default) */}
+      <CollapsibleSection
+        storageKey="reports:returns_stats"
+        title="البطاقات وإحصائيات المرتجعات"
+        iconClassName="text-rose-600 dark:text-rose-400"
+      >
+        <ReturnsStatsGrid stats={stats} />
+      </CollapsibleSection>
 
       {/* Tabs Navigation */}
       <div className="no-scrollbar flex w-full overflow-x-auto rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-hover)] p-1 sm:w-fit sm:self-center">
@@ -97,8 +104,14 @@ const ReturnsReportView: React.FC = () => {
         </button>
       </div>
 
-      {/* Visual Intelligence: Distributions & Temporal Trends */}
-      <ReturnsCharts monthlyTrends={monthlyTrends} reasonDistribution={reasonDistribution} />
+      {/* Visual Intelligence: Distributions & Temporal Trends (collapsible by default) */}
+      <CollapsibleSection
+        storageKey="reports:returns_charts"
+        title="الرسوم البيانية لتحليلات المرتجعات"
+        iconClassName="text-rose-600 dark:text-rose-400"
+      >
+        <ReturnsCharts monthlyTrends={monthlyTrends} reasonDistribution={reasonDistribution} />
+      </CollapsibleSection>
 
       {/* Tactical Intelligence: Critical Entities */}
       <ReturnsTopParties topParties={topParties} type={filters.type} />

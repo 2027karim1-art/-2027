@@ -3,6 +3,7 @@ import { BarChart3 } from 'lucide-react';
 import { useThemeStore } from '@/lib/themeStore';
 import MicroHeader from '../../../ui/base/MicroHeader';
 import Button from '../../../ui/base/Button';
+import { CollapsibleSection } from '../../../ui/common/CollapsibleSection';
 import BondKpiCards from './BondKpiCards';
 import BondTrendChart from './BondTrendChart';
 import BondAccountDistributionChart from './BondAccountDistributionChart';
@@ -99,14 +100,18 @@ const BondsAnalyticsView: React.FC<Props> = ({ onSwitchToList }) => {
             {/* KPI Cards */}
             <BondKpiCards totals={totals} analytics={analytics} />
 
-            {/* Charts Row */}
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-              {/* Trend Chart */}
-              <BondTrendChart data={analytics.chartData} isDark={isDark} />
-
-              {/* Accounts Chart */}
-              <BondAccountDistributionChart data={analytics.accountData} isDark={isDark} />
-            </div>
+            {/* Charts Row (collapsible by default) */}
+            <CollapsibleSection
+              storageKey="bonds:analytics_charts"
+              title="الرسوم البيانية لحركة وتوزيع السندات"
+              icon={BarChart3}
+              iconClassName="text-blue-600 dark:text-blue-400"
+            >
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-8">
+                <BondTrendChart data={analytics.chartData} isDark={isDark} />
+                <BondAccountDistributionChart data={analytics.accountData} isDark={isDark} />
+              </div>
+            </CollapsibleSection>
           </div>
         )}
       </div>

@@ -10,6 +10,7 @@ import {
   Scale,
 } from 'lucide-react';
 import PurchaseStats from '../components/PurchaseStats';
+import { CollapsibleSection } from '../../../ui/common/CollapsibleSection';
 import { usePurchases } from '../hooks';
 
 const PurchaseDetailsModal = lazy(() => import('../components/PurchaseDetailsModal'));
@@ -282,25 +283,31 @@ const PurchasesPage: React.FC = () => {
       <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto px-2 pb-16 pt-2">
         <div className="mx-auto max-w-none space-y-3">
           {activeTab !== 'create' && (
-            <PurchaseStats
-              filters={{
-                startDate: dateFrom ?? null,
-                endDate: dateTo ?? null,
-                currency: currencyFilter !== 'all' ? toPurchaseCurrencyFilter(currencyFilter) : undefined,
-                paymentType:
-                  paymentMethodFilter !== 'all'
-                    ? toPurchasePaymentFilter(paymentMethodFilter)
-                    : undefined,
-              }}
-              datePreset={datePreset}
-              onDatePresetChange={(preset, range) => {
-                setDatePreset(preset);
-                setDateFrom(range.from);
-                setDateTo(range.to);
-              }}
-              currencyFilter={currencyFilter}
-              onCurrencyFilterChange={setCurrencyFilter}
-            />
+            <CollapsibleSection
+              storageKey="purchases:stats"
+              title="البطاقات وإحصائيات المشتريات"
+              iconClassName="text-blue-600 dark:text-blue-400"
+            >
+              <PurchaseStats
+                filters={{
+                  startDate: dateFrom ?? null,
+                  endDate: dateTo ?? null,
+                  currency: currencyFilter !== 'all' ? toPurchaseCurrencyFilter(currencyFilter) : undefined,
+                  paymentType:
+                    paymentMethodFilter !== 'all'
+                      ? toPurchasePaymentFilter(paymentMethodFilter)
+                      : undefined,
+                }}
+                datePreset={datePreset}
+                onDatePresetChange={(preset, range) => {
+                  setDatePreset(preset);
+                  setDateFrom(range.from);
+                  setDateTo(range.to);
+                }}
+                currencyFilter={currencyFilter}
+                onCurrencyFilterChange={setCurrencyFilter}
+              />
+            </CollapsibleSection>
           )}
           <div className="animate-in fade-in slide-in-from-bottom-1 h-full">
             {isError && (activeTab === 'list' || activeTab === 'returns') && (

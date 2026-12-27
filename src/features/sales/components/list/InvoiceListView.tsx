@@ -18,6 +18,7 @@ import { getDateRangeForPreset } from '@/core/utils/dateUtils';
 import { useInvoiceListColumns } from './useInvoiceListColumns';
 import { SalesCardsGrid } from './SalesCardsGrid';
 import { ViewModeToggle, useResponsiveViewMode } from '../../../../ui/common/ViewModeToggle';
+import { CollapsibleSection } from '../../../../ui/common/CollapsibleSection';
 const EditInvoiceModal = lazy(() => import('../edit/EditInvoiceModal'));
 
 interface InvoiceListViewProps {
@@ -255,16 +256,22 @@ const InvoiceListView: React.FC<InvoiceListViewProps> = ({
   return (
     <div className="flex min-h-0 flex-1 flex-col space-y-2 md:space-y-3">
       {viewType === 'sale' && (
-        <SalesStats
-          dateFrom={dateFrom}
-          dateTo={dateTo}
-          datePreset={datePreset}
-          onDatePresetChange={(preset, range) => {
-            setDatePreset(preset);
-            setDateFrom(range.from);
-            setDateTo(range.to);
-          }}
-        />
+        <CollapsibleSection
+          storageKey="sales:stats"
+          title="البطاقات وإحصائيات المبيعات"
+          iconClassName="text-emerald-600 dark:text-emerald-400"
+        >
+          <SalesStats
+            dateFrom={dateFrom}
+            dateTo={dateTo}
+            datePreset={datePreset}
+            onDatePresetChange={(preset, range) => {
+              setDatePreset(preset);
+              setDateFrom(range.from);
+              setDateTo(range.to);
+            }}
+          />
+        </CollapsibleSection>
       )}
 
       <InvoiceSearchToolbar

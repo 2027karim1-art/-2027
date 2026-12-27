@@ -2980,10 +2980,10 @@ html:not(.dark) :is(table, .excel-cell-content, .printable-invoice-container, [d
   }
 }
 
-/* إخفاء البطاقات الإحصائية في وضع الهاتف (تفضيل من الإعدادات) */
+/* إخفاء البطاقات الإحصائية في وضع الهاتف (تفضيل من الإعدادات) — يستثني ما يفتحه المستخدم يدوياً */
 @media (max-width: 767px) {
-  html[data-hide-stats='true'] [data-stat-card],
-  html[data-hide-stats='true'] [data-stat-cards] {
+  html[data-hide-stats='true'] [data-stat-card]:not([data-collapsible-open='true'] [data-stat-card]),
+  html[data-hide-stats='true'] [data-stat-cards]:not([data-collapsible-open='true'] [data-stat-cards]) {
     display: none !important;
   }
 }

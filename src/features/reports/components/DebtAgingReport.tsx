@@ -4,6 +4,7 @@ import { Clock } from 'lucide-react';
 import { formatCurrency, formatLocalDate } from '../../../core/utils';
 import ExcelTable from '../../../ui/common/ExcelTable';
 import ShareButton from '../../../ui/common/ShareButton';
+import { CollapsibleSection } from '../../../ui/common/CollapsibleSection';
 import { MobileSectionTitle, MobileEmptyState } from './MobileComponents';
 import { useDebtAging } from '../hooks/useDebtAging';
 import { DebtAgingStats } from './DebtAgingStats';
@@ -31,8 +32,14 @@ const DebtAgingReport: React.FC = () => {
         icon={<Clock size={16} className="text-amber-600" />}
       />
 
-      {/* KPI Stats & Alert */}
-      <DebtAgingStats data={data} />
+      {/* KPI Stats & Alert (collapsible by default) */}
+      <CollapsibleSection
+        storageKey="reports:debt_aging_stats"
+        title="البطاقات وإحصائيات أعمار الديون"
+        iconClassName="text-amber-600 dark:text-amber-400"
+      >
+        <DebtAgingStats data={data} />
+      </CollapsibleSection>
 
       {!hasData && (
         <MobileEmptyState
@@ -42,8 +49,16 @@ const DebtAgingReport: React.FC = () => {
         />
       )}
 
-      {/* Aging Distribution Chart */}
-      {hasData && <DebtAgingChart chartData={data?.chartData || []} />}
+      {/* Aging Distribution Chart (collapsible by default) */}
+      {hasData && (
+        <CollapsibleSection
+          storageKey="reports:debt_aging_chart"
+          title="الرسم البياني لتوزيع أعمار الديون"
+          iconClassName="text-amber-600 dark:text-amber-400"
+        >
+          <DebtAgingChart chartData={data?.chartData || []} />
+        </CollapsibleSection>
+      )}
 
       {/* Detailed Customer Aging Table */}
       {hasData && (

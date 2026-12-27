@@ -1,6 +1,7 @@
 import React from 'react';
 import { RefreshCw, RotateCcw, FileText, Truck } from 'lucide-react';
 import { formatCurrency } from '../../../../core/utils';
+import { CollapsibleSection } from '../../../../ui/common/CollapsibleSection';
 
 interface StatsProps {
     returnCount: number;
@@ -45,7 +46,13 @@ export const ReturnsStatsHeader: React.FC<StatsProps> = ({
     type
 }) => {
     return (
-        <div data-stat-cards="" className="mb-2 grid grid-cols-4 gap-1 sm:mb-4 sm:gap-3">
+        <CollapsibleSection
+            storageKey={`returns:stats:${type}`}
+            title={type === 'sales' ? 'بطاقات وإحصائيات مرتجعات المبيعات' : 'بطاقات وإحصائيات مرتجعات المشتريات'}
+            iconClassName="text-red-600 dark:text-red-400"
+            className="mb-2 sm:mb-4"
+        >
+        <div data-stat-cards="" className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-3">
             <StatCard
                 cardClass={RED_CLASS}
                 icon={<RotateCcw size={18} />}
@@ -79,5 +86,6 @@ export const ReturnsStatsHeader: React.FC<StatsProps> = ({
                 value={pendingCount || 0}
             />
         </div>
+        </CollapsibleSection>
     );
 };
