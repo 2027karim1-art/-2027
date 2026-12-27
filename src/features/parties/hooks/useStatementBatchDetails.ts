@@ -281,7 +281,7 @@ async function fetchBondDetailsBatch(
         supabase
           .from('payments')
           .select(
-            'id, payment_number, payment_date, type, currency_code, payment_method, status, notes, accounts(name_ar, code)'
+            'id, payment_number, payment_date, type, currency_code, payment_method, status, notes, accounts:accounts!fk_payments_company_account(name_ar, code)'
           )
           .eq('company_id', companyId)
           .in('id', chunk)
