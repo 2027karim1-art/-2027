@@ -134,6 +134,7 @@ const PurchaseMeta: React.FC = () => {
         query={query}
         isOpen={isOpen}
         suppliers={suppliers}
+        currency={currency}
         setSupplier={setSupplier}
         setQuery={setQuery}
         setIsOpen={setIsOpen}

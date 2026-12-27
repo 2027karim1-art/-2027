@@ -16,6 +16,9 @@ interface Props {
   invoiceCurrency: string;
   exchangeRate?: number | undefined;
   exchangeOperator?: 'multiply' | 'divide' | undefined;
+  invoiceType?: 'cash' | 'credit' | undefined;
+  invoiceTotal?: number | undefined;
+  paidAmount?: number | undefined;
 }
 
 export const CustomerCreditAlertCard: React.FC<Props> = ({
@@ -23,6 +26,9 @@ export const CustomerCreditAlertCard: React.FC<Props> = ({
   invoiceCurrency,
   exchangeRate = 1,
   exchangeOperator,
+  invoiceType = 'cash',
+  invoiceTotal = 0,
+  paidAmount = 0,
 }) => {
   const { user } = useAuthStore();
   const { data, isLoading } = useCustomerCreditAlert(customer.id, user?.company_id);
@@ -53,6 +59,24 @@ export const CustomerCreditAlertCard: React.FC<Props> = ({
   const hasCredit = resolved.status === 'credit';
   const isSettled = resolved.status === 'settled';
   const activeCurrUpper = (invoiceCurrency || 'SAR').toUpperCase();
+  const safeInvoiceTotal = Number.isFinite(invoiceTotal) && invoiceTotal > 0 ? invoiceTotal : 0;
+  const safePaidAmount = Number.isFinite(paidAmount) && paidAmount > 0 ? paidAmount : 0;
+  const invoiceDelta = invoiceType === 'credit' ? Math.max(0, safeInvoiceTotal - safePaidAmount) : 0;
+
+  let prevInInvoiceCurr: number | null = null;
+  let isProjectedApprox = false;
+  if (resolved.status === 'settled') {
+    prevInInvoiceCurr = 0;
+  } else if (resolved.matchesInvoiceCurrency) {
+    prevInInvoiceCurr = resolved.primaryAmount;
+  } else if (resolved.convertedEquivalent) {
+    prevInInvoiceCurr = resolved.convertedEquivalent.amount;
+    isProjectedApprox = true;
+  }
+  const projectedBalance =
+    prevInInvoiceCurr !== null
+      ? Math.round((prevInInvoiceCurr + invoiceDelta) * 100) / 100
+      : null;
 
   return (
     <div className="rounded-xl border border-blue-200/80 bg-blue-50/50 p-2.5 shadow-xs transition-all dark:border-blue-900/40 dark:bg-blue-950/20">
@@ -118,6 +142,62 @@ export const CustomerCreditAlertCard: React.FC<Props> = ({
           )}
         </div>
       </div>
+
+      {/* Projected Balance After New Invoice */}
+      {projectedBalance !== null && (
+        <div
+          className={cn(
+            'mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5',
+            projectedBalance > 0.005
+              ? 'border-rose-200/90 bg-rose-50/80 dark:border-rose-900/50 dark:bg-rose-950/35'
+              : projectedBalance < -0.005
+                ? 'border-emerald-200/90 bg-emerald-50/80 dark:border-emerald-900/50 dark:bg-emerald-950/35'
+                : 'border-slate-200 bg-white/80 dark:border-slate-700 dark:bg-slate-900/60'
+          )}
+        >
+          <div className="flex items-center gap-1.5 text-[11px] font-black text-slate-800 dark:text-slate-100">
+            <Wallet size={13} className="shrink-0 text-blue-600 dark:text-blue-400" />
+            <span>الرصيد بعد الفاتورة الجديدة:</span>
+            {invoiceDelta > 0 && (
+              <span className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-800 dark:bg-amber-900/50 dark:text-amber-200" dir="ltr">
+                +{formatCurrency(invoiceDelta, activeCurrUpper)}
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span
+              dir="ltr"
+              className={cn(
+                'font-mono text-xs font-black tabular-nums',
+                projectedBalance > 0.005
+                  ? 'text-rose-700 dark:text-rose-300'
+                  : projectedBalance < -0.005
+                    ? 'text-emerald-700 dark:text-emerald-300'
+                    : 'text-slate-700 dark:text-slate-200'
+              )}
+            >
+              {isProjectedApprox ? '≈ ' : ''}
+              {formatCurrency(Math.abs(projectedBalance), activeCurrUpper)}
+            </span>
+            <span
+              className={cn(
+                'rounded px-1.5 py-0.5 text-[10px] font-black text-white',
+                projectedBalance > 0.005
+                  ? 'bg-rose-600'
+                  : projectedBalance < -0.005
+                    ? 'bg-emerald-600'
+                    : 'bg-slate-500'
+              )}
+            >
+              {projectedBalance > 0.005
+                ? 'عليه'
+                : projectedBalance < -0.005
+                  ? 'له'
+                  : 'خالص'}
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* Details Row: Multi-currency breakdown & Last Payment */}
       <div className="mt-2 grid grid-cols-2 gap-2">

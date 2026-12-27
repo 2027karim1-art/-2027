@@ -172,6 +172,9 @@ const InvoiceTotals: React.FC<InvoiceTotalsProps> = ({ notes, onNotesChange }) =
               invoiceCurrency={currency}
               exchangeRate={exchangeRate}
               exchangeOperator={exchangeOperator}
+              invoiceType={invoiceType}
+              invoiceTotal={summary.totalAmount}
+              paidAmount={paidAmount || 0}
             />
           )}
 
