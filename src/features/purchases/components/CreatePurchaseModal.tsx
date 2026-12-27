@@ -22,7 +22,6 @@ const EditInvoiceModal = lazy(() => import('../../sales/components/edit/EditInvo
 import PurchaseMeta from './create/PurchaseMeta';
 import InteractivePurchaseTable from './create/InteractivePurchaseTable';
 import { getDefaultExchangeOperator } from '../../../core/utils/currencyUtils';
-import DraftStatusBanner from '../../../ui/common/DraftStatusBanner';
 import { InvoiceConfirmationModal } from '../../../ui/common/InvoiceConfirmationModal';
 import {
   filterValidPurchaseItems,
@@ -267,8 +266,6 @@ const CreatePurchaseModal: React.FC<Props> = ({ onSuccess }) => {
     warehouseId,
   ]);
 
-  const enteredItemsCount = items.filter(item => item.productId !== '').length;
-
   const selectedCashbox = (
     rawCashAccounts as Array<{ id: string; name_ar: string }> | undefined
   )?.find(acc => acc.id === cashboxId);
@@ -392,11 +389,6 @@ const CreatePurchaseModal: React.FC<Props> = ({ onSuccess }) => {
         </div>
       ) : (
         <>
-          <DraftStatusBanner
-            itemCount={enteredItemsCount}
-            onClearDraft={resetCart}
-            entityName={supplier?.name}
-          />
           {duplicateInvoiceMatch && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-rose-400 bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-900 shadow-sm dark:border-rose-700 dark:bg-rose-950/50 dark:text-rose-200">
               <div className="flex items-center gap-2">

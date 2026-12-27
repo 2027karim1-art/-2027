@@ -8,7 +8,6 @@ import InvoiceActions from './InvoiceActions';
 import PrintableInvoice from '../PrintableInvoice';
 import PageLoader from '../../../../ui/base/PageLoader';
 import ErrorDisplay from '../../../../ui/base/ErrorDisplay';
-import DraftStatusBanner from '../../../../ui/common/DraftStatusBanner';
 import { InvoiceNavigatorBar } from './InvoiceNavigatorBar';
 import { OpenInvoicesTabs } from './OpenInvoicesTabs';
 import { useCreateInvoiceController } from '../../hooks/useCreateInvoiceController';
@@ -36,10 +35,8 @@ const CreateInvoiceView: React.FC<CreateInvoiceViewProps> = ({ onSuccess }) => {
     navigation,
     printRef,
     handlePrint,
-    enteredItemsCount,
     selectedCustomer,
     summary,
-    resetCart,
     invoiceType,
     currency,
     exchangeRate,
@@ -111,11 +108,6 @@ const CreateInvoiceView: React.FC<CreateInvoiceViewProps> = ({ onSuccess }) => {
         ) : (
           /* وضع تحرير الفاتورة الجديدة المفتوحة */
           <>
-            <DraftStatusBanner
-              itemCount={enteredItemsCount}
-              onClearDraft={resetCart}
-              entityName={selectedCustomer?.name}
-            />
             {/* Modern Enterprise Invoice Workspace Container */}
             <div
               className={`flex flex-col rounded-2xl border-2 shadow-xl transition-all duration-300 ${
