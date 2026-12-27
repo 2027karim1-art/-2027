@@ -102,10 +102,10 @@ const InvoiceHeader: FC<InvoiceHeaderProps> = ({
       className={cn(
         'relative overflow-hidden rounded-t-2xl border-b px-2.5 py-1.5 text-white shadow-md transition-colors duration-300 md:px-3 md:py-2',
         isCredit
-          ? 'border-rose-500/80 bg-gradient-to-l from-rose-950 via-slate-950 to-slate-950'
+          ? 'border-rose-400/50 bg-gradient-to-l from-[#7F1D1D] via-[#5F1D2C] to-[#1F4E78]'
           : isPurchase
-            ? 'border-indigo-500/40 bg-gradient-to-l from-slate-950 via-indigo-950/70 to-slate-950'
-            : 'border-slate-700/80 bg-gradient-to-l from-slate-950 via-slate-900 to-slate-950'
+            ? 'border-[#3B6EA5]/60 bg-gradient-to-l from-[#1E3A5F] via-[#1A3556] to-[#142942]'
+            : 'border-[#2E6292]/60 bg-gradient-to-l from-[#1F4E78] via-[#1B4367] to-[#13324D]'
       )}
     >
       {/* Top electronic accent strip */}
@@ -113,10 +113,10 @@ const InvoiceHeader: FC<InvoiceHeaderProps> = ({
         className={cn(
           'absolute left-0 right-0 top-0 h-[3px]',
           isCredit
-            ? 'bg-gradient-to-r from-rose-500 via-amber-400 to-rose-600'
+            ? 'bg-gradient-to-r from-rose-400 via-amber-300 to-rose-500'
             : isPurchase
-              ? 'bg-gradient-to-r from-indigo-500 via-blue-400 to-cyan-400'
-              : 'bg-gradient-to-r from-blue-500 via-emerald-400 to-indigo-500'
+              ? 'bg-gradient-to-r from-sky-400 via-blue-300 to-cyan-300'
+              : 'bg-gradient-to-r from-sky-400 via-emerald-300 to-amber-300'
         )}
       />
 
@@ -124,7 +124,7 @@ const InvoiceHeader: FC<InvoiceHeaderProps> = ({
         {/* Right: Compact Brand Identity + Document Type Pill */}
         <div className="flex min-w-0 items-center gap-2">
           {logoSrc ? (
-            <div className="relative hidden h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-700/80 bg-white p-0.5 shadow-sm md:flex">
+            <div className="relative hidden h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/25 bg-white p-0.5 shadow-sm md:flex">
               <img
                 src={logoSrc}
                 alt={nameAr}
@@ -137,10 +137,8 @@ const InvoiceHeader: FC<InvoiceHeaderProps> = ({
           ) : (
             <div
               className={cn(
-                'hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl border text-white shadow-sm md:flex',
-                isPurchase
-                  ? 'border-indigo-400/40 bg-indigo-600'
-                  : 'border-blue-400/40 bg-blue-600'
+                'hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/25 text-white shadow-sm md:flex',
+                isPurchase ? 'bg-sky-500/30' : 'bg-white/15'
               )}
             >
               <Building2 size={16} />
@@ -151,16 +149,16 @@ const InvoiceHeader: FC<InvoiceHeaderProps> = ({
             <div className="flex flex-wrap items-center gap-1.5">
               <h1 className="hidden items-center gap-1 text-sm font-black tracking-tight text-white md:flex">
                 <span className="truncate">{nameAr}</span>
-                <CheckCircle2 size={13} className="shrink-0 text-emerald-400" />
+                <CheckCircle2 size={13} className="shrink-0 text-emerald-300" />
               </h1>
               <span
                 className={cn(
                   'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-black',
                   isCredit
-                    ? 'border-rose-400/50 bg-rose-500/20 text-rose-200'
+                    ? 'border-rose-300/50 bg-rose-500/25 text-rose-100'
                     : isPurchase
-                      ? 'border-indigo-400/40 bg-indigo-500/20 text-indigo-200'
-                      : 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300'
+                      ? 'border-sky-300/45 bg-sky-400/20 text-sky-100'
+                      : 'border-emerald-300/45 bg-emerald-400/20 text-emerald-100'
                 )}
               >
                 <FileCheck size={11} />
@@ -169,17 +167,17 @@ const InvoiceHeader: FC<InvoiceHeaderProps> = ({
             </div>
 
             {(companyPhone || taxNumber) && (
-              <div className="mt-0.5 hidden flex-wrap items-center gap-1.5 text-[10px] font-medium text-slate-400 lg:flex">
+              <div className="mt-0.5 hidden flex-wrap items-center gap-1.5 text-[10px] font-medium text-sky-100/80 lg:flex">
                 {companyPhone && (
-                  <span dir="ltr" className="font-mono text-slate-300">
+                  <span dir="ltr" className="font-mono text-sky-50">
                     {companyPhone}
                   </span>
                 )}
                 {taxNumber && (
                   <>
-                    {companyPhone && <span className="text-slate-600">•</span>}
-                    <span className="inline-flex items-center gap-1 font-mono text-slate-300">
-                      <QrCode size={10} className="text-emerald-400" />
+                    {companyPhone && <span className="text-white/40">•</span>}
+                    <span className="inline-flex items-center gap-1 font-mono text-sky-50">
+                      <QrCode size={10} className="text-emerald-300" />
                       {taxNumber}
                     </span>
                   </>
@@ -196,9 +194,9 @@ const InvoiceHeader: FC<InvoiceHeaderProps> = ({
             'flex min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border px-2.5 py-1 transition-all md:max-w-xl',
             party?.id
               ? isCredit
-                ? 'border-rose-400/45 bg-slate-900/90 shadow-inner'
-                : 'border-cyan-400/35 bg-slate-900/90 shadow-inner'
-              : 'border-slate-700/70 bg-slate-900/55'
+                ? 'border-rose-300/40 bg-white/10 shadow-inner'
+                : 'border-sky-200/35 bg-white/10 shadow-inner'
+              : 'border-white/15 bg-[#0F2940]/45'
           )}
         >
           <div className="flex min-w-0 items-center gap-2">
@@ -207,29 +205,29 @@ const InvoiceHeader: FC<InvoiceHeaderProps> = ({
                 'flex h-6 w-6 shrink-0 items-center justify-center rounded-lg',
                 party?.id
                   ? isPurchase
-                    ? 'bg-indigo-500/25 text-indigo-300'
-                    : 'bg-cyan-500/20 text-cyan-300'
-                  : 'bg-slate-800 text-slate-400'
+                    ? 'bg-sky-400/25 text-sky-100'
+                    : 'bg-white/20 text-white'
+                  : 'bg-white/10 text-sky-100/75'
               )}
             >
               <UserRound size={13} />
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="shrink-0 text-[10px] font-bold text-slate-400">
+                <span className="shrink-0 text-[10px] font-bold text-sky-100/80">
                   {partyRoleLabel}:
                 </span>
                 <span
                   className={cn(
                     'truncate text-xs font-black',
-                    party?.id ? 'text-white' : 'text-slate-400'
+                    party?.id ? 'text-white' : 'text-sky-100/75'
                   )}
                 >
                   {party?.name || defaultPartyLabel}
                 </span>
               </div>
               {party?.phone && (
-                <div className="hidden items-center gap-1 font-mono text-[10px] text-slate-400 sm:flex" dir="ltr">
+                <div className="hidden items-center gap-1 font-mono text-[10px] text-sky-100/75 sm:flex" dir="ltr">
                   <Phone size={9} />
                   <span>{party.phone}</span>
                 </div>
@@ -238,17 +236,17 @@ const InvoiceHeader: FC<InvoiceHeaderProps> = ({
           </div>
 
           {party?.id && partyBalance && (
-            <div className="flex shrink-0 items-center gap-1.5 border-r border-slate-700/80 pr-2">
-              <Wallet size={12} className="hidden text-slate-400 sm:block" />
+            <div className="flex shrink-0 items-center gap-1.5 border-r border-white/20 pr-2">
+              <Wallet size={12} className="hidden text-sky-200 sm:block" />
               {partyBalance.isLoading ? (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-400">
-                  <Loader2 size={11} className="animate-spin text-cyan-400" />
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-sky-100">
+                  <Loader2 size={11} className="animate-spin text-sky-200" />
                   جاري الجلب...
                 </span>
               ) : (
                 <div className="flex flex-col items-end leading-tight">
                   <div className="flex items-center gap-1">
-                    <span className="hidden text-[10px] font-bold text-slate-400 sm:inline">
+                    <span className="hidden text-[10px] font-bold text-sky-100/80 sm:inline">
                       الحساب:
                     </span>
                     <span
@@ -257,10 +255,10 @@ const InvoiceHeader: FC<InvoiceHeaderProps> = ({
                       className={cn(
                         'font-mono text-xs font-black tabular-nums',
                         partyBalance.status === 'debt'
-                          ? 'text-rose-300'
+                          ? 'text-rose-200'
                           : partyBalance.status === 'credit'
-                            ? 'text-emerald-300'
-                            : 'text-slate-200'
+                            ? 'text-emerald-200'
+                            : 'text-white'
                       )}
                     >
                       {formatCurrency(Math.abs(partyBalance.previousAmount), partyBalance.currency)}
@@ -277,7 +275,7 @@ const InvoiceHeader: FC<InvoiceHeaderProps> = ({
                     )}
                   </div>
                   {partyBalance.convertedEquivalent && (
-                    <span dir="ltr" className="font-mono text-[10px] text-amber-300/90 tabular-nums">
+                    <span dir="ltr" className="font-mono text-[10px] text-amber-200 tabular-nums">
                       ≈ {formatCurrency(Math.abs(partyBalance.convertedEquivalent.amount), partyBalance.convertedEquivalent.currency)}
                     </span>
                   )}
@@ -290,8 +288,8 @@ const InvoiceHeader: FC<InvoiceHeaderProps> = ({
         {/* Left: Invoice Number & Currency Electronic Badges */}
         <div className="hidden shrink-0 items-center gap-1.5 sm:flex" dir="ltr">
           {invoiceNumber && (
-            <span className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900/90 px-2 py-1 font-mono text-[11px] font-black tabular-nums text-slate-200">
-              <Hash size={11} className="text-blue-400" />
+            <span className="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-[#0F2940]/55 px-2 py-1 font-mono text-[11px] font-black tabular-nums text-white">
+              <Hash size={11} className="text-sky-300" />
               {invoiceNumber}
             </span>
           )}
@@ -300,8 +298,8 @@ const InvoiceHeader: FC<InvoiceHeaderProps> = ({
               className={cn(
                 'rounded-lg border px-2 py-1 font-mono text-[10px] font-black',
                 currency.toUpperCase() === 'YER'
-                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                  : 'border-blue-500/40 bg-blue-500/15 text-blue-300'
+                  ? 'border-emerald-300/45 bg-emerald-500/20 text-emerald-100'
+                  : 'border-sky-300/45 bg-sky-500/20 text-sky-100'
               )}
             >
               {currency.toUpperCase()}

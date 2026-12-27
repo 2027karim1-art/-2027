@@ -59,9 +59,9 @@ const getDirectionLabel = (status: LedgerDirection): string => {
 };
 
 const getDirectionBadgeClass = (status: LedgerDirection): string => {
-  if (status === 'debt') return 'bg-rose-500/20 text-rose-300 border-rose-500/40';
-  if (status === 'credit') return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-  return 'bg-slate-700/60 text-slate-300 border-slate-600/60';
+  if (status === 'debt') return 'bg-rose-500/25 text-rose-100 border-rose-300/45';
+  if (status === 'credit') return 'bg-emerald-500/25 text-emerald-100 border-emerald-300/45';
+  return 'bg-white/15 text-sky-100 border-white/25';
 };
 
 const getCurrencyFullLabel = (currency: string): string => {
@@ -73,37 +73,42 @@ const getCurrencyFullLabel = (currency: string): string => {
 
 const TONE_ACCENT: Record<
   NonNullable<ElectronicTotalLedgerProps['tone']>,
-  { bar: string; iconBg: string; label: string; badge: string }
+  { surface: string; bar: string; iconBg: string; label: string; badge: string }
 > = {
   default: {
-    bar: 'from-blue-500 via-cyan-400 to-indigo-500',
-    iconBg: 'bg-blue-600 shadow-blue-500/35',
-    label: 'text-blue-400',
-    badge: 'border-blue-500/40 bg-blue-500/15 text-blue-300',
+    surface: 'bg-gradient-to-br from-[#1F4E78] via-[#1A4266] to-[#122D46]',
+    bar: 'from-sky-400 via-emerald-300 to-amber-300',
+    iconBg: 'bg-white/15 ring-1 ring-white/25',
+    label: 'text-sky-200',
+    badge: 'border-sky-300/40 bg-sky-400/20 text-sky-100',
   },
   credit: {
-    bar: 'from-rose-500 via-amber-400 to-rose-600',
-    iconBg: 'bg-rose-600 shadow-rose-500/35',
-    label: 'text-rose-300',
-    badge: 'border-rose-500/40 bg-rose-500/15 text-rose-200',
+    surface: 'bg-gradient-to-br from-[#881337] via-[#5B1830] to-[#1C324A]',
+    bar: 'from-rose-400 via-amber-300 to-rose-500',
+    iconBg: 'bg-rose-500/30 ring-1 ring-rose-300/30',
+    label: 'text-rose-200',
+    badge: 'border-rose-300/45 bg-rose-500/25 text-rose-100',
   },
   receipt: {
-    bar: 'from-emerald-500 via-teal-400 to-emerald-600',
-    iconBg: 'bg-emerald-600 shadow-emerald-500/35',
-    label: 'text-emerald-400',
-    badge: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300',
+    surface: 'bg-gradient-to-br from-[#065F46] via-[#0C5048] to-[#163A52]',
+    bar: 'from-emerald-300 via-teal-300 to-sky-300',
+    iconBg: 'bg-emerald-500/30 ring-1 ring-emerald-300/30',
+    label: 'text-emerald-200',
+    badge: 'border-emerald-300/45 bg-emerald-500/25 text-emerald-100',
   },
   payment: {
-    bar: 'from-rose-500 via-orange-400 to-rose-600',
-    iconBg: 'bg-rose-600 shadow-rose-500/35',
-    label: 'text-rose-400',
-    badge: 'border-rose-500/40 bg-rose-500/15 text-rose-300',
+    surface: 'bg-gradient-to-br from-[#9F1239] via-[#6B1A33] to-[#1C324A]',
+    bar: 'from-rose-300 via-amber-300 to-rose-400',
+    iconBg: 'bg-rose-500/30 ring-1 ring-rose-300/30',
+    label: 'text-rose-200',
+    badge: 'border-rose-300/45 bg-rose-500/25 text-rose-100',
   },
   transfer: {
-    bar: 'from-indigo-500 via-blue-400 to-cyan-500',
-    iconBg: 'bg-indigo-600 shadow-indigo-500/35',
-    label: 'text-indigo-300',
-    badge: 'border-indigo-500/40 bg-indigo-500/15 text-indigo-200',
+    surface: 'bg-gradient-to-br from-[#1E40AF] via-[#1F4E78] to-[#122D46]',
+    bar: 'from-sky-300 via-blue-300 to-cyan-300',
+    iconBg: 'bg-sky-400/25 ring-1 ring-sky-200/30',
+    label: 'text-sky-200',
+    badge: 'border-sky-300/45 bg-sky-400/20 text-sky-100',
   },
 };
 
@@ -125,7 +130,8 @@ export const ElectronicTotalLedger: React.FC<ElectronicTotalLedgerProps> = ({
   return (
     <div
       className={cn(
-        'group relative flex flex-1 flex-col justify-between overflow-hidden bg-slate-950 text-white',
+        'group relative flex flex-1 flex-col justify-between overflow-hidden text-white shadow-inner',
+        accent.surface,
         compact ? 'rounded-2xl p-3' : 'p-2.5 sm:p-4'
       )}
     >
@@ -149,8 +155,8 @@ export const ElectronicTotalLedger: React.FC<ElectronicTotalLedgerProps> = ({
               className={cn(
                 'rounded-md border px-1.5 py-0.5 text-[10px] font-black',
                 upperCurrency === 'YER'
-                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                  : 'border-blue-500/40 bg-blue-500/15 text-blue-300'
+                  ? 'border-emerald-300/45 bg-emerald-400/20 text-emerald-100'
+                  : 'border-sky-300/45 bg-sky-400/20 text-sky-100'
               )}
             >
               {getCurrencyFullLabel(upperCurrency)}
@@ -174,7 +180,7 @@ export const ElectronicTotalLedger: React.FC<ElectronicTotalLedgerProps> = ({
           </h2>
 
           {isForeign && (
-            <p className="mt-1 font-mono text-[11px] font-bold tabular-nums text-amber-300">
+            <p className="mt-1 font-mono text-[11px] font-bold tabular-nums text-amber-200">
               المعادل: ≈ {formatCurrency(baseEquivalent, 'SAR')}
               {exchangeRate ? ` (صرف ${exchangeRate})` : ''}
             </p>
@@ -183,7 +189,7 @@ export const ElectronicTotalLedger: React.FC<ElectronicTotalLedgerProps> = ({
 
         <div
           className={cn(
-            'relative z-10 flex shrink-0 items-center justify-center rounded-xl text-white shadow-lg',
+            'relative z-10 flex shrink-0 items-center justify-center rounded-xl text-white shadow-md',
             compact ? 'h-9 w-9' : 'h-9 w-9 sm:h-11 sm:w-11',
             accent.iconBg
           )}
@@ -196,22 +202,22 @@ export const ElectronicTotalLedger: React.FC<ElectronicTotalLedgerProps> = ({
       {balanceSnapshot && (
         <div
           data-testid="electronic-ledger-balances"
-          className="relative z-10 mt-2.5 border-t border-slate-800/90 pt-2.5"
+          className="relative z-10 mt-2.5 border-t border-white/15 pt-2.5"
         >
           {balanceSnapshot.isLoading ? (
-            <div className="flex items-center gap-2 rounded-lg bg-slate-900/90 px-2.5 py-1.5 text-[11px] font-bold text-slate-400">
-              <Loader2 size={13} className="animate-spin text-blue-400" />
+            <div className="flex items-center gap-2 rounded-lg bg-white/10 px-2.5 py-1.5 text-[11px] font-bold text-sky-100">
+              <Loader2 size={13} className="animate-spin text-sky-200" />
               <span>جاري احتساب الرصيد السابق والجديد...</span>
             </div>
           ) : (
             <div className="space-y-1.5">
               {balanceSnapshot.partyName && (
-                <div className="flex items-center justify-between text-[10px] text-slate-400">
-                  <span className="truncate font-bold text-slate-300">
+                <div className="flex items-center justify-between text-[10px] text-sky-100/80">
+                  <span className="truncate font-bold text-white">
                     {balanceSnapshot.partyName}
                   </span>
                   {balanceSnapshot.isApprox && (
-                    <span className="shrink-0 font-mono text-[10px] text-amber-400/90">
+                    <span className="shrink-0 font-mono text-[10px] text-amber-200">
                       تحويل تقريبي
                     </span>
                   )}
@@ -220,13 +226,13 @@ export const ElectronicTotalLedger: React.FC<ElectronicTotalLedgerProps> = ({
 
               <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
                 {/* 1. Previous Balance */}
-                <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-900/90 px-2.5 py-1.5 sm:flex-col sm:items-start sm:gap-0.5">
-                  <span className="text-[10px] font-bold text-slate-400">الرصيد السابق</span>
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 sm:flex-col sm:items-start sm:gap-0.5">
+                  <span className="text-[10px] font-bold text-sky-100/80">الرصيد السابق</span>
                   <div className="flex items-center gap-1.5">
                     <span
                       dir="ltr"
                       data-testid="electronic-ledger-prev"
-                      className="font-mono text-xs font-black tabular-nums text-slate-100"
+                      className="font-mono text-xs font-black tabular-nums text-white"
                     >
                       {formatCurrency(
                         Math.abs(balanceSnapshot.previousAmount),
@@ -251,10 +257,10 @@ export const ElectronicTotalLedger: React.FC<ElectronicTotalLedgerProps> = ({
                     className={cn(
                       'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono tabular-nums',
                       Math.abs(balanceSnapshot.deltaAmount) < 0.005
-                        ? 'border-slate-700 bg-slate-900 text-slate-400'
+                        ? 'border-white/20 bg-white/10 text-sky-100'
                         : balanceSnapshot.deltaAmount > 0
-                          ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-                          : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                          ? 'border-amber-300/50 bg-amber-400/20 text-amber-100'
+                          : 'border-emerald-300/50 bg-emerald-400/20 text-emerald-100'
                     )}
                   >
                     {balanceSnapshot.deltaLabel ? (
@@ -276,7 +282,7 @@ export const ElectronicTotalLedger: React.FC<ElectronicTotalLedgerProps> = ({
                       </>
                     )}
                   </span>
-                  <ArrowLeft size={12} className="hidden text-slate-600 sm:block" />
+                  <ArrowLeft size={12} className="hidden text-white/50 sm:block" />
                 </div>
 
                 {/* 3. Projected Balance After Document */}
@@ -284,15 +290,15 @@ export const ElectronicTotalLedger: React.FC<ElectronicTotalLedgerProps> = ({
                   className={cn(
                     'flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 sm:flex-col sm:items-start sm:gap-0.5',
                     balanceSnapshot.afterStatus === 'debt'
-                      ? 'border-rose-500/50 bg-rose-950/50'
+                      ? 'border-rose-300/55 bg-rose-500/25'
                       : balanceSnapshot.afterStatus === 'credit'
-                        ? 'border-emerald-500/50 bg-emerald-950/50'
-                        : 'border-slate-700 bg-slate-900/90'
+                        ? 'border-emerald-300/55 bg-emerald-500/25'
+                        : 'border-white/20 bg-white/10'
                   )}
                 >
-                  <span className="flex items-center gap-1 text-[10px] font-bold text-slate-300">
+                  <span className="flex items-center gap-1 text-[10px] font-bold text-white/90">
                     {balanceSnapshot.afterStatus === 'settled' && (
-                      <CheckCircle2 size={10} className="text-emerald-400" />
+                      <CheckCircle2 size={10} className="text-emerald-300" />
                     )}
                     {balanceSnapshot.afterLabel ?? 'الرصيد بعد الفاتورة'}
                   </span>
@@ -300,14 +306,7 @@ export const ElectronicTotalLedger: React.FC<ElectronicTotalLedgerProps> = ({
                     <span
                       dir="ltr"
                       data-testid="electronic-ledger-after"
-                      className={cn(
-                        'font-mono text-xs font-black tabular-nums sm:text-[13px]',
-                        balanceSnapshot.afterStatus === 'debt'
-                          ? 'text-rose-200'
-                          : balanceSnapshot.afterStatus === 'credit'
-                            ? 'text-emerald-200'
-                            : 'text-slate-100'
-                      )}
+                      className="font-mono text-xs font-black tabular-nums text-white sm:text-[13px]"
                     >
                       {balanceSnapshot.isApprox ? '≈ ' : ''}
                       {formatCurrency(
