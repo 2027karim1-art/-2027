@@ -241,15 +241,6 @@ const HistorySection: React.FC<Props> = ({ productId }) => {
         </table>
       </div>
 
-      {/* Optional Small Notes Footer if movement has notes */}
-      {movements?.some(m => m.notes) && (
-        <div className="shrink-0 border-t border-slate-200 bg-slate-50 px-4 py-1.5 dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-[10px] italic text-slate-400">
-            انقر على رقم المستند أو أيقونة المستند للوصول لأصل الحركة أو تعديل الفاتورة مباشرة.
-          </p>
-        </div>
-      )}
-
       <MovementDocumentModals
         activeDocument={activeDocument}
         editingSalesInvoiceId={editingSalesInvoiceId}

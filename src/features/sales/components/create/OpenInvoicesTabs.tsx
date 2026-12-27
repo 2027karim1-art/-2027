@@ -7,7 +7,6 @@ import {
   Check,
   Car,
   AlertCircle,
-  HelpCircle,
 } from 'lucide-react';
 import { useOpenInvoicesStore, type OpenInvoiceDraft } from '../../store/openInvoicesStore';
 import { useSalesStore } from '../../store';
@@ -278,12 +277,6 @@ export const OpenInvoicesTabs: React.FC<OpenInvoicesTabsProps> = ({ disabled = f
             <Plus size={14} className="text-blue-600 dark:text-blue-400" />
             <span className="hidden sm:inline">فاتورة مفتوحة جديدة</span>
           </button>
-        </div>
-
-        {/* تلميح مساعدة سريع */}
-        <div className="hidden items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 md:flex">
-          <HelpCircle size={13} className="text-slate-400" />
-          <span>يمكنك فتح عدة فواتير بالتوازي لزبائن يتفقدون سياراتهم</span>
         </div>
       </div>
 

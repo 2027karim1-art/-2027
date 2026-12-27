@@ -136,7 +136,6 @@ const CreateQuotationModal: React.FC<Props> = ({
             <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400">
               <RotateCcw size={14} />
               <span className="text-xs font-bold">تم استعادة مسودة محفوظة سابقاً</span>
-              <span className="text-[11px] opacity-70">— يمكنك الاستمرار من حيث توقفت</span>
             </div>
             <button
               type="button"

@@ -311,9 +311,6 @@ const AuditLogView: React.FC = () => {
                   صادرات (مبيعات/هالك)
                 </span>
               </div>
-              <span className="italic opacity-60">
-                * انقر على رقم المستند أو أيقونة المستند للوصول لأصل الحركة أو تعديل الفاتورة
-              </span>
             </div>
           </>
         ) : (

@@ -351,12 +351,6 @@ export const StatementBulkInvoiceModal: React.FC<StatementBulkInvoiceModalProps>
             )}
           </div>
 
-          <p className="rounded-xl border border-blue-500/25 bg-blue-500/10 p-3 text-[11px] font-medium leading-relaxed text-blue-900 dark:text-blue-200">
-            {isMerge
-              ? 'سيتم جمع أصناف جميع الفواتير المحددة في الفاتورة الأساسية، وإلغاء الفواتير المدمجة الفرعية وعكس قيودها ومخزونها وإعادة ترحيل الفاتورة المدمجة ذرياً دون التأثير على رصيد المخزون.'
-              : 'سيتم تحويل أسعار وإجماليات وقيود جميع الفواتير المحددة إلى العملة الجديدة بشكل ذري مع تحديث كشف الحساب تلقائياً.'}
-          </p>
-
           {errorMessage && (
             <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-700 dark:text-rose-300">
               {errorMessage}

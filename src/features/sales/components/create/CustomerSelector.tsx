@@ -564,10 +564,7 @@ const CustomerSelector: React.FC<Props> = ({ compact = false, onAddNewCustomer }
               )}
 
               {/* Sticky Footer with Quick Add Customer */}
-              <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/90 px-2.5 py-1.5 dark:border-slate-800 dark:bg-slate-800/60">
-                <span className="hidden text-[10px] font-semibold text-slate-400 sm:inline">
-                  ↑↓ للتنقل • Enter للاختيار
-                </span>
+              <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/90 px-2.5 py-1.5 dark:border-slate-800 dark:bg-slate-800/60">
                 {onAddNewCustomer && (
                   <button
                     type="button"

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Table as TableIcon, Search, Copy, Check, Layers } from 'lucide-react';
+import { Table as TableIcon, Search, Copy, Check } from 'lucide-react';
 import { formatCurrency } from '../../../../core/utils';
 import type { PurchasePrintItem } from '../PurchaseInvoicePrintTemplate';
 import type { PurchaseDetailInvoice } from './InvoiceMetaCards';
@@ -36,9 +36,6 @@ const SheetRibbon: React.FC<SheetRibbonProps> = ({ itemsCount, searchQuery, onSe
             {itemsCount} صف
           </span>
         </div>
-        <span className="hidden text-[10px] text-slate-500 dark:text-slate-400 sm:inline">
-          جدول بيانات توريد المخزون مع إحداثيات الأعمدة وحسابات الأسعار
-        </span>
       </div>
     </div>
 
@@ -304,8 +301,12 @@ const TableFooterSummary: React.FC<TableFooterSummaryProps> = ({ invoice }) => {
   const subtotal = invoice.subtotal ?? invoice.total_amount;
 
   return (
-    <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80 sm:flex-row">
-      {hasNotes ? (
+    <div
+      className={`flex flex-col items-center gap-4 border-t border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/80 sm:flex-row ${
+        hasNotes ? 'justify-between' : 'justify-end'
+      }`}
+    >
+      {hasNotes && (
         <div className="w-full max-w-md text-xs text-slate-600 dark:text-slate-300">
           <span className="mb-0.5 block font-black text-slate-400 dark:text-slate-500">
             ملاحظات الفاتورة:
@@ -313,11 +314,6 @@ const TableFooterSummary: React.FC<TableFooterSummaryProps> = ({ invoice }) => {
           <p className="rounded-lg border border-slate-200 bg-white p-2 font-medium dark:border-slate-700 dark:bg-slate-900">
             {notes}
           </p>
-        </div>
-      ) : (
-        <div className="flex items-center gap-1.5 text-xs italic text-slate-400">
-          <Layers size={14} className="text-slate-400" />
-          <span>جميع الأصناف مسجلة ومطابقة لأمر الشراء والتوريد المخزني</span>
         </div>
       )}
 

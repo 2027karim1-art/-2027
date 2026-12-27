@@ -474,9 +474,6 @@ const ProductSelectionModal: React.FC<Props> = ({
                   {selectedMap.size}
                 </span>
                 <span>تم تحديد {selectedMap.size} صنف</span>
-                <span className="hidden text-[11px] font-bold text-emerald-700/80 dark:text-emerald-300/80 sm:inline">
-                  — اضغط Ctrl + نقر لإضافة أو إزالة أصناف أخرى (تبقى محفوظة عند تغيير البحث)
-                </span>
               </div>
               <div className="flex items-center gap-2">
                 <button

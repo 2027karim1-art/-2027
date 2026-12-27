@@ -376,10 +376,6 @@ export const PartiesListView: React.FC<PartiesListViewProps> = ({
             );
           })}
         </div>
-
-        <span className="hidden text-[10px] font-bold text-slate-400 md:inline">
-          اضغط على أي رصيد SAR أو YER لفتح كشف حسابه بعملته مباشرة
-        </span>
       </div>
 
       {/* Status & Category Filter Chips Toolbar */}

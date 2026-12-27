@@ -520,10 +520,8 @@ export const RequisitionsExcelGrid: React.FC<RequisitionsExcelGridProps> = ({
                 </td>
                 <td
                   colSpan={2}
-                  className="border border-slate-300 px-3 py-2.5 text-left text-[11px] font-bold text-slate-700 dark:border-slate-700 dark:text-slate-300"
-                >
-                  💡 يمكنك البحث بالاسم أو رقم القطعة (أسهم + Enter للاختيار)
-                </td>
+                  className="border border-slate-300 px-3 py-2.5 dark:border-slate-700"
+                />
               </tr>
             </tfoot>
           </table>
@@ -621,10 +619,6 @@ export const RequisitionsExcelGrid: React.FC<RequisitionsExcelGridProps> = ({
           <Plus size={14} className="text-emerald-600" />
           <span>إضافة سطر صنف جديد</span>
         </button>
-
-        <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400">
-          اضغط Enter في آخر سطر لإضافة سطر جديد تلقائياً
-        </span>
       </div>
     </div>
   );

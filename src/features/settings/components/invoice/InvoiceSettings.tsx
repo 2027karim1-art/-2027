@@ -8,7 +8,6 @@ import {
   CheckCircle,
   Settings2,
   Image,
-  Printer,
   CreditCard,
   Layout,
   ReceiptText,
@@ -460,22 +459,6 @@ export const InvoiceSettings: React.FC = () => {
             </div>
           </div>
         </SettingSection>
-
-        {/* Bottom Info */}
-        <div className="flex items-start gap-3 rounded-xl border border-indigo-100 bg-indigo-50 p-3 dark:border-indigo-900/20 dark:bg-indigo-900/10 max-md:gap-3 max-md:p-3 md:p-4">
-          <div className="mt-0.5 flex-shrink-0 rounded-lg bg-indigo-500 p-1 text-white max-md:p-1.5">
-            <Printer size={12} />
-          </div>
-          <div>
-            <p className="mb-1 text-[10px] font-bold uppercase text-indigo-800 dark:text-indigo-300 md:text-[10px]">
-              تلميح
-            </p>
-            <p className="text-[10px] font-bold leading-relaxed text-indigo-600 dark:text-indigo-400 md:text-[10px]">
-              يمكنك معاينة القالب المختار عند طباعة أي فاتورة. الإعدادات هنا تنطبق على جميع الفواتير
-              الجديدة كقيم افتراضية.
-            </p>
-          </div>
-        </div>
       </div>
     </div>
   );
