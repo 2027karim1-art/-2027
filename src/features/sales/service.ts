@@ -57,9 +57,15 @@ interface RawInvoice {
 }
 
 export const salesService = {
-  fetchSalesLog: async (companyId: string, page = 0, branchId?: string | null, limit = 80) => {
+  fetchSalesLog: async (
+    companyId: string,
+    page = 0,
+    branchId?: string | null,
+    limit = 80,
+    signal?: AbortSignal
+  ) => {
     try {
-      const data = await salesApi.getInvoices(companyId, page, limit, branchId);
+      const data = await salesApi.getInvoices(companyId, page, limit, branchId, signal);
       return (data || []).map((inv: unknown) => {
         const _inv = inv as RawInvoice;
         return {
@@ -119,6 +125,7 @@ export const salesService = {
         };
       });
     } catch (error) {
+      if (signal?.aborted || (error instanceof Error && error.name === 'AbortError')) throw error;
       logger.error('SalesService', 'Failed to fetch sales log', { companyId, error });
       throw error;
     }
@@ -136,24 +143,29 @@ export const salesService = {
       type?: string | undefined;
       page?: number | undefined;
       limit?: number | undefined;
-    }
+    },
+    signal?: AbortSignal
   ) => {
     try {
       const page = params.page ?? 0;
       const limit = params.limit ?? 80;
       const offset = page * limit;
 
-      const rows = await salesApi.searchInvoicesAdvanced(companyId, {
-        type: params.type ?? 'sale',
-        query: params.query,
-        dateFrom: params.dateFrom,
-        dateTo: params.dateTo,
-        status: params.status,
-        paymentMethod: params.paymentMethod,
-        branchId: params.branchId,
-        limit,
-        offset,
-      });
+      const rows = await salesApi.searchInvoicesAdvanced(
+        companyId,
+        {
+          type: params.type ?? 'sale',
+          query: params.query,
+          dateFrom: params.dateFrom,
+          dateTo: params.dateTo,
+          status: params.status,
+          paymentMethod: params.paymentMethod,
+          branchId: params.branchId,
+          limit,
+          offset,
+        },
+        signal
+      );
 
       return rows.map(r => {
         const extra = r as {
@@ -209,6 +221,7 @@ export const salesService = {
         };
       });
     } catch (error) {
+      if (signal?.aborted || (error instanceof Error && error.name === 'AbortError')) throw error;
       logger.error('SalesService', 'Failed to search sales invoices', { companyId, error });
       throw error;
     }

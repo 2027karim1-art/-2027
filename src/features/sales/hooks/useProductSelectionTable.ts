@@ -124,15 +124,18 @@ export function useProductSelectionTable({
             signal,
             effectiveBranchId
           );
-          const q = submittedQuery.trim().toLowerCase();
+          const q = normalizeArabic(submittedQuery.trim()).toLowerCase();
           if (!q) return fallbackProds;
           return fallbackProds.filter(
             p =>
-              p.name.toLowerCase().includes(q) ||
-              p.name_ar.toLowerCase().includes(q) ||
+              normalizeArabic(p.name || '').toLowerCase().includes(q) ||
+              normalizeArabic(p.name_ar || '').toLowerCase().includes(q) ||
               p.sku?.toLowerCase().includes(q) ||
               p.part_number?.toLowerCase().includes(q) ||
-              p.barcode?.toLowerCase().includes(q)
+              p.barcode?.toLowerCase().includes(q) ||
+              normalizeArabic(p.brand || '').toLowerCase().includes(q) ||
+              (Array.isArray(p.alternative_numbers) &&
+                p.alternative_numbers.some(alt => alt.toLowerCase().includes(q)))
           );
         }
 

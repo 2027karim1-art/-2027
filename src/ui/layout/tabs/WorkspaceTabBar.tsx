@@ -236,6 +236,9 @@ export const WorkspaceTabBar: React.FC = React.memo(() => {
               onPointerDown={() => {
                 prefetchRoute(tab.path);
               }}
+              onFocus={() => {
+                prefetchRoute(tab.path);
+              }}
               onMouseDown={e => {
                 handleMouseDown(e, tab);
               }}

@@ -67,26 +67,50 @@ export const usePurchases = (options?: UsePurchasesOptions): UseQueryResult<Purc
   const hasCompany = companyId !== undefined && companyId !== '';
   const isSearchMode = hasPurchaseSearchFilters(options);
 
+  const normQuery = options?.searchTerm?.trim() ?? '';
+  const normDateFrom = options?.dateFrom ?? '';
+  const normDateTo = options?.dateTo ?? '';
+  const normStatus = options?.status ?? '';
+  const normPaymentMethod = options?.paymentMethod ?? '';
+  const normType = options?.type ?? '';
+  const normPage = options?.page ?? 0;
+  const normLimit = options?.limit ?? 100;
+
   return useQuery<PurchaseList>({
-    queryKey: ['purchases', companyId, branchId, options],
+    queryKey: [
+      'purchases',
+      companyId,
+      branchId,
+      normType,
+      normQuery,
+      normDateFrom,
+      normDateTo,
+      normStatus,
+      normPaymentMethod,
+      normPage,
+      normLimit,
+    ],
     meta: buildQueryScopeMeta(companyId, branchId),
-    queryFn: async (): Promise<PurchaseList> => {
+    queryFn: async ({ signal }): Promise<PurchaseList> => {
       if (!hasCompany) return [];
-      const effectiveLimit = options?.limit ?? 100;
       if (isSearchMode) {
-        return (await purchasesService.searchPurchases(companyId, {
-          query: options?.searchTerm,
-          dateFrom: options?.dateFrom,
-          dateTo: options?.dateTo,
-          status: options?.status,
-          paymentMethod: options?.paymentMethod,
-          type: options?.type,
-          branchId,
-          page: options?.page ?? 0,
-          limit: effectiveLimit,
-        })) as unknown as PurchaseList;
+        return (await purchasesService.searchPurchases(
+          companyId,
+          {
+            query: options?.searchTerm,
+            dateFrom: options?.dateFrom,
+            dateTo: options?.dateTo,
+            status: options?.status,
+            paymentMethod: options?.paymentMethod,
+            type: options?.type,
+            branchId,
+            page: normPage,
+            limit: normLimit,
+          },
+          signal
+        )) as unknown as PurchaseList;
       }
-      return purchasesService.getPurchases(companyId, branchId, effectiveLimit);
+      return purchasesService.getPurchases(companyId, branchId, normLimit, signal);
     },
     enabled: hasCompany && (options?.enabled ?? true),
     staleTime: isSearchMode ? 60 * 1000 : 5 * 60 * 1000,
@@ -121,7 +145,15 @@ export const usePurchaseStats = (
 
   const hasCompany = companyId !== undefined && companyId !== '';
   return useQuery({
-    queryKey: ['purchase_stats', companyId, filters],
+    queryKey: [
+      'purchase_stats',
+      companyId,
+      effectiveBranchId ?? 'all',
+      filters.startDate ?? '',
+      filters.endDate ?? '',
+      filters.currency ?? '',
+      filters.paymentType ?? '',
+    ],
     meta: buildQueryScopeMeta(companyId, effectiveBranchId),
     queryFn: (): Promise<PurchaseStats | null> => {
       if (!hasCompany) return Promise.resolve(null);

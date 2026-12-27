@@ -49,31 +49,50 @@ export const useInvoices = (options?: UseInvoicesOptions) => {
   const { branchId } = useBranchFilter();
   const isSearchMode = hasInvoiceSearchFilters(options);
 
+  const normQuery = options?.searchTerm?.trim() ?? '';
+  const normDateFrom = options?.dateFrom ?? '';
+  const normDateTo = options?.dateTo ?? '';
+  const normStatus = options?.status ?? '';
+  const normPaymentMethod = options?.paymentMethod ?? '';
+  const normType = options?.type ?? 'sale';
+  const normPage = options?.page ?? 0;
+  const normLimit = options?.limit ?? 50;
+
   return useQuery({
-    queryKey: ['invoices', companyId, branchId, options],
+    queryKey: [
+      'invoices',
+      companyId,
+      branchId,
+      normType,
+      normQuery,
+      normDateFrom,
+      normDateTo,
+      normStatus,
+      normPaymentMethod,
+      normPage,
+      normLimit,
+    ],
     meta: buildQueryScopeMeta(companyId, branchId),
-    queryFn: () => {
+    queryFn: ({ signal }) => {
       if (!hasNonEmptyStr(companyId)) return Promise.resolve([]);
-      const effectiveLimit = options?.limit ?? 50;
       if (isSearchMode) {
-        return salesService.searchSalesInvoices(companyId, {
-          query: options?.searchTerm,
-          dateFrom: options?.dateFrom,
-          dateTo: options?.dateTo,
-          status: options?.status,
-          paymentMethod: options?.paymentMethod,
-          type: options?.type ?? 'sale',
-          branchId,
-          page: options?.page ?? 0,
-          limit: effectiveLimit,
-        });
+        return salesService.searchSalesInvoices(
+          companyId,
+          {
+            query: options?.searchTerm,
+            dateFrom: options?.dateFrom,
+            dateTo: options?.dateTo,
+            status: options?.status,
+            paymentMethod: options?.paymentMethod,
+            type: normType,
+            branchId,
+            page: normPage,
+            limit: normLimit,
+          },
+          signal
+        );
       }
-      return salesService.fetchSalesLog(
-        companyId,
-        options?.page ?? 0,
-        branchId,
-        effectiveLimit
-      );
+      return salesService.fetchSalesLog(companyId, normPage, branchId, normLimit, signal);
     },
     enabled: hasNonEmptyStr(companyId),
     staleTime: isSearchMode ? 60 * 1000 : 5 * 60 * 1000,

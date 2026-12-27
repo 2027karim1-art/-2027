@@ -3,7 +3,7 @@ import { partiesService } from './service';
 import { useAuthStore } from '../auth/store';
 import { useFeedbackStore } from '../feedback/store';
 import type { PartyFormData, PartyType, Party, PartyView } from './types';
-import { useMemo, useState, useCallback, useEffect } from 'react';
+import { useMemo, useState, useCallback, useDeferredValue } from 'react';
 import { assertPermission } from '../../core/hooks/usePermission';
 import { syncStore } from '../../core/lib/sync-store';
 import { buildQueryScopeMeta } from '../../core/lib/queryHelpers';
@@ -14,15 +14,19 @@ import { invalidateByPreset } from '../../lib/invalidation';
 import { useBranchFilter } from '../branches/hooks/useBranchFilter';
 import { useCustomerBranchScope } from '../branches/hooks/useCustomerBranchScope';
 
-export const useCustomers = (searchTerm = '', options?: { allBranches?: boolean }) =>
-  useParties('customer', searchTerm, options);
-export const useSuppliers = (searchTerm = '', options?: { allBranches?: boolean }) =>
-  useParties('supplier', searchTerm, options);
+export const useCustomers = (
+  searchTerm = '',
+  options?: { allBranches?: boolean; includeStats?: boolean }
+) => useParties('customer', searchTerm, options);
+export const useSuppliers = (
+  searchTerm = '',
+  options?: { allBranches?: boolean; includeStats?: boolean }
+) => useParties('supplier', searchTerm, options);
 
 export const useParties = (
   type: PartyType,
   searchTerm = '',
-  options?: { allBranches?: boolean }
+  options?: { allBranches?: boolean; includeStats?: boolean }
 ) => {
   const { user } = useAuthStore();
   const companyId = user?.company_id;
@@ -58,30 +62,20 @@ export const useParties = (
     refetchOnWindowFocus: false,
   });
 
-  const [debouncedSearch, setDebouncedSearch] = useState(searchTerm);
-
-  useEffect(() => {
-    if (!searchTerm) {
-      setDebouncedSearch('');
-      return;
-    }
-    const timer = setTimeout(() => {
-      setDebouncedSearch(searchTerm);
-    }, 200);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [searchTerm]);
+  // In-memory smart filtering: useDeferredValue keeps typing instant (0ms artificial debounce) without blocking renders.
+  const deferredSearch = useDeferredValue(searchTerm);
 
   const filteredData = useMemo(() => {
     const data = query.data ?? [];
-    if (!debouncedSearch) return data;
-    return filterPartiesSmart(data, debouncedSearch);
-  }, [query.data, debouncedSearch]);
+    if (!deferredSearch.trim()) return data;
+    return filterPartiesSmart(data, deferredSearch);
+  }, [query.data, deferredSearch]);
 
+  const includeStats = options?.includeStats === true;
   const stats = useMemo(() => {
+    if (!includeStats) return partiesService.calculateStats([], type);
     return partiesService.calculateStats(query.data ?? [], type);
-  }, [query.data, type]);
+  }, [includeStats, query.data, type]);
 
   return { ...query, data: filteredData, stats };
 };

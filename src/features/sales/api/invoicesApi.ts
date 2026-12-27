@@ -6,6 +6,7 @@ import type { CreateInvoicePayload, UpdateInvoicePayload, InvoiceResponse } from
 import { logger } from '@/core/utils/logger';
 import type { MatchedInvoiceItem, SearchInvoiceResultRow } from '@/core/types/invoiceSearch';
 import { optArg } from '@/core/utils/rpcArgs';
+import { withAbortSignal } from '@/core/lib/queryHelpers';
 import { resolveSaleInvoiceDueDate } from '../utils/dueDate';
 import { broadcastCrossBranchActivity } from '@/features/branches/api';
 import { edgeClient, shouldUseLocalFailover } from '@/core/offline/edgeClient';
@@ -75,7 +76,13 @@ const recoverCommittedSale = async (
 };
 
 export const invoicesApi = {
-  getInvoices: async (companyId: string, page = 0, limit = 50, branchId?: string | null) => {
+  getInvoices: async (
+    companyId: string,
+    page = 0,
+    limit = 50,
+    branchId?: string | null,
+    signal?: AbortSignal
+  ) => {
     const from = page * limit;
     const to = from + limit - 1;
 
@@ -125,7 +132,7 @@ export const invoicesApi = {
       query = query.eq('branch_id', branchId);
     }
 
-    const { data, error } = await query;
+    const { data, error } = await withAbortSignal(query, signal);
     if (error) throw parseError(error);
     return data as unknown as InvoiceWithParty[];
   },
@@ -142,21 +149,25 @@ export const invoicesApi = {
       branchId?: string | null | undefined;
       limit?: number | undefined;
       offset?: number | undefined;
-    }
+    },
+    signal?: AbortSignal
   ): Promise<SearchInvoiceResultRow[]> => {
     if (!companyId) return [];
-    const { data, error } = await supabase.rpc('search_invoices_advanced', {
-      p_company_id: companyId,
-      p_type: params.type ?? 'sale',
-      ...optArg('p_query', params.query?.trim() || null),
-      ...optArg('p_date_from', params.dateFrom),
-      ...optArg('p_date_to', params.dateTo),
-      ...optArg('p_status', params.status),
-      ...optArg('p_payment_method', params.paymentMethod),
-      ...optArg('p_branch_id', params.branchId),
-      p_limit: params.limit ?? 30,
-      p_offset: params.offset ?? 0,
-    });
+    const { data, error } = await withAbortSignal(
+      supabase.rpc('search_invoices_advanced', {
+        p_company_id: companyId,
+        p_type: params.type ?? 'sale',
+        ...optArg('p_query', params.query?.trim() || null),
+        ...optArg('p_date_from', params.dateFrom),
+        ...optArg('p_date_to', params.dateTo),
+        ...optArg('p_status', params.status),
+        ...optArg('p_payment_method', params.paymentMethod),
+        ...optArg('p_branch_id', params.branchId),
+        p_limit: params.limit ?? 30,
+        p_offset: params.offset ?? 0,
+      }),
+      signal
+    );
 
     if (error) throw parseError(error);
     // `matched_items` is a jsonb column on the RPC contract; the API layer

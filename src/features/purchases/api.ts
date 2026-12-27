@@ -7,6 +7,7 @@ import type { Json } from '../../core/database.types';
 import { treasuryApi } from '../accounting/api/treasuryApi';
 import type { MatchedInvoiceItem, SearchInvoiceResultRow } from '@/core/types/invoiceSearch';
 import { optArg } from '@/core/utils/rpcArgs';
+import { withAbortSignal } from '@/core/lib/queryHelpers';
 import { broadcastCrossBranchActivity } from '@/features/branches/api';
 import {
   findDuplicateByInvoiceNumber,
@@ -156,7 +157,12 @@ const buildReturnParams = (
 });
 
 export const purchasesApi = {
-  getPurchases: async (companyId: string, branchId?: string | null, limit = 80) => {
+  getPurchases: async (
+    companyId: string,
+    branchId?: string | null,
+    limit = 80,
+    signal?: AbortSignal
+  ) => {
     let query = supabase
       .from('invoices')
       .select(
@@ -174,11 +180,14 @@ export const purchasesApi = {
       .in('type', ['purchase', 'purchase_return'])
       .is('deleted_at', null);
     if (hasText(branchId)) query = query.eq('branch_id', branchId);
-    return query
-      .order('issue_date', { ascending: false })
-      .order('created_at', { ascending: false, nullsFirst: false })
-      .order('id', { ascending: false })
-      .limit(limit);
+    return withAbortSignal(
+      query
+        .order('issue_date', { ascending: false })
+        .order('created_at', { ascending: false, nullsFirst: false })
+        .order('id', { ascending: false })
+        .limit(limit),
+      signal
+    );
   },
 
   getPurchaseReturnsOnly: async (companyId: string, branchId?: string | null, limit = 200) => {
@@ -218,21 +227,25 @@ export const purchasesApi = {
       branchId?: string | null | undefined;
       limit?: number | undefined;
       offset?: number | undefined;
-    }
+    },
+    signal?: AbortSignal
   ): Promise<SearchInvoiceResultRow[]> => {
     if (companyId === '') return [];
-    const { data, error } = await supabase.rpc('search_invoices_advanced', {
-      p_company_id: companyId,
-      ...optArg('p_type', params.type),
-      ...optArg('p_query', params.query?.trim() !== '' ? params.query?.trim() : null),
-      ...optArg('p_date_from', params.dateFrom),
-      ...optArg('p_date_to', params.dateTo),
-      ...optArg('p_status', params.status),
-      ...optArg('p_payment_method', params.paymentMethod),
-      ...optArg('p_branch_id', params.branchId),
-      p_limit: params.limit ?? 30,
-      p_offset: params.offset ?? 0,
-    });
+    const { data, error } = await withAbortSignal(
+      supabase.rpc('search_invoices_advanced', {
+        p_company_id: companyId,
+        ...optArg('p_type', params.type),
+        ...optArg('p_query', params.query?.trim() !== '' ? params.query?.trim() : null),
+        ...optArg('p_date_from', params.dateFrom),
+        ...optArg('p_date_to', params.dateTo),
+        ...optArg('p_status', params.status),
+        ...optArg('p_payment_method', params.paymentMethod),
+        ...optArg('p_branch_id', params.branchId),
+        p_limit: params.limit ?? 30,
+        p_offset: params.offset ?? 0,
+      }),
+      signal
+    );
 
     if (error) throw parseError(error);
     // `matched_items` is a jsonb column on the RPC contract; the API layer

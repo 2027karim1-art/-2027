@@ -38,8 +38,13 @@ const safeToBase = (purchase: { total_amount?: number | string | null }): number
 export { purchasesApi };
 
 export const purchasesService = {
-  getPurchases: async (companyId: string, branchId?: string | null, limit = 80) => {
-    const { data, error } = await purchasesApi.getPurchases(companyId, branchId, limit);
+  getPurchases: async (
+    companyId: string,
+    branchId?: string | null,
+    limit = 80,
+    signal?: AbortSignal
+  ) => {
+    const { data, error } = await purchasesApi.getPurchases(companyId, branchId, limit, signal);
     if (error) throw error;
     type RawRow = NonNullable<typeof data>[number];
     return (data ?? []).map((row: RawRow) => {
@@ -84,23 +89,28 @@ export const purchasesService = {
       type?: string | undefined;
       page?: number | undefined;
       limit?: number | undefined;
-    }
+    },
+    signal?: AbortSignal
   ) => {
     const page = params.page ?? 0;
     const limit = params.limit ?? 80;
     const offset = page * limit;
 
-    const rows = await purchasesApi.searchPurchasesAdvanced(companyId, {
-      type: params.type,
-      query: params.query,
-      dateFrom: params.dateFrom,
-      dateTo: params.dateTo,
-      status: params.status,
-      paymentMethod: params.paymentMethod,
-      branchId: params.branchId,
-      limit,
-      offset,
-    });
+    const rows = await purchasesApi.searchPurchasesAdvanced(
+      companyId,
+      {
+        type: params.type,
+        query: params.query,
+        dateFrom: params.dateFrom,
+        dateTo: params.dateTo,
+        status: params.status,
+        paymentMethod: params.paymentMethod,
+        branchId: params.branchId,
+        limit,
+        offset,
+      },
+      signal
+    );
 
     return rows.map(r => ({
       id: r.id,

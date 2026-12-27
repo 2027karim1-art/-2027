@@ -131,7 +131,7 @@ const PartiesPage: React.FC<PartiesPageProps> = ({ partyType, title, icon, iconC
     isError,
     refetch,
     stats,
-  } = useParties(partyType, searchTerm);
+  } = useParties(partyType, searchTerm, { includeStats: true });
   const { saveParty, deleteParty, isSaving } = usePartyMutations(partyType);
 
   // Modal states
@@ -264,6 +264,8 @@ const PartiesPage: React.FC<PartiesPageProps> = ({ partyType, title, icon, iconC
             <CategoriesView partyType={partyType} />
           </Suspense>
         );
+      default:
+        return null;
     }
   };
 

@@ -111,7 +111,7 @@ export function prefetchCriticalRoutes(): void {
             prefetchRoute(path);
           }
         },
-        (index + 1) * 1200
+        (index + 1) * 400
       );
     });
   };
