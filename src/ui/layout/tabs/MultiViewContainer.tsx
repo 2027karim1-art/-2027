@@ -11,7 +11,7 @@ import React, { useRef, useMemo, useLayoutEffect } from 'react';
 import { useOutlet, useLocation } from 'react-router-dom';
 import { useWorkspaceTabStore, type WorkspaceTab } from '../../../core/store/workspaceTabStore';
 import { useBreakpoint } from '../../../lib/hooks/useBreakpoint';
-import { ErrorBoundary } from '../../base/ErrorBoundary';
+import { ErrorBoundary } from '../../../core/components/ErrorBoundary';
 import PageLoader from '../../base/PageLoader';
 import { cn } from '../../../core/utils';
 
@@ -79,7 +79,7 @@ interface TabPanelContentProps {
  */
 const TabPanelContent = React.memo(function TabPanelContent({ children }: TabPanelContentProps) {
   return (
-    <ErrorBoundary>
+    <ErrorBoundary inline disableAutoReload showDetails>
       <React.Suspense fallback={<PageLoader />}>{children}</React.Suspense>
     </ErrorBoundary>
   );
@@ -181,7 +181,7 @@ export const MultiViewContainer: React.FC = () => {
 
   if (!isDesktop || !isEnabled) {
     return (
-      <ErrorBoundary>
+      <ErrorBoundary inline disableAutoReload showDetails>
         <React.Suspense fallback={<PageLoader />}>{outlet}</React.Suspense>
       </ErrorBoundary>
     );
