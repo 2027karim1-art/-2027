@@ -89,7 +89,7 @@ export const MobileBottomNav = React.memo<MobileBottomNavProps>(
       <nav
         role="navigation"
         aria-label={t('mobile_navigation') || 'التنقل السفلي'}
-        className="no-print bg-[var(--app-surface)] fixed bottom-0 left-0 right-0 z-40 flex h-[calc(3.25rem_+_env(safe-area-inset-bottom))] items-center justify-around gap-0.5 border-t border-[var(--app-border)] px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_10px_rgba(0,0,0,0.06)] backdrop-blur-md md:hidden"
+        className="no-print bg-[var(--app-surface)] fixed bottom-0 left-0 right-0 z-40 flex h-[calc(3rem_+_env(safe-area-inset-bottom))] items-center justify-around gap-0.5 border-t border-[var(--app-border)] px-0.5 pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_10px_rgba(0,0,0,0.06)] backdrop-blur-md md:hidden"
       >
         {navItems.map(item => {
           const isActive = location.pathname === item.path;
@@ -107,13 +107,13 @@ export const MobileBottomNav = React.memo<MobileBottomNavProps>(
             >
               <div
                 className={cn(
-                  'rounded-lg px-2 py-0.5 transition-all duration-200',
+                  'rounded-lg px-1.5 py-0.5 transition-all duration-200',
                   isActive
                     ? 'bg-[var(--accent)] text-white shadow-xs'
                     : 'hover:bg-[var(--app-surface-hover)]'
                 )}
               >
-                <item.icon size={16} strokeWidth={isActive ? 2.5 : 2} />
+                <item.icon size={15} strokeWidth={isActive ? 2.5 : 2} />
               </div>
               <span className="max-w-full truncate px-0.5 text-[10px] font-bold leading-none tracking-tight">
                 {item.label}
@@ -132,13 +132,13 @@ export const MobileBottomNav = React.memo<MobileBottomNavProps>(
         >
           <div
             className={cn(
-              'rounded-lg px-2 py-0.5 transition-all duration-200',
+              'rounded-lg px-1.5 py-0.5 transition-all duration-200',
               isMoreSheetOpen
                 ? 'bg-[var(--accent)] text-white shadow-xs'
                 : 'hover:bg-[var(--app-surface-hover)]'
             )}
           >
-            <Ellipsis size={16} strokeWidth={2} />
+            <Ellipsis size={15} strokeWidth={2} />
           </div>
           <span className="max-w-full truncate px-0.5 text-[10px] font-bold leading-none tracking-tight">
             {t('more') || 'المزيد'}

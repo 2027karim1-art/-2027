@@ -149,8 +149,8 @@ const MainLayout: React.FC = () => {
 
   // Padding bottom for main content: always synchronized with md:hidden MobileBottomNav + iOS safe area
   const mainPaddingBottom = useMemo(() => {
-    if (isIPad && isTabletPortrait) return 'pb-[calc(3.6rem_+_env(safe-area-inset-bottom))]';
-    return 'pb-[calc(3.6rem_+_env(safe-area-inset-bottom))] md:pb-2';
+    if (isIPad && isTabletPortrait) return 'pb-[calc(3.35rem_+_env(safe-area-inset-bottom))]';
+    return 'pb-[calc(3.35rem_+_env(safe-area-inset-bottom))] md:pb-2';
   }, [isIPad, isTabletPortrait]);
 
   useEffect(() => {
