@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect, useMemo, lazy, Suspense } from 'react';
-import { Box } from 'lucide-react';
+import React, { useState, useRef, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
+import { Box, Check, X } from 'lucide-react';
 import { useProductMutations } from '../../../inventory/hooks/index';
 import type { Product, ProductFormData } from '../../../inventory/types';
 import type { StockTransferRequest } from '../../../inventory/hooks/useStockTransferRequests';
@@ -36,6 +36,7 @@ interface Props {
   isOpen: boolean;
   onClose: () => void;
   onSelect: (product: Product) => void;
+  onSelectMultiple?: (products: Product[]) => void;
   initialQuery?: string;
   mode?: 'sale' | 'purchase' | 'quotation';
   warehouseId?: string | null;
@@ -52,6 +53,7 @@ const ProductSelectionModal: React.FC<Props> = ({
   isOpen,
   onClose,
   onSelect,
+  onSelectMultiple,
   initialQuery = '',
   mode = 'sale',
   warehouseId,
@@ -113,6 +115,7 @@ const ProductSelectionModal: React.FC<Props> = ({
 
   const [viewProduct, setViewProduct] = useState<Product | null>(null);
   const [showAddProduct, setShowAddProduct] = useState(false);
+  const [selectedMap, setSelectedMap] = useState<Map<string, Product>>(() => new Map());
   const [transferRequestState, setTransferRequestState] = useState<{
     isOpen: boolean;
     product: Product | null;
@@ -121,6 +124,59 @@ const ProductSelectionModal: React.FC<Props> = ({
   const [incomingReviewRequests, setIncomingReviewRequests] = useState<
     StockTransferRequest[] | null
   >(null);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setSelectedMap(new Map());
+    }
+  }, [isOpen]);
+
+  const toggleProductSelection = useCallback((product: Product) => {
+    setSelectedMap(prev => {
+      const next = new Map(prev);
+      if (next.has(product.id)) {
+        next.delete(product.id);
+      } else {
+        next.set(product.id, product);
+      }
+      return next;
+    });
+  }, []);
+
+  const allVisibleSelected = useMemo(
+    () => paginatedProducts.length > 0 && paginatedProducts.every(p => selectedMap.has(p.id)),
+    [paginatedProducts, selectedMap]
+  );
+
+  const toggleAllVisible = useCallback(() => {
+    setSelectedMap(prev => {
+      const next = new Map(prev);
+      const allSelected =
+        paginatedProducts.length > 0 && paginatedProducts.every(p => next.has(p.id));
+      for (const p of paginatedProducts) {
+        if (allSelected) {
+          next.delete(p.id);
+        } else {
+          next.set(p.id, p);
+        }
+      }
+      return next;
+    });
+  }, [paginatedProducts]);
+
+  const handleApplySelectedProducts = useCallback(() => {
+    const selectedProducts = Array.from(selectedMap.values());
+    if (selectedProducts.length === 0) return;
+    if (onSelectMultiple) {
+      onSelectMultiple(selectedProducts);
+    } else {
+      for (const p of selectedProducts) {
+        onSelect(p);
+      }
+    }
+    setSelectedMap(new Map());
+    onClose();
+  }, [selectedMap, onSelectMultiple, onSelect, onClose]);
 
   const excludeProductIds = useMemo(
     () => paginatedProducts.slice(0, 20).map(p => p.id),
@@ -325,7 +381,20 @@ const ProductSelectionModal: React.FC<Props> = ({
                             : 'pr-4'
                         } ${isSortable ? 'cursor-pointer hover:bg-gray-200 dark:hover:bg-slate-700' : ''}`}
                       >
-                        <span className="inline-flex items-center gap-1 max-md:gap-1">
+                        <span className="inline-flex items-center gap-1.5 max-md:gap-1">
+                          {col.id === 'index' && (
+                            <input
+                              type="checkbox"
+                              checked={allVisibleSelected}
+                              onChange={toggleAllVisible}
+                              onClick={e => {
+                                e.stopPropagation();
+                              }}
+                              aria-label="تحديد جميع الأصناف في الصفحة"
+                              title="تحديد/إلغاء تحديد كل أصناف الصفحة"
+                              className="h-3.5 w-3.5 cursor-pointer rounded border-slate-400 text-emerald-600 accent-emerald-600 focus:ring-emerald-500"
+                            />
+                          )}
                           {col.id === 'price'
                             ? mode === 'purchase'
                               ? 'سعر الشراء'
@@ -380,7 +449,9 @@ const ProductSelectionModal: React.FC<Props> = ({
                       mode={mode}
                       fontSizeClass={FONT_SIZE_CLASSES[config.fontSize]}
                       isFocused={focusedIndex === idx}
+                      isSelected={selectedMap.has(p.id)}
                       onSelect={handleQuickSelect}
+                      onToggleSelect={toggleProductSelection}
                       onViewProduct={setViewProduct}
                       onRequestFromBranch={handleRequestFromBranch}
                       onRowClick={handleRowClick}
@@ -393,6 +464,41 @@ const ProductSelectionModal: React.FC<Props> = ({
               </tbody>
             </table>
           </div>
+          )}
+
+          {/* Multi-select Bulk Drop Action Bar */}
+          {selectedMap.size > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-emerald-500 bg-emerald-50 px-4 py-2 text-emerald-950 shadow-inner dark:border-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-100">
+              <div className="flex items-center gap-2 text-xs font-black">
+                <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-emerald-600 px-2 font-mono text-xs text-white">
+                  {selectedMap.size}
+                </span>
+                <span>تم تحديد {selectedMap.size} صنف</span>
+                <span className="hidden text-[11px] font-bold text-emerald-700/80 dark:text-emerald-300/80 sm:inline">
+                  — اضغط Ctrl + نقر لإضافة أو إزالة أصناف أخرى (تبقى محفوظة عند تغيير البحث)
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedMap(new Map());
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100 dark:border-emerald-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  <X size={13} />
+                  <span>إلغاء التحديد</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleApplySelectedProducts}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-black text-white shadow-sm transition-colors hover:bg-emerald-700 active:scale-95"
+                >
+                  <Check size={14} strokeWidth={3} />
+                  <span>إنزال الأصناف المحددة ({selectedMap.size})</span>
+                </button>
+              </div>
+            </div>
           )}
 
           {/* Smart Companion / Related Products Panel */}

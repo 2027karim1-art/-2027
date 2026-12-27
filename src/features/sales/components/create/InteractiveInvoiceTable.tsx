@@ -169,6 +169,32 @@ const InteractiveInvoiceTable: React.FC = () => {
     }, 50);
   };
 
+  const handleMultipleProductsSelect = (selected: Product[]) => {
+    if (selected.length === 0) return;
+    let targetRow = modalState.rowIndex;
+    const firstProduct = selected[0];
+    if (firstProduct) {
+      setProductForRow(targetRow, firstProduct);
+    }
+    for (let i = 1; i < selected.length; i++) {
+      const product = selected[i];
+      if (!product) continue;
+      const currentItems = useSalesStore.getState().items;
+      const emptyIdx = currentItems.findIndex(
+        (it, idx) => idx > targetRow && (!it.productId || it.productId === '')
+      );
+      if (emptyIdx !== -1) {
+        targetRow = emptyIdx;
+        setProductForRow(targetRow, product);
+      } else {
+        addItem();
+        targetRow = useSalesStore.getState().items.length - 1;
+        setProductForRow(targetRow, product);
+      }
+    }
+    setModalState(prev => ({ ...prev, isOpen: false }));
+  };
+
   const handleKeyDown = (
     e: React.KeyboardEvent<HTMLInputElement>,
     rowIndex: number,
@@ -440,6 +466,7 @@ const InteractiveInvoiceTable: React.FC = () => {
               setModalState(prev => ({ ...prev, isOpen: false }));
             }}
             onSelect={handleProductSelect}
+            onSelectMultiple={handleMultipleProductsSelect}
             initialQuery={modalState.query}
             warehouseId={warehouseId}
           />

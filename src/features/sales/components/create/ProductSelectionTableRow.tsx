@@ -15,7 +15,9 @@ interface ProductSelectionTableRowProps {
   mode: 'sale' | 'purchase' | 'quotation';
   fontSizeClass: string;
   isFocused: boolean;
+  isSelected?: boolean;
   onSelect: (product: Product) => void;
+  onToggleSelect?: (product: Product) => void;
   onViewProduct: (product: Product) => void;
   onRequestFromBranch: (product: Product) => void;
   onRowClick: (product: Product) => void;
@@ -30,7 +32,9 @@ export const ProductSelectionTableRow: React.FC<ProductSelectionTableRowProps> =
   mode,
   fontSizeClass,
   isFocused,
+  isSelected = false,
   onSelect,
+  onToggleSelect,
   onViewProduct,
   onRequestFromBranch,
   onRowClick,
@@ -53,9 +57,25 @@ export const ProductSelectionTableRow: React.FC<ProductSelectionTableRowProps> =
     switch (col.id) {
       case 'index':
         return (
-          <span className="font-mono text-xs font-extrabold text-black dark:text-slate-200">
-            {index + 1}
-          </span>
+          <div className="flex items-center justify-center gap-1">
+            {onToggleSelect && (
+              <input
+                type="checkbox"
+                checked={isSelected}
+                onChange={() => {
+                  onToggleSelect(product);
+                }}
+                onClick={e => {
+                  e.stopPropagation();
+                }}
+                aria-label={`تحديد ${product.name || product.name_ar}`}
+                className="h-3.5 w-3.5 cursor-pointer rounded border-slate-400 text-emerald-600 accent-emerald-600 focus:ring-emerald-500"
+              />
+            )}
+            <span className="font-mono text-xs font-extrabold text-black dark:text-slate-200">
+              {index + 1}
+            </span>
+          </div>
         );
       case 'name':
         return (
@@ -281,13 +301,23 @@ export const ProductSelectionTableRow: React.FC<ProductSelectionTableRowProps> =
     <tr
       data-inspect-type="product"
       data-inspect-id={product.id}
-      onClick={() => {
+      onClick={e => {
+        if ((e.ctrlKey || e.metaKey) && onToggleSelect) {
+          e.preventDefault();
+          onToggleSelect(product);
+          return;
+        }
         onRowClick(product);
       }}
       onMouseEnter={onMouseEnter}
-      title="انقر مرتين أو اضغط Enter لإضافة المنتج للفاتورة"
+      aria-selected={isSelected}
+      title="اضغط Ctrl + نقر لتحديد عدة أصناف، أو Enter لإضافة الصنف"
       className={`group cursor-pointer outline-none transition-colors hover:bg-blue-50 dark:hover:bg-blue-900/20 ${fontSizeClass} ${
-        isFocused ? 'bg-blue-100 ring-1 ring-blue-400 dark:bg-blue-900/40 dark:ring-blue-500' : ''
+        isSelected
+          ? 'bg-emerald-50 ring-1 ring-emerald-400/70 dark:bg-emerald-950/35 dark:ring-emerald-500/60'
+          : isFocused
+            ? 'bg-blue-100 ring-1 ring-blue-400 dark:bg-blue-900/40 dark:ring-blue-500'
+            : ''
       }`}
     >
       {visibleColumns.map(col => (

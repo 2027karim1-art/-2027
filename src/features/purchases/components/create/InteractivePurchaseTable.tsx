@@ -104,6 +104,33 @@ const InteractivePurchaseTable: React.FC = () => {
     }
   };
 
+  const handleMultipleProductsSelect = (selected: Product[]) => {
+    if (selected.length === 0) return;
+    let targetRow = modalState.rowIndex;
+    const firstProduct = selected[0];
+    if (firstProduct) {
+      setProductForRow(targetRow, firstProduct);
+    }
+    for (let i = 1; i < selected.length; i++) {
+      const product = selected[i];
+      if (!product) continue;
+      const currentItems = usePurchaseStore.getState().items;
+      const emptyIdx = currentItems.findIndex(
+        (it, idx) => idx > targetRow && (!it.productId || it.productId === '')
+      );
+      if (emptyIdx !== -1) {
+        targetRow = emptyIdx;
+        setProductForRow(targetRow, product);
+      } else {
+        addItem();
+        targetRow = usePurchaseStore.getState().items.length - 1;
+        setProductForRow(targetRow, product);
+      }
+    }
+    setModalState(current => ({ ...current, isOpen: false }));
+    showToast(`تم إنزال ${selected.length} صنف في فاتورة المشتريات`, 'success');
+  };
+
   const handleMergeDuplicates = () => {
     const merged = mergeDuplicateItems();
     if (merged > 0) {
@@ -184,6 +211,7 @@ const InteractivePurchaseTable: React.FC = () => {
               setModalState(current => ({ ...current, isOpen: false }));
             }}
             onSelect={handleProductSelectWithDuplicateCheck}
+            onSelectMultiple={handleMultipleProductsSelect}
             initialQuery={modalState.query}
             mode="purchase"
             warehouseId={warehouseId}
