@@ -71,7 +71,7 @@ export const PurchaseTotalsSection: React.FC<PurchaseTotalsSectionProps> = ({
         </div>
       )}
 
-      <div className="flex flex-col items-stretch justify-between md:flex-row">
+      <div className="flex flex-col items-stretch justify-between lg:flex-row">
         {/* Notes Section (same as Sales InvoiceTotals) */}
         <div className="flex flex-1 flex-col justify-between space-y-2.5 p-2.5 sm:p-4">
           {onNotesChange && (
@@ -98,7 +98,7 @@ export const PurchaseTotalsSection: React.FC<PurchaseTotalsSectionProps> = ({
 
         {/* Partial Payment Section for Credit Purchases */}
         {invoiceType === 'credit' && (
-          <div className="flex-1 border-t border-slate-200 p-2.5 dark:border-slate-800 md:border-r md:border-t-0 md:p-4">
+          <div className="flex-1 border-t border-slate-200 p-2.5 dark:border-slate-800 lg:border-r lg:border-t-0 lg:p-4">
             <div className="flex flex-col gap-2 rounded-xl border border-amber-200/80 bg-amber-50/50 p-2.5 dark:border-amber-900/40 dark:bg-amber-950/20">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-amber-800 dark:text-amber-300">
@@ -174,8 +174,8 @@ export const PurchaseTotalsSection: React.FC<PurchaseTotalsSectionProps> = ({
           </div>
         )}
 
-        {/* Enlarged Totals Breakdown & Net Total Column */}
-        <div className="flex w-full flex-col border-t border-slate-200 dark:border-slate-800 md:w-[420px] md:border-l md:border-t-0 lg:w-[480px]">
+        {/* Balanced Totals Breakdown & Net Total Column */}
+        <div className="flex w-full shrink-0 flex-col border-t border-slate-200 dark:border-slate-800 lg:w-[340px] lg:border-l lg:border-t-0 xl:w-[400px]">
           <div className="grid grid-cols-2">
             <div className="border-b border-l p-2.5 text-right dark:border-slate-800 sm:p-3.5">
               <span className="block text-[11px] font-bold uppercase tracking-widest text-gray-400">
@@ -236,7 +236,7 @@ export const PurchaseTotalsSection: React.FC<PurchaseTotalsSectionProps> = ({
               )}
             </div>
           </div>
-          <div className="group relative flex flex-1 flex-col justify-between overflow-hidden bg-slate-950 p-4 text-white sm:p-6">
+          <div className="group relative flex flex-1 flex-col justify-between overflow-hidden bg-slate-950 p-3.5 text-white sm:p-4">
             <div className="flex items-center justify-between gap-3">
               <div className="relative z-10 min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -260,7 +260,7 @@ export const PurchaseTotalsSection: React.FC<PurchaseTotalsSectionProps> = ({
                 </div>
                 <h2
                   dir="ltr"
-                  className="mt-1.5 font-mono text-3xl font-black leading-none tracking-tight text-white transition-transform duration-300 group-hover:scale-[1.02] sm:mt-2 sm:text-4xl lg:text-5xl"
+                  className="mt-1.5 font-mono text-2xl font-black leading-none tracking-tight text-white transition-transform duration-300 group-hover:scale-[1.02] sm:text-3xl xl:text-4xl"
                 >
                   {formatCurrency(totals.grandTotal, currency)}
                 </h2>

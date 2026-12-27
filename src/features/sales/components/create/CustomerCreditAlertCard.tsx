@@ -200,7 +200,7 @@ export const CustomerCreditAlertCard: React.FC<Props> = ({
       )}
 
       {/* Details Row: Multi-currency breakdown & Last Payment */}
-      <div className="mt-2 grid grid-cols-2 gap-2">
+      <div className="mt-2 grid grid-cols-1 gap-2 xl:grid-cols-2">
         {/* Balances by currency (always formatted with each balance's OWN true currency_code) */}
         <div className="flex items-center gap-1.5 text-[10px] text-slate-600 dark:text-slate-300">
           <Wallet size={12} className="shrink-0 text-indigo-500" />

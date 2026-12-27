@@ -34,28 +34,14 @@ export const getTabletSidebarBehavior = ({
   return 'visible';
 };
 
-export const getCollapsedSidebarWidth = ({
-  breakpoint,
-  isIPad,
-  isTabletLandscape,
-}: SidebarWidthOptions) => {
-  if (breakpoint === '5xl') return 'w-40';
-  if (breakpoint === '4xl') return 'w-36';
-  if (breakpoint === '3xl') return 'w-32';
-  if (breakpoint === '2xl') return 'w-28';
-  if (isIPad && isTabletLandscape) return 'w-24';
-  return 'w-20';
-};
+export const getCollapsedSidebarWidth = (
+  _options: SidebarWidthOptions
+): 'w-20' => 'w-20';
 
 export const getExpandedSidebarWidth = ({
   breakpoint,
-  isIPad,
-  isTabletLandscape,
-}: SidebarWidthOptions) => {
-  if (breakpoint === '5xl') return 'w-80';
-  if (breakpoint === '4xl') return 'w-80';
-  if (breakpoint === '3xl') return 'w-72';
-  if (isIPad && isTabletLandscape) return 'w-64';
+}: SidebarWidthOptions): 'w-64' | 'w-72' => {
+  if (breakpoint === '4xl' || breakpoint === '5xl') return 'w-72';
   return 'w-64';
 };
 
@@ -68,17 +54,11 @@ export const getMainLayoutOffsetClasses = ({
 }: MainLayoutOffsetOptions) => {
   const collapsedOffsets = {
     'w-20': dir === 'rtl' ? 'md:mr-20' : 'md:ml-20',
-    'w-24': dir === 'rtl' ? 'md:mr-24' : 'md:ml-24',
-    'w-28': dir === 'rtl' ? 'md:mr-28' : 'md:ml-28',
-    'w-32': dir === 'rtl' ? 'md:mr-32' : 'md:ml-32',
-    'w-36': dir === 'rtl' ? 'md:mr-36' : 'md:ml-36',
-    'w-40': dir === 'rtl' ? 'md:mr-40' : 'md:ml-40',
   } as const;
 
   const expandedOffsets = {
     'w-64': dir === 'rtl' ? 'md:mr-64' : 'md:ml-64',
     'w-72': dir === 'rtl' ? 'md:mr-72' : 'md:ml-72',
-    'w-80': dir === 'rtl' ? 'md:mr-80' : 'md:ml-80',
   } as const;
 
   const sharedOptions = { breakpoint, isIPad, isTabletLandscape };

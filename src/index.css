@@ -132,21 +132,15 @@
     font-size: calc(var(--app-font-size, 15px) * var(--scale, 1));
   }
 
-  @media (min-width: 1280px) {
-    html {
-      font-size: calc(var(--app-font-size, 15px) * var(--scale, 1) * 1.06);
-    }
-  }
-
   @media (min-width: 1920px) {
     html {
-      font-size: calc(var(--app-font-size, 15px) * var(--scale, 1) * 1.13);
+      font-size: calc(var(--app-font-size, 15px) * var(--scale, 1) * 1.03);
     }
   }
 
   @media (min-width: 2560px) {
     html {
-      font-size: calc(var(--app-font-size, 15px) * var(--scale, 1) * 1.2);
+      font-size: calc(var(--app-font-size, 15px) * var(--scale, 1) * 1.06);
     }
   }
 
@@ -935,141 +929,41 @@ a:focus-visible {
    All components scale automatically based on screen size
    ============================================================ */
 
-/* Standard Desktop (1440px - average monitors) */
+/* Standard Desktop (1440px+) — keep --scale neutral so rem-based sizing stays crisp */
 @media (min-width: 1440px) {
   :root {
-    --scale: 1.05;
-  }
-
-  /* Slightly bigger spacing */
-  [data-theme-scope] .p-2 {
-    padding: 0.625rem;
-  }
-
-  [data-theme-scope] .p-3 {
-    padding: 0.875rem;
-  }
-
-  [data-theme-scope] .gap-2 {
-    gap: 0.625rem;
-  }
-
-  [data-theme-scope] .gap-4 {
-    gap: 1.125rem;
-  }
-
-  /* Slightly bigger table cells */
-  table td,
-  table th {
-    padding-top: 0.875rem;
-    padding-bottom: 0.875rem;
+    --scale: 1;
   }
 }
 
-/* Large screens (1920px - MacBook Pro 14/16") */
+/* Large screens (1920px+) — subtle spacing polish without inflating global inputs, buttons, or tables */
 @media (min-width: 1920px) {
   :root {
-    --scale: 1.15;
+    --scale: 1;
   }
 
-  /* Larger cards on big screens */
-  [data-theme-scope] .bg-white,
-  [data-theme-scope] .dark .dark\:bg-slate-900 {
-    border-radius: 1.25rem;
-  }
-
-  /* Sidebar content spacing */
-  .sidebar-content {
-    padding: 1.5rem;
-  }
-
-  /* Larger table cells */
-  .excel-table td,
-  .excel-table th {
-    padding: 1.25rem 1.5rem;
-  }
-
-  table td,
-  table th {
-    padding-top: 1rem;
-    padding-bottom: 1rem;
-  }
-
-  /* Larger inputs globally */
-  input[type="text"],
-  input[type="number"],
-  input[type="search"],
-  input[type="email"],
-  input[type="password"],
-  select,
-  textarea {
-    padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
-    font-size: 0.95rem;
-  }
-
-  /* Larger buttons */
-  button {
-    font-size: 0.9rem;
-  }
-
-  /* Stats cards larger */
   .stat-card {
-    padding: 1.5rem;
+    padding: 1.25rem;
+  }
+
+  .stat-card .value {
+    font-size: 1.75rem;
+  }
+}
+
+/* Extra large screens (2560px - 4K / ultra-wide monitors) */
+@media (min-width: 2560px) {
+  .layout-ultra-wide {
+    max-width: 2400px;
+    margin: 0 auto;
   }
 
   .stat-card .value {
     font-size: 2rem;
   }
-}
 
-/* Extra large screens (2560px - iMac 24" / 4K monitors) */
-@media (min-width: 2560px) {
-  /* Ultra-wide layouts */
-  .layout-ultra-wide {
-    max-width: 2800px;
-    margin: 0 auto;
-  }
-
-  /* Sidebar */
-  .sidebar-content {
-    padding: 1.5rem;
-  }
-
-  /* Larger table cells */
-  .excel-table td,
-  .excel-table th {
-    padding: 1.25rem 1.5rem;
-    font-size: 1rem;
-  }
-
-  table td,
-  table th {
-    padding-top: 1.125rem;
-    padding-bottom: 1.125rem;
-  }
-
-  /* Stats cards */
-  .stat-card .value {
-    font-size: 2.5rem;
-  }
-
-  /* Dashboard grid */
   .dashboard-grid {
-    gap: 1.5rem;
-  }
-
-  /* Bigger rounded corners */
-  .rounded-xl {
-    border-radius: 1rem;
-  }
-
-  .rounded-2xl {
-    border-radius: 1.5rem;
-  }
-
-  .rounded-3xl {
-    border-radius: 2rem;
+    gap: 1.25rem;
   }
 }
 

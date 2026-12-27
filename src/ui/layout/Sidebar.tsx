@@ -64,7 +64,7 @@ const Sidebar: React.FC<SidebarProps> = ({
       <aside
         data-main-sidebar="true"
         className={cn(
-          'fixed inset-y-0 z-20 hidden h-screen flex-col border-[var(--app-border)] bg-[var(--app-surface)] shadow-xl transition-[width] duration-150 ease-out md:flex',
+          'fixed inset-y-0 z-20 hidden h-[100dvh] flex-col border-[var(--app-border)] bg-[var(--app-surface)] shadow-xl transition-[width] duration-150 ease-out md:flex',
           dir === 'rtl' ? 'right-0 border-l' : 'left-0 border-r',
           isCollapsed ? dynamicWidth : expandedWidth,
           className

@@ -98,8 +98,8 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
         </div>
 
         {/* Center: Search (Desktop) */}
-        <div className="hidden flex-1 justify-center px-4 md:flex">
-          <div className="group relative w-full max-w-xl">
+        <div className="hidden min-w-0 flex-1 justify-center px-2 md:flex lg:px-4">
+          <div className="group relative w-full max-w-md lg:max-w-xl">
             {isPageSearchActive ? (
               <div className="animate-in zoom-in-95 relative duration-300">
                 <input

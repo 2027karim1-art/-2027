@@ -153,7 +153,7 @@ const InvoiceTotals: React.FC<InvoiceTotalsProps> = ({ notes, onNotesChange }) =
 
   return (
     <div className="rounded-b-2xl border-t-2 border-gray-100 bg-[var(--app-surface)] dark:border-slate-800">
-      <div className="flex flex-col items-stretch justify-between md:flex-row">
+      <div className="flex flex-col items-stretch justify-between lg:flex-row">
         <div className="flex-1 flex flex-col justify-between p-2.5 sm:p-4 space-y-2.5">
           <NotesSection notes={notes} onNotesChange={onNotesChange} />
 
@@ -190,7 +190,7 @@ const InvoiceTotals: React.FC<InvoiceTotalsProps> = ({ notes, onNotesChange }) =
 
         {/* Partial Payment Section for Credit Invoices */}
         {invoiceType === 'credit' && (
-          <div className="flex-1 border-t border-slate-200 p-2.5 dark:border-slate-800 md:border-r md:border-t-0 md:p-4">
+          <div className="flex-1 border-t border-slate-200 p-2.5 dark:border-slate-800 lg:border-r lg:border-t-0 lg:p-4">
             <div className="flex flex-col gap-2 rounded-xl border border-amber-200/80 bg-amber-50/50 p-2.5 dark:border-amber-900/40 dark:bg-amber-950/20">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-amber-800 dark:text-amber-300">
@@ -266,7 +266,7 @@ const InvoiceTotals: React.FC<InvoiceTotalsProps> = ({ notes, onNotesChange }) =
           </div>
         )}
 
-        <div className="flex w-full flex-col border-t border-slate-200 dark:border-slate-800 md:w-80 md:border-l md:border-t-0">
+        <div className="flex w-full shrink-0 flex-col border-t border-slate-200 dark:border-slate-800 lg:w-80 lg:border-l lg:border-t-0 xl:w-96">
           <TotalsBreakdown
             subtotal={summary.subtotal}
             discountAmount={summary.discountAmount}
