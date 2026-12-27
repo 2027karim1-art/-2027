@@ -95,8 +95,6 @@ const CreateBondModal: React.FC<CreateBondModalProps> = ({
     handlePartySelect,
     handleInvoiceSelect,
     applyInvoicePaymentPreset,
-    handleQuickAmount,
-    handleClearAmount,
     onValidSubmit,
     selectedCashAccount,
     selectedCounterpartyAccount,
@@ -178,30 +176,17 @@ const CreateBondModal: React.FC<CreateBondModalProps> = ({
       size={isFullscreen ? 'full' : '5xl'}
     >
       <div className="font-cairo w-full space-y-4">
-        {/* Fullscreen desktop switch banner */}
-        <div className="hidden items-center justify-between rounded-xl border border-slate-200/60 bg-slate-50 px-4 py-2 text-xs dark:border-slate-800 dark:bg-slate-800/40 sm:flex">
-          <div className="flex items-center gap-2 font-bold text-slate-600 dark:text-slate-300">
-            <span
-              className={cn(
-                'h-2 w-2 rounded-full',
-                type === 'receipt'
-                  ? 'bg-emerald-500'
-                  : type === 'payment'
-                    ? 'bg-rose-500'
-                    : 'bg-blue-500'
-              )}
-            ></span>
-            <span>وضع سطح المكتب عالي الكثافة (Desktop Ergonomic Workspace)</span>
-          </div>
+        {/* Compact fullscreen toggle */}
+        <div className="hidden justify-end sm:flex">
           <button
             type="button"
             onClick={() => {
               setIsFullscreen(!isFullscreen);
             }}
-            className="flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400"
+            className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-blue-600 transition-colors hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/30"
           >
-            {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-            <span>{isFullscreen ? 'استعادة الحجم المخصص' : 'توسيع إلى ملء الشاشة'}</span>
+            {isFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+            <span>{isFullscreen ? 'تصغير النافذة' : 'ملء الشاشة'}</span>
           </button>
         </div>
 
@@ -235,8 +220,6 @@ const CreateBondModal: React.FC<CreateBondModalProps> = ({
                 tafqeetText={tafqeetText}
                 handleCalculateRateFromEquivalent={handleCalculateRateFromEquivalent}
                 handleCurrencyQuickSwitch={handleCurrencyQuickSwitch}
-                handleQuickAmount={handleQuickAmount}
-                handleClearAmount={handleClearAmount}
                 showSettlementCurrency={type !== 'transfer' && counterpartyType === 'party'}
                 settlementCurrency={settlementCurrency}
                 isCrossCurrency={isCrossCurrency}

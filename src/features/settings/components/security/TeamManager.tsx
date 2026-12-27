@@ -159,9 +159,6 @@ const TeamManager: React.FC = () => {
                 ? `الموظفون المسجلون في ${currentBranchName}`
                 : 'الموظفون المسجلون في المنشأة'}
             </h4>
-            <span className="text-[10px] text-gray-400">
-              انقر على "تخصيص الصلاحيات" لتحديد صلاحيات فردية لأي موظف
-            </span>
           </div>
 
           {isMembersLoading ? (

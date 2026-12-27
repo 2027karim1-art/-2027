@@ -163,13 +163,6 @@ const AppearancePage: React.FC = () => {
                 </p>
               </div>
             )}
-
-            <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4 dark:border-blue-900/20 dark:bg-blue-900/10 md:rounded-[2rem] md:p-5">
-              <p className="text-center text-[10px] font-bold leading-relaxed text-blue-800 dark:text-blue-300 md:text-xs">
-                💡 تم تصميم هذه الأنماط خصيصاً لتوفير أفضل تجربة مستخدم لنظام "سبارك". يمكنك
-                التعديل يدوياً على الألوان والخطوط من التبويبات الأخرى.
-              </p>
-            </div>
           </div>
         );
       case 'colors':

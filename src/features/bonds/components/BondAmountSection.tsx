@@ -32,8 +32,6 @@ interface BondAmountSectionProps {
   handleEquivalentSarChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   handleCalculateRateFromEquivalent: () => void;
   handleCurrencyQuickSwitch: (code: string) => void;
-  handleQuickAmount: (amount: number) => void;
-  handleClearAmount: () => void;
   showSettlementCurrency?: boolean | undefined;
   settlementCurrency?: string | undefined;
   isCrossCurrency?: boolean | undefined;
@@ -44,23 +42,13 @@ interface BondAmountSectionProps {
   onSettlementCurrencyChange?: ((code: string) => void) | undefined;
 }
 
-const QUICK_AMOUNTS_YER = [10000, 50000, 100000, 500000, 1000000, 5000000];
-const QUICK_AMOUNTS_DEFAULT = [100, 500, 1000, 5000, 10000];
-
 const CURRENCY_TABS: Array<{ code: string; label: string }> = [
   { code: 'SAR', label: 'SAR (سعودي)' },
   { code: 'YER', label: 'YER (ريال يمني)' },
   { code: 'USD', label: 'USD' },
 ];
 
-/** Compact label for a quick-amount preset (e.g. 1000000 renders as 1M). */
-const formatPresetValue = (val: number): string => {
-  if (val >= 1000000) return `+${String(val / 1000000)}M`;
-  if (val >= 1000) return `+${String(val / 1000)}K`;
-  return `+${String(val)}`;
-};
-
-/** Amount, currency switcher, exchange-rate controls and quick presets. */
+/** Amount, currency switcher, and exchange-rate controls. */
 /* eslint-disable max-lines-per-function, complexity -- single amount/currency workspace: currency tabs + amount + FX controls + presets share one formatting contract; the per-row JSX is simple markup. */
 export const BondAmountSection: React.FC<BondAmountSectionProps> = ({
   type,
@@ -81,8 +69,6 @@ export const BondAmountSection: React.FC<BondAmountSectionProps> = ({
   tafqeetText,
   handleCalculateRateFromEquivalent,
   handleCurrencyQuickSwitch,
-  handleQuickAmount,
-  handleClearAmount,
   showSettlementCurrency = false,
   settlementCurrency,
   isCrossCurrency = false,
@@ -95,7 +81,6 @@ export const BondAmountSection: React.FC<BondAmountSectionProps> = ({
   const otherCurrencyOptions = (currencies.data ?? []).filter(
     c => c.code !== 'SAR' && c.code !== 'YER'
   );
-  const quickAmounts = selectedCurrency === 'YER' ? QUICK_AMOUNTS_YER : QUICK_AMOUNTS_DEFAULT;
 
   return (
     <div
@@ -181,11 +166,6 @@ export const BondAmountSection: React.FC<BondAmountSectionProps> = ({
               )}
             >
               المبلغ المطلوب ({selectedCurrency})
-            </span>
-            <span className="hidden text-[10px] font-bold text-slate-500 dark:text-slate-400 sm:inline">
-              {selectedCurrency === 'YER'
-                ? '⚡ يدعم مبالغ YER والحاسبة (+ - × ÷)'
-                : '🧮 يدعم الحاسبة مباشرة (+ - × ÷)'}
             </span>
           </div>
           <div className="group relative">
@@ -358,32 +338,6 @@ export const BondAmountSection: React.FC<BondAmountSectionProps> = ({
           )}
         </div>
       )}
-
-      {/* Quick Presets row adaptive to currency (horizontal scroll on mobile) */}
-      <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto border-t border-slate-200/50 pt-2 dark:border-slate-800/50 sm:flex-wrap">
-        <span className="hidden shrink-0 ml-1 text-[10px] font-bold text-slate-400 sm:inline">
-          إضافة سريعة ({selectedCurrency}):
-        </span>
-        {quickAmounts.map(val => (
-          <button
-            key={val}
-            type="button"
-            onClick={() => {
-              handleQuickAmount(val);
-            }}
-            className="shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-[11px] font-bold text-slate-600 transition-all hover:border-blue-400 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 sm:px-2 sm:py-1"
-          >
-            {formatPresetValue(val)}
-          </button>
-        ))}
-        <button
-          type="button"
-          onClick={handleClearAmount}
-          className="mr-auto shrink-0 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[10px] font-bold text-rose-600 transition-all hover:bg-rose-100 dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-400 sm:px-2 sm:py-1"
-        >
-          تصفير
-        </button>
-      </div>
     </div>
   );
 };

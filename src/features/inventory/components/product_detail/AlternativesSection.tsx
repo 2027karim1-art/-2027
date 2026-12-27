@@ -31,7 +31,6 @@ const AlternativesSection: React.FC<Props> = ({ alternatives, partNumber, brand,
     const aiAlternatives: AIAlternative[] = searchResult?.alternatives || cachedResult?.alternatives || [];
     const aiSources = searchResult?.source_sites || cachedResult?.source_sites || [];
     const failedSites = searchResult?.failed_sites || [];
-    const isCached = searchResult?.cached || cachedResult?.cached || false;
     const debugInfo: AISiteDebug[] = searchResult?.debug || [];
 
     const newAiAlternatives = aiAlternatives.filter(a => {
@@ -118,7 +117,6 @@ const AlternativesSection: React.FC<Props> = ({ alternatives, partNumber, brand,
                                 <span className="text-[10px] opacity-50">{d.ms < 1000 ? `${d.ms}ms` : `${(d.ms/1000).toFixed(1)}s`}</span>
                             </span>
                         ))}
-                        {isCached && <span className="text-[10px] font-bold text-slate-400">⚡ cache</span>}
                     </div>
                     {newAiAlternatives.length > 0 && onAlternativesUpdate && (
                         <button onClick={handleAddAll} className="flex items-center gap-1 text-[10px] font-bold text-white bg-indigo-600 hover:bg-indigo-700 px-2 py-0.5 rounded transition-colors shrink-0">

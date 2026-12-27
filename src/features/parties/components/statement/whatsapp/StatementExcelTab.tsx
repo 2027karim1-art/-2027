@@ -64,15 +64,6 @@ export const StatementExcelTab: React.FC<StatementExcelTabProps> = ({
           )}
         </div>
       </div>
-
-      <div className="rounded-xl border border-[var(--app-border)] bg-slate-50 p-4 text-xs text-slate-600 dark:bg-slate-900/40 dark:text-slate-300">
-        <span className="font-bold text-emerald-600 dark:text-emerald-400">
-          💡 للمستخدمين على الكمبيوتر والهاتف:
-        </span>
-        <p className="mt-1 leading-relaxed text-[11px] text-slate-500 dark:text-slate-400">
-          عند النقر على الإرسال، يتم تنزيل الملف (أو الملفين تلقائياً لعملتَي SAR و YER) ونسخ الرسالة الترحيبية وفتح محادثة العميل في واتساب مباشرة لإرفاق الملفات وإرسالها بسهولة.
-        </p>
-      </div>
     </div>
   );
 };

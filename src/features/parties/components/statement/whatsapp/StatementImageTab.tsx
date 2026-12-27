@@ -47,11 +47,8 @@ export const StatementImageTab: React.FC<StatementImageTabProps> = ({
 }) => {
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between rounded-xl bg-blue-50 px-4 py-2.5 text-xs font-medium text-blue-800 dark:bg-blue-950/40 dark:text-blue-300">
-        <span>
-          📸 يمكنك نسخ صورة الجريد ولصقها مباشرة في واتساب ويب (Ctrl+V) كصورة ملونة عالية الجودة!
-        </span>
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2 rounded-xl bg-blue-50 px-3 py-2 text-xs font-medium text-blue-800 dark:bg-blue-950/40 dark:text-blue-300">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onSendGridImageDirect}
