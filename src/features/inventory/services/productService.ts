@@ -235,7 +235,13 @@ export const productService = {
       const { data: product, error } = await inventoryApi.updateProduct(id, payload);
 
       if (error) {
-        logger.error('ProductService', `API update failed`, error);
+        const isConflict = (error as { code?: string; status?: number }).code === '23505' ||
+          (error as { status?: number }).status === 409;
+        if (isConflict) {
+          logger.warn('ProductService', 'Product update conflict', error);
+        } else {
+          logger.error('ProductService', `API update failed`, error);
+        }
         throw parseError(error);
       }
 
@@ -247,7 +253,16 @@ export const productService = {
       logger.debug('ProductService', `Product metadata updated successfully`, product);
       return product;
     } catch (err) {
-      logger.error('ProductService', `Critical failure in updateProduct`, err);
+      const msg = err instanceof Error ? err.message : '';
+      const isExpectedConflict =
+        (err as { code?: string })?.code === '23505' ||
+        msg.includes('مسجل مسبقاً') ||
+        msg.includes('يوجد منتج آخر');
+      if (isExpectedConflict) {
+        logger.warn('ProductService', 'updateProduct rejected duplicate value', msg);
+      } else {
+        logger.error('ProductService', `Critical failure in updateProduct`, err);
+      }
       throw parseError(err);
     }
   },
