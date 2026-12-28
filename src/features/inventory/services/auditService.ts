@@ -22,6 +22,7 @@ export interface SaveAuditProgressResult {
   success?: boolean;
   session_id?: string;
   updated_count?: number;
+  inserted_count?: number;
   missing_product_ids?: string[];
 }
 

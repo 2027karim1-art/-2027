@@ -245,8 +245,12 @@ export const useAuditProgressPersistence = (
               if (showSuccessToast) {
                 showToast('تم حفظ التقدم بنجاح', 'success', { hideAfter: 2000 });
               }
-            } else if (hasMissing && mountedRef.current) {
-              setServerSaveStatus('saving');
+            } else if (seq === requestSeqRef.current && hasMissing && mountedRef.current) {
+              setServerSaveStatus('error');
+              showToast(
+                `تعذر التحقق من ${String(missingSet.size)} صنف (محذوف أو غير مسجل في الجلسة) — يرجى مراجعتها`,
+                'warning'
+              );
             }
             return !hasMissing;
           },
