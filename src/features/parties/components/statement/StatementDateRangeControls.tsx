@@ -37,26 +37,28 @@ export const StatementDateRangeControls: React.FC<StatementDateRangeControlsProp
   const isYear = startDate === yearRange.from && endDate === yearRange.to;
 
   return (
-    <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200/80 bg-slate-50/80 px-1.5 py-0.5 dark:border-slate-700/80 dark:bg-slate-900/60 max-md:w-full">
-      <Calendar size={12} className="hidden text-slate-500 sm:block" />
-      <div className="flex items-center gap-1">
+    <div className="flex flex-nowrap items-center gap-1 rounded border border-[#A9A9A9] bg-white px-1.5 py-0.5 dark:border-slate-700/80 dark:bg-slate-900/60 max-md:w-full max-md:flex-wrap">
+      <Calendar size={11} className="hidden shrink-0 text-[#000080]/70 sm:block" />
+      <div className="flex items-center gap-0.5">
         <span className="text-[10px] font-bold text-slate-600">من</span>
         <input
           type="date"
+          dir="ltr"
           aria-label="من تاريخ"
           value={startDate}
           onChange={e => onStartDateChange(e.target.value)}
-          className="w-[114px] rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] font-bold text-black outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          className="w-[106px] rounded border border-slate-200 bg-white px-1 py-0.5 font-mono text-[10.5px] font-bold text-black outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
         />
       </div>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-0.5">
         <span className="text-[10px] font-bold text-slate-600">إلى</span>
         <input
           type="date"
+          dir="ltr"
           aria-label="إلى تاريخ"
           value={endDate}
           onChange={e => onEndDateChange(e.target.value)}
-          className="w-[114px] rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] font-bold text-black outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          className="w-[106px] rounded border border-slate-200 bg-white px-1 py-0.5 font-mono text-[10.5px] font-bold text-black outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
         />
       </div>
       <div className="flex items-center gap-0.5 border-r border-slate-200 pr-1 dark:border-slate-700">

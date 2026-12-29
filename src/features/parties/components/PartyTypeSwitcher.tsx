@@ -26,7 +26,7 @@ export const PartyTypeSwitcher: React.FC<PartyTypeSwitcherProps> = ({
   const { t } = useTranslation();
   return (
     <div
-      className="no-scrollbar flex items-center gap-1.5 overflow-x-auto px-2 pt-2 md:px-4 md:pt-3"
+      className="no-scrollbar flex items-center gap-1.5 overflow-x-auto px-2 pt-1.5 md:px-3 md:pt-1.5"
       role="tablist"
       aria-label="العملاء والموردون والموظفون"
     >

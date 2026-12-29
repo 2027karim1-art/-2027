@@ -259,12 +259,13 @@ export const BondsToolbar: FC<BondsToolbarProps> = ({
             <input
               id={fromId}
               type="date"
+              dir="ltr"
               value={dateFrom || ''}
               onChange={e => {
                 setDatePreset('custom');
                 setDateFrom(e.target.value);
               }}
-              className="h-8 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2 text-xs font-bold text-[var(--app-text)]"
+              className="h-8 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2 font-mono text-xs font-bold text-[var(--app-text)]"
             />
             <label htmlFor={toId} className="text-[11px] font-bold text-[var(--app-text-secondary)]">
               إلى:
@@ -272,12 +273,13 @@ export const BondsToolbar: FC<BondsToolbarProps> = ({
             <input
               id={toId}
               type="date"
+              dir="ltr"
               value={dateTo || ''}
               onChange={e => {
                 setDatePreset('custom');
                 setDateTo(e.target.value);
               }}
-              className="h-8 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2 text-xs font-bold text-[var(--app-text)]"
+              className="h-8 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2 font-mono text-xs font-bold text-[var(--app-text)]"
             />
           </div>
         </div>

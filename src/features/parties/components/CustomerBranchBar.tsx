@@ -58,7 +58,7 @@ export const CustomerBranchBar: React.FC<CustomerBranchBarProps> = ({ partyType 
 
   return (
     <div
-      className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200/80 bg-white/80 px-3 py-1.5 text-xs dark:border-slate-800 dark:bg-slate-900/70"
+      className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200/80 bg-white/80 px-3 py-1 text-xs dark:border-slate-800 dark:bg-slate-900/70"
       aria-label="نطاق فرع الأطراف"
     >
       <div className="flex flex-wrap items-center gap-1.5">
@@ -79,9 +79,6 @@ export const CustomerBranchBar: React.FC<CustomerBranchBarProps> = ({ partyType 
           </span>
         )}
       </div>
-      <span className="hidden text-[10px] font-semibold text-slate-400 sm:inline">
-        يتم عرض أطراف وأرصدة الفرع المحدد فقط
-      </span>
     </div>
   );
 };

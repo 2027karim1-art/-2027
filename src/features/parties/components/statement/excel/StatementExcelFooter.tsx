@@ -35,10 +35,10 @@ export const StatementExcelFooter: React.FC<StatementExcelFooterProps> = ({
           <React.Fragment key={ct.currency}>
             {/* Row 1: المجموع ( الكلي ) */}
             <tr className={cn('bg-[#F0F8FF] text-[#FF0000] dark:bg-slate-900 dark:text-red-400', density.footerText)}>
-              <td className={cn('no-print py-1.5', gridBorder)} />
+              <td className={cn('no-print py-0.5', gridBorder)} />
               <td
                 className={cn(
-                  'px-2 py-1.5 text-center font-mono text-[11px] font-bold text-[#FF0000] dark:text-red-400',
+                  'px-2 py-0.5 text-center font-mono text-[10.5px] font-bold text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >
@@ -48,7 +48,7 @@ export const StatementExcelFooter: React.FC<StatementExcelFooterProps> = ({
               <td
                 dir="ltr"
                 className={cn(
-                  'whitespace-nowrap px-2.5 py-1.5 text-left font-mono font-bold tabular-nums text-[#FF0000] dark:text-red-400',
+                  'whitespace-nowrap px-2 py-0.5 text-left font-mono font-bold tabular-nums text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >
@@ -58,19 +58,19 @@ export const StatementExcelFooter: React.FC<StatementExcelFooterProps> = ({
               <td
                 dir="ltr"
                 className={cn(
-                  'whitespace-nowrap px-2.5 py-1.5 text-left font-mono font-bold tabular-nums text-[#FF0000] dark:text-red-400',
+                  'whitespace-nowrap px-2 py-0.5 text-left font-mono font-bold tabular-nums text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >
                 {formatStatementNumber(ct.credit)}
               </td>
               {/* Balance col spacer */}
-              <td className={cn('px-2.5 py-1.5', gridBorder)} />
+              <td className={cn('px-2 py-0.5', gridBorder)} />
               {/* Label */}
               <td
                 colSpan={2}
                 className={cn(
-                  'px-3 py-1.5 text-center font-bold text-[#FF0000] dark:text-red-400',
+                  'px-2 py-0.5 text-center font-bold text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >
@@ -80,36 +80,36 @@ export const StatementExcelFooter: React.FC<StatementExcelFooterProps> = ({
               <td
                 dir="ltr"
                 className={cn(
-                  'whitespace-nowrap px-2.5 py-1.5 text-left font-mono font-bold tabular-nums text-[#FF0000] dark:text-red-400',
+                  'whitespace-nowrap px-2 py-0.5 text-left font-mono font-bold tabular-nums text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >
                 {ct.totalQuantity > 0 ? formatStatementNumber(ct.totalQuantity) : ''}
               </td>
               {/* Unit Price spacer */}
-              <td className={cn('px-2 py-1.5', gridBorder)} />
+              <td className={cn('px-2 py-0.5', gridBorder)} />
               {/* Total Items Value */}
               <td
                 dir="ltr"
                 className={cn(
-                  'whitespace-nowrap px-2.5 py-1.5 text-left font-mono font-bold tabular-nums text-[#FF0000] dark:text-red-400',
+                  'whitespace-nowrap px-2 py-0.5 text-left font-mono font-bold tabular-nums text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >
                 {ct.totalItemsValue > 0 ? formatStatementNumber(ct.totalItemsValue) : ''}
               </td>
-              <td className={cn('no-print px-2 py-1.5', gridBorder)} />
+              <td className={cn('no-print px-2 py-0.5', gridBorder)} />
             </tr>
 
             {/* Row 2: الرصيد ( الكلي ) */}
             <tr className={cn('bg-[#F0F8FF] text-[#FF0000] dark:bg-slate-900 dark:text-red-400', density.footerText)}>
-              <td className={cn('no-print py-1.5', gridBorder)} />
-              <td className={cn('px-2 py-1.5', gridBorder)} />
+              <td className={cn('no-print py-0.5', gridBorder)} />
+              <td className={cn('px-2 py-0.5', gridBorder)} />
               <td
                 dir="ltr"
                 colSpan={3}
                 className={cn(
-                  'whitespace-nowrap px-2.5 py-1.5 text-center font-mono font-bold tabular-nums text-[#FF0000] dark:text-red-400',
+                  'whitespace-nowrap px-2 py-0.5 text-center font-mono font-bold tabular-nums text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >
@@ -118,16 +118,16 @@ export const StatementExcelFooter: React.FC<StatementExcelFooterProps> = ({
               <td
                 colSpan={2}
                 className={cn(
-                  'px-3 py-1.5 text-center font-bold text-[#FF0000] dark:text-red-400',
+                  'px-2 py-0.5 text-center font-bold text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >
                 الرصيد ( الكلي ){isMultiCurrency ? ` — ${currencyLabel}` : ''}
               </td>
-              <td colSpan={3} className={cn('px-2 py-1.5', gridBorder)} />
+              <td colSpan={3} className={cn('px-2 py-0.5', gridBorder)} />
               <td
                 className={cn(
-                  'no-print px-2 py-1.5 text-center text-xs font-bold text-[#FF0000] dark:text-red-400',
+                  'no-print px-2 py-0.5 text-center text-[11px] font-bold text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >
@@ -140,7 +140,7 @@ export const StatementExcelFooter: React.FC<StatementExcelFooterProps> = ({
               <td
                 colSpan={11}
                 className={cn(
-                  'px-4 py-1.5 text-right text-xs font-bold text-[#FF0000] dark:text-red-400 sm:text-[13px]',
+                  'px-3 py-0.5 text-right text-[11.5px] font-bold text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >

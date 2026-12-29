@@ -50,48 +50,36 @@ export const ExpenseLedgerToolbar: React.FC<ExpenseLedgerToolbarProps> = ({
   onPrint,
   categories,
 }) => {
+  const [showCategories, setShowCategories] = React.useState(false);
+
   return (
-    <div className="no-print flex flex-col gap-3 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface)] p-3.5 shadow-xs">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+    <div className="no-print flex flex-col gap-1.5 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-2 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
           {onBackToList && (
             <button
               type="button"
               onClick={onBackToList}
-              className="flex items-center gap-1 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-1.5 text-xs font-bold text-[var(--app-text)] hover:bg-[var(--app-surface-hover)]"
+              className="flex items-center gap-1 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2 py-1 text-xs font-bold text-[var(--app-text)] hover:bg-[var(--app-surface-hover)]"
             >
-              <ArrowRight size={14} />
-              <span>العودة للقائمة</span>
+              <ArrowRight size={13} />
+              <span>القائمة</span>
             </button>
           )}
-          <div className="flex items-center gap-1.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-              <FileText size={16} />
-            </span>
-            <div>
-              <h3 className="text-xs font-black text-[var(--app-text)]">
-                كشف حساب تفصيلي للمصروفات والعهد
-              </h3>
-              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                <span className="py-0.2 inline-flex items-center gap-1 rounded bg-rose-50 px-1.5 text-[10px] font-bold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
-                  <span>عليه (+) = ما صُرف أو استُلم</span>
-                </span>
-                <span className="py-0.2 inline-flex items-center gap-1 rounded bg-emerald-50 px-1.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  <span>له (-) = ما سُدد أو قُدم كفواتير</span>
-                </span>
-              </div>
-            </div>
-          </div>
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+            <FileText size={14} />
+          </span>
+          <h3 className="text-xs font-black text-[var(--app-text)]">
+            كشف حساب المصروفات والعهد
+          </h3>
         </div>
 
         {/* Quick Account Scope Filter Tabs */}
-        <div className="flex rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] p-0.5">
+        <div className="flex flex-wrap rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] p-0.5">
           <button
             type="button"
             onClick={() => setAccountFilterType('all')}
-            className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition-all ${
+            className={`rounded-md px-2 py-0.5 text-[11px] font-bold transition-all ${
               accountFilterType === 'all'
                 ? 'bg-blue-600 text-white shadow-xs'
                 : 'text-[var(--app-text-secondary)] hover:text-[var(--app-text)]'
@@ -102,68 +90,66 @@ export const ExpenseLedgerToolbar: React.FC<ExpenseLedgerToolbarProps> = ({
           <button
             type="button"
             onClick={() => setAccountFilterType('expense')}
-            className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition-all ${
+            className={`flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold transition-all ${
               accountFilterType === 'expense'
                 ? 'bg-rose-600 text-white shadow-xs'
                 : 'text-[var(--app-text-secondary)] hover:text-[var(--app-text)]'
             }`}
           >
-            <Receipt size={12} />
-            <span>مصروفات (5xxx)</span>
+            <Receipt size={11} />
+            <span>مصروفات</span>
           </button>
           <button
             type="button"
             onClick={() => setAccountFilterType('employee')}
-            className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition-all ${
+            className={`flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold transition-all ${
               accountFilterType === 'employee'
                 ? 'bg-amber-600 text-white shadow-xs'
                 : 'text-[var(--app-text-secondary)] hover:text-[var(--app-text)]'
             }`}
           >
-            <UserCheck size={12} />
-            <span>مستحقات ورواتب (140xxx)</span>
+            <UserCheck size={11} />
+            <span>رواتب وعهد</span>
           </button>
           <button
             type="button"
             onClick={() => setAccountFilterType('rent')}
-            className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition-all ${
+            className={`flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold transition-all ${
               accountFilterType === 'rent'
                 ? 'bg-purple-600 text-white shadow-xs'
                 : 'text-[var(--app-text-secondary)] hover:text-[var(--app-text)]'
             }`}
           >
-            <FileText size={12} />
-            <span>مستحقات الإيجار (240xxx)</span>
+            <FileText size={11} />
+            <span>إيجارات</span>
           </button>
           <button
             type="button"
             onClick={() => setAccountFilterType('cash')}
-            className={`flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition-all ${
+            className={`flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold transition-all ${
               accountFilterType === 'cash'
                 ? 'bg-emerald-600 text-white shadow-xs'
                 : 'text-[var(--app-text-secondary)] hover:text-[var(--app-text)]'
             }`}
           >
-            <Wallet size={12} />
-            <span>الصناديق (101xxx)</span>
+            <Wallet size={11} />
+            <span>الصناديق</span>
           </button>
         </div>
       </div>
 
-      {/* Account Selector & Date Range Row */}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-        {/* Searchable Account Selector */}
+      {/* Account Selector, Date Range & Actions Row */}
+      <div className="grid grid-cols-1 gap-1.5 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <SearchableAccountSelector
             accounts={filteredAccounts}
             selectedId={selectedAccountId}
             onSelect={setSelectedAccountId}
-            placeholder="ابحث برقم أو اسم الحساب المراد كشفه..."
+            placeholder="ابحث برقم أو اسم الحساب..."
             className="w-full"
           />
         </div>
 
-        {/* Date Presets — single scrollable strip on mobile */}
         <div className="no-scrollbar flex flex-nowrap items-center gap-1 overflow-x-auto sm:flex-wrap lg:col-span-4">
           {DATE_PRESETS.map(preset => {
             const isActive = datePreset === preset.id;
@@ -177,7 +163,7 @@ export const ExpenseLedgerToolbar: React.FC<ExpenseLedgerToolbarProps> = ({
                   setDateFrom(range.from);
                   setDateTo(range.to);
                 }}
-                className={`shrink-0 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[10px] font-bold transition-all sm:px-2 sm:py-1 sm:text-[11px] ${
+                className={`shrink-0 whitespace-nowrap rounded-md px-2 py-1 text-[10.5px] font-bold transition-all ${
                   isActive
                     ? 'bg-blue-600 text-white shadow-xs'
                     : 'bg-[var(--app-bg)] text-[var(--app-text-secondary)] hover:bg-[var(--app-surface-hover)]'
@@ -187,10 +173,23 @@ export const ExpenseLedgerToolbar: React.FC<ExpenseLedgerToolbarProps> = ({
               </button>
             );
           })}
+          {categories.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowCategories(prev => !prev)}
+              className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border px-2 py-1 text-[10.5px] font-bold transition-colors ${
+                showCategories
+                  ? 'border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
+                  : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text-secondary)] hover:text-[var(--app-text)]'
+              }`}
+            >
+              <Sparkles size={10} />
+              <span>فئات</span>
+            </button>
+          )}
         </div>
 
-        {/* Action Buttons: Print, Share */}
-        <div className="flex items-center justify-end gap-2 lg:col-span-3">
+        <div className="flex items-center justify-end gap-1.5 lg:col-span-3">
           {selectedAccount && ledgerLength > 0 && (
             <>
               {(() => {
@@ -245,37 +244,33 @@ export const ExpenseLedgerToolbar: React.FC<ExpenseLedgerToolbarProps> = ({
         </div>
       </div>
 
-      {/* Custom Date Pickers when preset is custom */}
       {datePreset === 'custom' && (
-        <div className="border-[var(--app-border)]/60 flex flex-wrap items-center gap-3 border-t pt-2.5">
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs font-bold text-[var(--app-text-secondary)]">من تاريخ:</span>
+        <div className="border-[var(--app-border)]/60 flex flex-wrap items-center gap-2 border-t pt-1.5">
+          <div className="flex items-center gap-1">
+            <span className="text-[11px] font-bold text-[var(--app-text-secondary)]">من:</span>
             <input
               type="date"
+              dir="ltr"
               value={dateFrom || ''}
               onChange={e => setDateFrom(e.target.value)}
-              className="h-8 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2 text-xs font-bold text-[var(--app-text)]"
+              className="h-7 rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-2 font-mono text-xs font-bold text-[var(--app-text)]"
             />
           </div>
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs font-bold text-[var(--app-text-secondary)]">إلى تاريخ:</span>
+          <div className="flex items-center gap-1">
+            <span className="text-[11px] font-bold text-[var(--app-text-secondary)]">إلى:</span>
             <input
               type="date"
+              dir="ltr"
               value={dateTo || ''}
               onChange={e => setDateTo(e.target.value)}
-              className="h-8 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2 text-xs font-bold text-[var(--app-text)]"
+              className="h-7 rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-2 font-mono text-xs font-bold text-[var(--app-text)]"
             />
           </div>
         </div>
       )}
 
-      {/* Quick Category Chips: Clicking a category maps immediately to its account */}
-      {categories.length > 0 && (
-        <div className="border-[var(--app-border)]/40 flex flex-wrap items-center gap-1.5 border-t pt-2">
-          <span className="flex items-center gap-1 text-[10px] font-bold text-[var(--app-text-secondary)]">
-            <Sparkles size={11} className="text-amber-500" />
-            <span>فئات المصروفات الشائعة:</span>
-          </span>
+      {showCategories && categories.length > 0 && (
+        <div className="border-[var(--app-border)]/40 flex flex-wrap items-center gap-1 border-t pt-1.5">
           {categories.map((cat: any) => {
             if (!cat.account_id) return null;
             const isSelected = selectedAccountId === cat.account_id;

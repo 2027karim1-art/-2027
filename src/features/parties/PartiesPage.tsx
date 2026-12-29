@@ -312,30 +312,34 @@ const PartiesPage: React.FC<PartiesPageProps> = ({ partyType, title, icon, iconC
           }}
         />
 
-        {/* Type switcher — the URL is the single source of truth */}
-        <PartyTypeSwitcher
-          partyType={partyType}
-          onSwitch={type => {
-            void navigate(
-              type === 'customer'
-                ? ROUTES.DASHBOARD.CLIENTS
-                : type === 'employee'
-                  ? ROUTES.DASHBOARD.EMPLOYEES
-                  : ROUTES.DASHBOARD.SUPPLIERS
-            );
-          }}
-          customerCount={
-            partyType === 'customer' ? (stats?.totalCount ?? parties?.length) : undefined
-          }
-          supplierCount={
-            partyType === 'supplier' ? (stats?.totalCount ?? parties?.length) : undefined
-          }
-          employeeCount={
-            partyType === 'employee' ? (stats?.totalCount ?? parties?.length) : undefined
-          }
-        />
+        {/* Type switcher & branch bar — hidden on statements tab (StatementControls has its own scope switcher) */}
+        {activeView !== 'statements' && (
+          <>
+            <PartyTypeSwitcher
+              partyType={partyType}
+              onSwitch={type => {
+                void navigate(
+                  type === 'customer'
+                    ? ROUTES.DASHBOARD.CLIENTS
+                    : type === 'employee'
+                      ? ROUTES.DASHBOARD.EMPLOYEES
+                      : ROUTES.DASHBOARD.SUPPLIERS
+                );
+              }}
+              customerCount={
+                partyType === 'customer' ? (stats?.totalCount ?? parties?.length) : undefined
+              }
+              supplierCount={
+                partyType === 'supplier' ? (stats?.totalCount ?? parties?.length) : undefined
+              }
+              employeeCount={
+                partyType === 'employee' ? (stats?.totalCount ?? parties?.length) : undefined
+              }
+            />
 
-        <CustomerBranchBar partyType={partyType} />
+            <CustomerBranchBar partyType={partyType} />
+          </>
+        )}
 
         <div
           className={cn(

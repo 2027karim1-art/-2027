@@ -183,6 +183,7 @@ const AdvancedFilterDrawer: React.FC<{
         <input
           id={dateFromId}
           type="date"
+          dir="ltr"
           value={dateFrom ?? ''}
           onChange={e => {
             onPresetClick('custom');
@@ -196,6 +197,7 @@ const AdvancedFilterDrawer: React.FC<{
         <input
           id={dateToId}
           type="date"
+          dir="ltr"
           value={dateTo ?? ''}
           onChange={e => {
             onPresetClick('custom');
