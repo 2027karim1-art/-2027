@@ -28,9 +28,9 @@ const StartAuditModal: React.FC<StartAuditModalProps> = ({ isOpen, onClose }) =>
     warehouse_id: string;
     session_type: 'regular' | 'opening';
   }>({
-    title: `جرد دوري - ${today}`,
+    title: `جرد افتتاحي - ${today}`,
     warehouse_id: '',
-    session_type: 'regular',
+    session_type: 'opening',
   });
 
   const handleSelectSessionType = (nextType: 'regular' | 'opening') => {
