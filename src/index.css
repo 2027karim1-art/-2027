@@ -2841,6 +2841,16 @@ html:not(.dark) [data-clear-black-text='true'] {
   html:not(.dark) table.classic-almeezan-statement {
     border-color: #a9a9a9 !important;
   }
+  table.classic-almeezan-statement th,
+  table.classic-almeezan-statement td {
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    vertical-align: middle !important;
+  }
+  table.classic-almeezan-statement td.classic-actions-cell {
+    overflow: visible !important;
+  }
   html:not(.dark) table.classic-almeezan-statement thead tr.classic-banner-row,
   html:not(.dark) table.classic-almeezan-statement thead tr.classic-banner-row th {
     background-color: #f5f5f5 !important;

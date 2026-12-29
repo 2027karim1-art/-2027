@@ -29,7 +29,7 @@ import { StatementExcelRow } from './excel/StatementExcelRow';
 import { StatementExcelFooter } from './excel/StatementExcelFooter';
 
 const DENSITY_STORAGE_KEY = 'erp_statement_excel_density';
-const COL_WIDTHS_STORAGE_KEY = 'erp_statement_excel_col_widths_v1';
+const COL_WIDTHS_STORAGE_KEY = 'erp_statement_excel_col_widths_v2';
 
 type StatementColKey =
   | 'select'
@@ -59,31 +59,31 @@ const COL_ORDER: ReadonlyArray<StatementColKey> = [
 ];
 
 const DEFAULT_COL_WIDTHS = new Map<StatementColKey, number>([
-  ['select', 28],
-  ['date', 82],
-  ['debit', 78],
-  ['credit', 78],
-  ['balance', 84],
-  ['description', 290],
-  ['movementNote', 138],
-  ['qty', 52],
-  ['unitPrice', 66],
-  ['lineTotal', 72],
-  ['actions', 72],
+  ['select', 30],
+  ['date', 90],
+  ['debit', 96],
+  ['credit', 96],
+  ['balance', 104],
+  ['description', 270],
+  ['movementNote', 148],
+  ['qty', 62],
+  ['unitPrice', 84],
+  ['lineTotal', 88],
+  ['actions', 78],
 ]);
 
 const MIN_COL_WIDTHS = new Map<StatementColKey, number>([
-  ['select', 24],
-  ['date', 62],
-  ['debit', 58],
-  ['credit', 58],
-  ['balance', 62],
-  ['description', 130],
-  ['movementNote', 68],
-  ['qty', 38],
-  ['unitPrice', 48],
-  ['lineTotal', 52],
-  ['actions', 54],
+  ['select', 26],
+  ['date', 76],
+  ['debit', 72],
+  ['credit', 72],
+  ['balance', 78],
+  ['description', 140],
+  ['movementNote', 80],
+  ['qty', 46],
+  ['unitPrice', 60],
+  ['lineTotal', 64],
+  ['actions', 68],
 ]);
 
 const readSavedDensity = (): ExcelDensityMode => {
@@ -720,8 +720,9 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
                     <td className={cn(density.subCellPad, gridBorder)} />
                     <td
                       dir="ltr"
+                      title={formatClassicBalance(openingBalance)}
                       className={cn(
-                        'whitespace-nowrap text-left font-mono font-bold tabular-nums',
+                        'overflow-hidden truncate whitespace-nowrap text-left font-mono font-bold tabular-nums',
                         openingBalanceColor,
                         density.monoText,
                         density.subCellPad,
@@ -732,7 +733,7 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
                     </td>
                     <td
                       className={cn(
-                        'text-right font-bold',
+                        'overflow-hidden truncate text-right font-bold',
                         openingBalanceColor,
                         density.subCellPad,
                         gridBorder
