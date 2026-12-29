@@ -4,6 +4,80 @@ import { isDebitNormalAccount } from '../../../accounting/utils/ledgerBalance';
 import { formatCurrency, formatNumberDisplay } from '@/core/utils';
 import { isRentLedgerAccount } from './types';
 
+function describeLedgerEntry(
+  refType?: string | null,
+  description = ''
+): { label: string; hint?: string; className: string } | null {
+  const rt = (refType || '').toLowerCase();
+  if (rt === 'interbranch_reclassification') {
+    return {
+      label: 'إقفال / نقل رصيد داخلي',
+      hint: 'تسوية قديمة لنقل رصيد الحساب المجمد إلى حساب الإيجار الموحّد (ليست دفعة نقدية جديدة).',
+      className: 'border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-800 dark:bg-violet-950/50 dark:text-violet-300',
+    };
+  }
+  if (rt === 'accrued_rent_reclassification') {
+    return {
+      label: 'تصحيح تصنيف التزام',
+      hint: 'نقل الرصيد الدائن من حساب المصروف إلى التزام «إيجارات مستحقة غير مدفوعة» (2141020002).',
+      className: 'border-indigo-200 bg-indigo-50 text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300',
+    };
+  }
+  if (rt === 'rent_tree_reclassification') {
+    return {
+      label: 'تنظيم شجرة الإيجارات',
+      hint: 'نقل الرصيد من الحساب الرئيسي السابق (3211020003) إلى الحساب الفرعي المخصص للفرع (ليست حركة نقدية).',
+      className: 'border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-300',
+    };
+  }
+  if (rt === 'expense_reclassification') {
+    return {
+      label: 'تصحيح توجيه دفعة',
+      hint: 'نقل مبلغ مسدّد مسبقاً من حساب المصروف إلى حساب المؤجر لمنع التكرار.',
+      className: 'border-cyan-200 bg-cyan-50 text-cyan-800 dark:border-cyan-800 dark:bg-cyan-950/50 dark:text-cyan-300',
+    };
+  }
+  if (rt === 'fx_adjustment') {
+    return {
+      label: 'تسوية فرق صرف عملة',
+      hint: 'معالجة فروقات أسعار الصرف بين الريال اليمني والسعودي (ليست دفعة أو استحقاقاً جديداً).',
+      className: 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-300',
+    };
+  }
+  if (rt === 'recurring_rent_reversal' || rt.includes('void') || rt.includes('reversal') || description.includes('عكس')) {
+    return {
+      label: 'قيد عكسي',
+      hint: 'إلغاء أثر قيد سابق لإصلاح التكرار أو استبداله بشهر آخر.',
+      className: 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
+    };
+  }
+  if (rt === 'recurring_rent') {
+    return {
+      label: 'استحقاق إيجار شهري',
+      className: 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300',
+    };
+  }
+  if (rt === 'expense') {
+    return {
+      label: 'سند مصروف',
+      className: 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300',
+    };
+  }
+  if (rt === 'invoice' || rt === 'sales_invoice') {
+    return {
+      label: 'سحب بضاعة (فاتورة)',
+      className: 'border-orange-200 bg-orange-50 text-orange-800 dark:border-orange-800 dark:bg-orange-950/50 dark:text-orange-300',
+    };
+  }
+  if (rt === 'voucher' || rt === 'payment' || rt === 'payment_bond' || rt === 'receipt' || rt === 'receipt_bond') {
+    return {
+      label: 'سند نقدي / تحويل',
+      className: 'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300',
+    };
+  }
+  return null;
+}
+
 export function getExpenseLedgerColumns(selectedAccount?: Account | null) {
   const code = selectedAccount?.code || '';
   const name = selectedAccount?.name || '';
@@ -19,7 +93,7 @@ export function getExpenseLedgerColumns(selectedAccount?: Account | null) {
   const isCashbox = code.startsWith('101') || code.startsWith('102') || name.includes('صندوق');
 
   const debitTitle = isRentAccount
-    ? 'عليه (+) سحبيات مبيعات / دفعات'
+    ? 'عليه (+) دفعات / سحبيات'
     : isEmployeeOrCustody
       ? 'عليه (+) صرف سلفة / نقدية / عهدة'
       : isCashbox
@@ -27,7 +101,7 @@ export function getExpenseLedgerColumns(selectedAccount?: Account | null) {
         : 'عليه (+) صرف / استحقاق';
 
   const creditTitle = isRentAccount
-    ? 'له (-) استحقاق الإيجار الشهري'
+    ? 'له (-) استحقاق الإيجار'
     : isEmployeeOrCustody
       ? 'له (-) استحقاق راتب / تسديد عهدة'
       : isCashbox
@@ -42,7 +116,7 @@ export function getExpenseLedgerColumns(selectedAccount?: Account | null) {
           {row.date}
         </span>
       ),
-      width: '110px',
+      width: '105px',
     },
     {
       header: 'رقم القيد',
@@ -60,37 +134,44 @@ export function getExpenseLedgerColumns(selectedAccount?: Account | null) {
       header: 'البيان والتفاصيل',
       accessor: (row: LedgerEntry) => {
         const isOpeningRow = row.entry_number === 0 && row.description === 'رصيد افتتاحي';
-        const isReversal =
-          row.reference_type?.includes('void') ||
-          row.reference_type?.includes('return') ||
-          row.description.includes('عكس');
         const openingIsCredit = isDebitNormal ? row.balance < 0 : row.balance > 0;
+        const entryMeta = isOpeningRow ? null : describeLedgerEntry(row.reference_type, row.description);
+        const text = isOpeningRow
+          ? 'رصيد سابق مرحّل'
+          : row.description.trim() || entryMeta?.label || 'حركة مالية بدون بيان';
 
         return (
-          <div className="flex flex-wrap items-center gap-1.5 py-0.5">
-            <span className="text-xs font-bold text-gray-900 dark:text-slate-100">
-              {isOpeningRow ? 'رصيد سابق مرحّل' : row.description}
-            </span>
-            {isOpeningRow && (
-              <span
-                className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-black ${
-                  openingIsCredit
-                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                    : 'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
-                }`}
-              >
-                {openingIsCredit ? 'مستحق له — رصيد سابق' : 'متبقي عليه — رصيد سابق'}
-              </span>
-            )}
-            {isReversal && (
-              <span className="inline-flex items-center rounded-md border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-black text-amber-800 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
-                قيد عكسي
-              </span>
-            )}
-            {row.party_name && (
-              <span className="rounded-md border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-blue-800 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300">
-                {row.party_name}
-              </span>
+          <div className="space-y-1 py-0.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-bold text-gray-900 dark:text-slate-100">{text}</span>
+              {isOpeningRow && (
+                <span
+                  className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-black ${
+                    openingIsCredit
+                      ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                      : 'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                  }`}
+                >
+                  {openingIsCredit ? 'مستحق له — رصيد سابق' : 'متبقي عليه — رصيد سابق'}
+                </span>
+              )}
+              {entryMeta && (
+                <span
+                  className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${entryMeta.className}`}
+                >
+                  {entryMeta.label}
+                </span>
+              )}
+              {row.party_name && (
+                <span className="rounded-md border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-blue-800 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300">
+                  {row.party_name}
+                </span>
+              )}
+            </div>
+            {entryMeta?.hint && (
+              <p className="text-[11px] font-medium leading-snug text-gray-500 dark:text-slate-400">
+                {entryMeta.hint}
+              </p>
             )}
           </div>
         );

@@ -60,13 +60,13 @@ export const ExpenseLedgerView: React.FC<Props> = ({ initialAccountId, onBackToL
 
     const firstLinkedCategoryAccId = categories.find((c: any) => c.account_id)?.account_id;
     const defaultExp =
-      accounts.find(a => a.code === 'MZ-121556') ||
       (firstLinkedCategoryAccId ? accounts.find(a => a.id === firstLinkedCategoryAccId) : undefined) ||
-      accounts.find(a => a.code === 'MZ-36') ||
-      accounts.find(a => a.code === 'MZ-31007') ||
+      accounts.find(a => a.code === '3211020011') ||
+      accounts.find(a => a.code === '3211020021') ||
+      accounts.find(a => a.code === '3211020022') ||
+      accounts.find(a => a.code === '3211020024') ||
       accounts.find(a => a.code === '5600') ||
       accounts.find(a => a.code === '5300') ||
-      accounts.find(a => a.code === '5400') ||
       accounts.find(a => a.code.startsWith('5') && !a.code.startsWith('51')) ||
       accounts[0];
     if (defaultExp) {
