@@ -49,7 +49,6 @@ const REFRESH_KEYS: readonly string[] = [
 const AccountingOverview = lazy(() => import('./components/layout/AccountingOverview'));
 const AccountsTable = lazy(() => import('./components/accounts/AccountsTable'));
 const TreasuryView = lazy(() => import('./components/treasury/TreasuryView'));
-const LedgerView = lazy(() => import('./components/reports/LedgerView'));
 const IncomeStatement = lazy(() => import('./components/reports/IncomeStatement'));
 const BalanceSheet = lazy(() => import('./components/reports/BalanceSheet'));
 const FixedAssetsView = lazy(() => import('./components/assets/FixedAssetsView'));
@@ -68,6 +67,13 @@ const AccountingPage: React.FC = () => {
   useEffect(() => {
     if (activeView === 'journal') {
       navigate(`${ROUTES.DASHBOARD.BONDS}?tab=journal`, { replace: true });
+    } else if (activeView === 'ledger') {
+      const params = new URLSearchParams(window.location.hash.split('?')[1] ?? window.location.search);
+      const accountId = params.get('accountId');
+      const nextUrl = accountId
+        ? `${ROUTES.DASHBOARD.CLIENTS}?tab=ledger&accountId=${encodeURIComponent(accountId)}`
+        : `${ROUTES.DASHBOARD.CLIENTS}?tab=ledger`;
+      navigate(nextUrl, { replace: true });
     }
   }, [activeView, navigate]);
 
@@ -90,7 +96,6 @@ const AccountingPage: React.FC = () => {
   const TABS: Array<{ id: AccountingView; label: string; icon: LucideIcon }> = [
     { id: 'overview', label: t('accounting_overview'), icon: LayoutDashboard },
     { id: 'treasury', label: t('treasury'), icon: Wallet },
-    { id: 'ledger', label: t('ledger'), icon: BookOpen },
     { id: 'income', label: t('income_statement'), icon: FileText },
     { id: 'balance_sheet', label: t('balance_sheet_report'), icon: Landmark },
     { id: 'accounts', label: t('chart_of_accounts'), icon: Layers },
@@ -115,7 +120,6 @@ const AccountingPage: React.FC = () => {
   const dateFilterRow = useMemo(() => {
     const showDateFilter = [
       'overview',
-      'ledger',
       'income',
       'balance_sheet',
       'treasury',
@@ -221,7 +225,7 @@ const AccountingPage: React.FC = () => {
       case 'treasury':
         return <TreasuryView dateRange={dateRange} />;
       case 'ledger':
-        return <LedgerView dateRange={dateRange} />;
+        return <PageLoader />;
       case 'income':
         return <IncomeStatement dateRange={dateRange} />;
       case 'balance_sheet':

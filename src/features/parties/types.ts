@@ -2,7 +2,7 @@ import type { Database } from '../../core/database.types';
 
 export type PartyType = 'customer' | 'supplier' | 'both' | 'employee' | 'all';
 export type PartyStatus = 'active' | 'blocked';
-export type PartyView = 'list' | 'statements' | 'analytics' | 'categories';
+export type PartyView = 'list' | 'statements' | 'ledger' | 'analytics' | 'categories';
 export type PartyCurrencyFilter = 'ALL' | 'SAR' | 'YER' | 'MIXED';
 
 export interface PartyCurrencyBalance {

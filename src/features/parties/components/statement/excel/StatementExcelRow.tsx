@@ -279,7 +279,7 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
                 type="button"
                 onClick={handleOpenDocument}
                 className={cn(
-                  'min-w-0 truncate text-right font-bold hover:underline',
+                  'min-w-0 truncate text-right font-extrabold hover:underline',
                   density.tableText,
                   rowTextColor
                 )}
@@ -290,7 +290,7 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
             ) : (
               <span
                 className={cn(
-                  'min-w-0 truncate font-bold',
+                  'min-w-0 truncate font-extrabold',
                   density.tableText,
                   rowTextColor
                 )}
@@ -303,7 +303,7 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
             {showCurrencyBadge && (
               <span
                 className={cn(
-                  'shrink-0 rounded border border-[#A9A9A9] px-1 py-0.2 font-mono text-[9.5px] font-bold',
+                  'shrink-0 rounded border border-[#A9A9A9] px-1 py-0.5 font-mono text-[10.5px] font-extrabold',
                   rowTextColor
                 )}
               >
@@ -312,13 +312,13 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
             )}
 
             {row.branch_name && (
-              <span className="shrink-0 rounded border border-[#A9A9A9]/70 bg-white/60 px-1 py-0.2 text-[9.5px] font-bold text-[#333333] dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">
+              <span className="shrink-0 rounded border border-[#A9A9A9]/70 bg-white/70 px-1.5 py-0.5 text-[10.5px] font-bold text-[#333333] dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">
                 {row.branch_name}
               </span>
             )}
 
             {row.posting_status && row.posting_status !== 'posted' && (
-              <span className="shrink-0 rounded border border-[#A9A9A9] bg-[#FAEBD7] px-1 py-0.2 text-[9.5px] font-bold text-[#800000] dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+              <span className="shrink-0 rounded border border-[#A9A9A9] bg-[#FAEBD7] px-1.5 py-0.5 text-[10.5px] font-extrabold text-[#800000] dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
                 {row.posting_status === 'draft' ? 'مسودة' : row.posting_status}
               </span>
             )}

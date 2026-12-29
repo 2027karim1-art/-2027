@@ -38,7 +38,7 @@ export const StatementExcelFooter: React.FC<StatementExcelFooterProps> = ({
               <td className={cn('no-print py-0.5', gridBorder)} />
               <td
                 className={cn(
-                  'overflow-hidden truncate whitespace-nowrap px-1.5 py-0.5 text-center font-mono text-[10.5px] font-bold text-[#FF0000] dark:text-red-400',
+                  'overflow-hidden truncate whitespace-nowrap px-1.5 py-1 text-center font-mono text-[12px] font-extrabold text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >

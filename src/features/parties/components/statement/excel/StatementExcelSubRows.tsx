@@ -363,7 +363,7 @@ const ExcelGridSubRow: React.FC<ExcelGridSubRowProps> = ({ spec, gridBorder, den
       {/* بيان الحركة (رقم القطعة / ملاحظة الصنف) */}
       <td
         className={cn(
-          'truncate whitespace-nowrap text-center align-middle font-mono text-[11px] font-bold text-[#006400] dark:text-emerald-400',
+          'truncate whitespace-nowrap text-center align-middle font-mono text-[12px] font-bold text-[#006400] dark:text-emerald-400',
           pad,
           b
         )}

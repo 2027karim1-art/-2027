@@ -2836,8 +2836,17 @@ html:not(.dark) [data-clear-black-text='true'] {
   color: #000000;
 }
 
-/* Classic Al-Meezan customer statement exact pixel-matched light palette */
+/* Classic Al-Meezan customer statement & general ledger exact pixel-matched light palette */
 @media screen {
+  table.classic-almeezan-statement {
+    font-family: 'Cairo', 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif;
+    -webkit-font-smoothing: auto;
+  }
+  table.classic-almeezan-statement .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-weight: 700;
+  }
   html:not(.dark) table.classic-almeezan-statement {
     border-color: #a9a9a9 !important;
   }
@@ -2847,6 +2856,15 @@ html:not(.dark) [data-clear-black-text='true'] {
     overflow: hidden !important;
     text-overflow: ellipsis !important;
     vertical-align: middle !important;
+  }
+  table.classic-almeezan-statement thead th {
+    font-weight: 800 !important;
+  }
+  table.classic-almeezan-statement tbody td {
+    font-weight: 700;
+  }
+  table.classic-almeezan-statement tfoot td {
+    font-weight: 800 !important;
   }
   table.classic-almeezan-statement td.classic-actions-cell {
     overflow: visible !important;

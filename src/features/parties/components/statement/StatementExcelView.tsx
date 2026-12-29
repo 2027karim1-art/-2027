@@ -622,17 +622,17 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
 
           <thead className="sticky top-0 z-20 select-none">
             {/* Row 0: Single Compact Classic Customer Banner (#F5F5F5 bg + #000080 Navy text) */}
-            <tr className="classic-banner-row bg-[#F5F5F5] text-xs font-extrabold text-[#000080] dark:bg-slate-800 dark:text-sky-200">
-              <th colSpan={7} className={cn('truncate px-2 py-0.5 text-center', gridBorder)}>
+            <tr className="classic-banner-row bg-[#F5F5F5] text-[13.5px] font-extrabold text-[#000080] dark:bg-slate-800 dark:text-sky-200">
+              <th colSpan={7} className={cn('truncate px-2.5 py-1 text-center', gridBorder)}>
                 <span>{partyBannerLabel}: </span>
                 <span>{partyName}</span>
                 {cleanPartyPhone ? (
-                  <span dir="ltr" className="mr-1.5 font-mono text-[11px] font-bold">
+                  <span dir="ltr" className="mr-2 font-mono text-[12.5px] font-bold">
                     {cleanPartyPhone}
                   </span>
                 ) : null}
               </th>
-              <th colSpan={4} className={cn('truncate px-2 py-0.5 text-center', gridBorder)}>
+              <th colSpan={4} className={cn('truncate px-2.5 py-1 text-center', gridBorder)}>
                 <span>العملة: {activeCurrencyLabel}</span>
               </th>
             </tr>
@@ -640,7 +640,7 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
             {/* Row 1: Resizable Column Headers (#FAEBD7 AntiqueWhite bg + #000000 Black bold text) */}
             <tr
               className={cn(
-                'classic-col-header-row bg-[#FAEBD7] font-bold text-black dark:bg-slate-800/95 dark:text-slate-100',
+                'classic-col-header-row bg-[#FAEBD7] font-extrabold text-black dark:bg-slate-800/95 dark:text-slate-100',
                 density.headerText
               )}
             >

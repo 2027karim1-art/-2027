@@ -170,7 +170,7 @@ export const AccountTreeRow: React.FC<AccountTreeRowProps> = ({
             <button
               type="button"
               onClick={() => {
-                navigate(`/accounting?tab=ledger&accountId=${encodeURIComponent(node.id)}`);
+                navigate(`/clients?tab=ledger&accountId=${encodeURIComponent(node.id)}`);
               }}
               className="p-1.5 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20"
               title="عرض كشف الحساب"

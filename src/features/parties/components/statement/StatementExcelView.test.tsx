@@ -102,5 +102,6 @@ describe('StatementExcelView', () => {
 
     // Density switcher
     fireEvent.click(screen.getByRole('button', { name: 'كبير' }));
-    expect(screen.getByRole('grid').className).toContain('text-[15px]');  });
+    expect(screen.getByRole('grid').className).toContain('text-[15.5px]');
+  });
 });

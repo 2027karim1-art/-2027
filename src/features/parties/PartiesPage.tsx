@@ -1,6 +1,6 @@
 /* eslint-disable complexity, max-lines-per-function, @typescript-eslint/strict-boolean-expressions, @typescript-eslint/prefer-nullish-coalescing, @typescript-eslint/no-unnecessary-condition, @typescript-eslint/explicit-function-return-type, @typescript-eslint/no-misused-promises */
 import React, { Suspense, lazy, useState, useEffect, useCallback } from 'react';
-import { Users, UserPlus, FileText, LayoutGrid, BarChart3 } from 'lucide-react';
+import { Users, UserPlus, FileText, BookOpen, LayoutGrid, BarChart3 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useParties, usePartyMutations, usePartiesView } from './hooks';
@@ -20,6 +20,7 @@ import FullscreenContainer from '../../ui/base/FullscreenContainer';
 
 const PartyModal = lazy(() => import('./components/PartyModal'));
 const StatementView = lazy(() => import('./components/StatementView'));
+const LedgerView = lazy(() => import('../accounting/components/reports/LedgerView'));
 const CategoriesView = lazy(() => import('./components/CategoriesView'));
 const PartyAnalyticsView = lazy(() => import('./components/PartyAnalyticsView'));
 const CustomerTimelineModal = lazy(() => import('./components/customers/CustomerTimelineModal'));
@@ -32,7 +33,7 @@ interface PartiesPageProps {
 }
 
 const isPartyView = (value: string): value is PartyView =>
-  ['list', 'statements', 'analytics', 'categories'].includes(value);
+  ['list', 'statements', 'ledger', 'analytics', 'categories'].includes(value);
 
 const PartiesPage: React.FC<PartiesPageProps> = ({ partyType, title, icon, iconColor }) => {
   const navigate = useNavigate();
@@ -69,6 +70,9 @@ const PartiesPage: React.FC<PartiesPageProps> = ({ partyType, title, icon, iconC
               next.delete('currency');
               next.delete('from');
               next.delete('to');
+            }
+            if (nextTab !== 'ledger') {
+              next.delete('accountId');
             }
           }
           return next;
@@ -247,6 +251,12 @@ const PartiesPage: React.FC<PartiesPageProps> = ({ partyType, title, icon, iconC
             />
           </Suspense>
         );
+      case 'ledger':
+        return (
+          <Suspense fallback={<PageLoader />}>
+            <LedgerView showAccountSelector showDateControls />
+          </Suspense>
+        );
       case 'analytics':
         return (
           <Suspense fallback={<PageLoader />}>
@@ -292,6 +302,7 @@ const PartiesPage: React.FC<PartiesPageProps> = ({ partyType, title, icon, iconC
           tabs={[
             { id: 'list', label: t('records'), icon: Users },
             { id: 'statements', label: t('account_statements'), icon: FileText },
+            { id: 'ledger', label: 'دفتر الأستاذ', icon: BookOpen },
             { id: 'analytics', label: 'التحليلات والائتمان', icon: BarChart3 },
             { id: 'categories', label: t('categories'), icon: LayoutGrid },
           ]}
@@ -312,8 +323,8 @@ const PartiesPage: React.FC<PartiesPageProps> = ({ partyType, title, icon, iconC
           }}
         />
 
-        {/* Type switcher & branch bar — hidden on statements tab (StatementControls has its own scope switcher) */}
-        {activeView !== 'statements' && (
+        {/* Type switcher & branch bar — hidden on statements & ledger tabs to maximize grid height */}
+        {activeView !== 'statements' && activeView !== 'ledger' && (
           <>
             <PartyTypeSwitcher
               partyType={partyType}
@@ -350,7 +361,7 @@ const PartiesPage: React.FC<PartiesPageProps> = ({ partyType, title, icon, iconC
           <div
             className={cn(
               'custom-scrollbar min-h-0 flex-1',
-              activeView === 'statements'
+              activeView === 'statements' || activeView === 'ledger'
                 ? 'flex min-h-0 flex-col overflow-hidden p-1 md:p-1.5'
                 : 'overflow-y-auto px-2 pb-16 pt-1.5 md:px-3 md:pb-20 md:pt-2'
             )}
