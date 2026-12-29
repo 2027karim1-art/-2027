@@ -1,5 +1,4 @@
 import React, { Suspense, lazy, useMemo, useState } from 'react';
-import { StatementKindLegend } from './StatementKindLegend';
 import {
   ArrowDownUp,
   Check,
@@ -250,19 +249,27 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
     availableCurrencies.length > 0 ? viewCurrency : selectedCurrency
   );
 
-  const gridBorder = 'border border-slate-300/90 dark:border-slate-700';
+  const gridBorder = 'border border-[#A9A9A9] dark:border-slate-700';
+  const openingBalanceColor =
+    openingBalance < -0.005
+      ? 'text-[#00008B] dark:text-sky-300'
+      : openingBalance > 0.005
+        ? 'text-[#800000] dark:text-rose-300'
+        : 'text-black dark:text-slate-100';
 
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-xl border border-slate-300 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-950">
-      {/* Slim Professional Control Bar */}
-      <div className="no-print shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 bg-slate-800 px-3 py-1.5 text-white dark:border-slate-700 dark:bg-slate-900">
+    <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-lg border border-[#A9A9A9] bg-white shadow-sm dark:border-slate-700 dark:bg-slate-950">
+      {/* Classic Slim Control Bar */}
+      <div className="no-print shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[#A9A9A9] bg-[#F5F5F5] px-3 py-1.5 text-[#000080] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
         <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-white/10 text-amber-300">
+          <div className="flex h-6 w-6 items-center justify-center rounded border border-[#A9A9A9] bg-white text-[#000080] dark:border-slate-600 dark:bg-slate-800 dark:text-sky-300">
             <FileSpreadsheet size={14} />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-xs font-black tracking-tight">{reportTitle}</h3>
-            <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-slate-200">
+            <h3 className="text-xs font-extrabold tracking-tight text-[#000080] dark:text-sky-200">
+              {reportTitle}
+            </h3>
+            <span className="rounded border border-[#A9A9A9] bg-white px-1.5 py-0.5 text-[10px] font-bold text-[#000080] dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">
               {displayMovements.length} حركة
               {selectedRowIds.size > 0 ? ` • محدد: ${selectedRowIds.size}` : ''}
             </span>
@@ -272,7 +279,7 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
         <div className="flex flex-wrap items-center gap-1.5">
           {/* Currency switcher (only when the statement has several currencies) */}
           {availableCurrencies.length > 1 && (
-            <div className="flex items-center gap-0.5 rounded-md bg-black/25 p-0.5">
+            <div className="flex items-center gap-0.5 rounded border border-[#A9A9A9] bg-white p-0.5 dark:border-slate-600 dark:bg-slate-800">
               {availableCurrencies.map(code => (
                 <button
                   key={code}
@@ -281,10 +288,10 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
                     setPickedCurrency(code);
                   }}
                   className={cn(
-                    'rounded px-2 py-0.5 text-[11px] font-bold transition-colors',
+                    'rounded-sm px-2 py-0.5 text-[11px] font-bold transition-colors',
                     viewCurrency === code
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-200 hover:bg-white/15'
+                      ? 'bg-[#B4D4E9] text-[#000080] dark:bg-sky-700 dark:text-white'
+                      : 'text-[#000080] hover:bg-[#F5F5F5] dark:text-slate-200 dark:hover:bg-slate-700'
                   )}
                 >
                   {getCurrencyArabicLabel(code)}
@@ -299,7 +306,7 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
             onClick={() => {
               setChronologicalOrder(prev => !prev);
             }}
-            className="inline-flex items-center gap-1 rounded-md bg-white/10 px-2 py-1 text-[11px] font-bold text-slate-100 transition-colors hover:bg-white/20"
+            className="inline-flex items-center gap-1 rounded border border-[#A9A9A9] bg-white px-2 py-1 text-[11px] font-bold text-[#000080] transition-colors hover:bg-[#B4D4E9]/50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
             title="تبديل ترتيب الحركات (الأقدم أولاً / الأحدث أولاً)"
           >
             <ArrowDownUp size={12} />
@@ -315,10 +322,10 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
                 onToggleShowInlineDetails();
               }}
               className={cn(
-                'inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-black transition-colors',
+                'inline-flex items-center gap-1 rounded border px-2.5 py-1 text-[11px] font-bold transition-colors',
                 showInlineDetails
-                  ? 'bg-amber-400 text-slate-950 shadow-xs'
-                  : 'bg-white/10 text-white hover:bg-white/20'
+                  ? 'border-[#A9A9A9] bg-[#FAEBD7] text-[#006400] dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                  : 'border-[#A9A9A9] bg-white text-[#000080] hover:bg-[#B4D4E9]/50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100'
               )}
               title="إظهار أو إخفاء تفاصيل الأصناف والسندات داخل الجدول"
             >
@@ -328,8 +335,8 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
           )}
 
           {/* Density Selector */}
-          <div className="flex items-center gap-0.5 rounded-md bg-black/25 p-0.5">
-            <span className="inline-flex items-center gap-1 px-1 text-[10px] font-bold text-slate-300">
+          <div className="flex items-center gap-0.5 rounded border border-[#A9A9A9] bg-white p-0.5 dark:border-slate-600 dark:bg-slate-800">
+            <span className="inline-flex items-center gap-1 px-1 text-[10px] font-bold text-[#000080]/80 dark:text-slate-300">
               <Type size={11} />
               الخط:
             </span>
@@ -347,10 +354,10 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
                   setDensityMode(opt.id);
                 }}
                 className={cn(
-                  'rounded px-2 py-0.5 text-[11px] font-bold transition-colors',
+                  'rounded-sm px-2 py-0.5 text-[11px] font-bold transition-colors',
                   densityMode === opt.id
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-200 hover:bg-white/15'
+                    ? 'bg-[#B4D4E9] text-[#000080] dark:bg-sky-700 dark:text-white'
+                    : 'text-[#000080] hover:bg-[#F5F5F5] dark:text-slate-200 dark:hover:bg-slate-700'
                 )}
               >
                 {opt.label}
@@ -360,39 +367,39 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
         </div>
       </div>
 
-      {/* Classic ERP Report Header Sheet Metadata */}
-      <div className="shrink-0 border-b border-slate-300 bg-[#f6f5f1] px-4 py-2 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-100">
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+      {/* Classic ERP Report Header Sheet Metadata (#F5F5F5 bg + #000080 Navy text) */}
+      <div className="shrink-0 border-b border-[#A9A9A9] bg-[#F5F5F5] px-4 py-2 text-xs text-[#000080] dark:border-slate-700 dark:bg-slate-900/90 dark:text-sky-200">
+        <div className="mb-1 text-center text-sm font-extrabold text-[#000080] dark:text-sky-200">
+          {reportTitle}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-0.5 font-bold">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5">
-            <span className="font-extrabold">
-              <span className="text-slate-500 dark:text-slate-400">{partyLabel}: </span>
+            <span>
+              <span>{partyLabel}: </span>
               {partyCode ? <span className="font-mono">{partyCode} - </span> : null}
               <span>{partyName}</span>
               {partyPhone ? (
-                <span dir="ltr" className="mr-1.5 font-mono text-slate-600 dark:text-slate-300">
+                <span dir="ltr" className="mr-1.5 font-mono">
                   {partyPhone}
                 </span>
               ) : null}
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 font-bold text-slate-700 dark:text-slate-300">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5">
             <span>
               من تاريخ:{' '}
-              <span dir="ltr" className="font-mono font-extrabold text-slate-950 dark:text-white">
+              <span dir="ltr" className="font-mono font-extrabold">
                 {dateRangeStart}
               </span>
             </span>
             <span>
               إلى تاريخ:{' '}
-              <span dir="ltr" className="font-mono font-extrabold text-slate-950 dark:text-white">
+              <span dir="ltr" className="font-mono font-extrabold">
                 {dateRangeEnd}
               </span>
             </span>
             <span>
-              العملة:{' '}
-              <span className="font-extrabold text-slate-950 dark:text-white">
-                {activeCurrencyLabel}
-              </span>
+              العملة: <span className="font-extrabold">{activeCurrencyLabel}</span>
             </span>
           </div>
         </div>
@@ -400,16 +407,16 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
 
       {/* Active Cell Formula / Copy Bar (Shown only when a cell is clicked) */}
       {activeCellInfo && (
-        <div className="no-print shrink-0 flex items-center gap-2 border-b border-slate-300 bg-slate-50 px-3 py-1 text-xs dark:border-slate-700 dark:bg-slate-900">
+        <div className="no-print shrink-0 flex items-center gap-2 border-b border-[#A9A9A9] bg-[#F5F5F5] px-3 py-1 text-xs dark:border-slate-700 dark:bg-slate-900">
           <div
             dir="ltr"
-            className="flex min-w-[44px] items-center justify-center rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11px] font-black text-blue-800 dark:border-slate-700 dark:bg-slate-800 dark:text-blue-300"
+            className="flex min-w-[44px] items-center justify-center rounded border border-[#A9A9A9] bg-white px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#000080] dark:border-slate-700 dark:bg-slate-800 dark:text-sky-300"
           >
             {activeCellInfo.refLabel}
           </div>
-          <span className="select-none font-serif text-xs font-bold italic text-slate-400">fx</span>
-          <div className="min-w-0 flex-1 truncate rounded border border-slate-200 bg-white px-2 py-0.5 text-xs font-semibold text-black dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
-            <span className="ml-2 text-[11px] font-bold text-slate-500">
+          <span className="select-none font-serif text-xs font-bold italic text-[#000080]/70">fx</span>
+          <div className="min-w-0 flex-1 truncate rounded border border-[#A9A9A9] bg-white px-2 py-0.5 text-xs font-bold text-black dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+            <span className="ml-2 text-[11px] font-bold text-[#000080]">
               [{activeCellInfo.colTitle}]
             </span>
             <span>{activeCellInfo.value}</span>
@@ -418,11 +425,11 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
             <button
               type="button"
               onClick={handleCopyActiveCell}
-              className="inline-flex shrink-0 items-center gap-1 rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-bold text-black transition-colors hover:bg-blue-50 hover:text-blue-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="inline-flex shrink-0 items-center gap-1 rounded border border-[#A9A9A9] bg-white px-2 py-0.5 text-[11px] font-bold text-[#000080] transition-colors hover:bg-[#B4D4E9]/50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
               title="نسخ قيمة الخلية النشطة"
             >
               {copiedFormula ? (
-                <Check size={12} className="text-emerald-600" />
+                <Check size={12} className="text-[#006400]" />
               ) : (
                 <Copy size={12} />
               )}
@@ -434,7 +441,7 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
             onClick={() => {
               setActiveCell(null);
             }}
-            className="rounded px-1.5 py-0.5 text-xs font-black text-slate-500 hover:bg-slate-200 hover:text-black dark:hover:bg-slate-800"
+            className="rounded px-1.5 py-0.5 text-xs font-bold text-[#000080] hover:bg-[#B4D4E9]/50 dark:text-slate-300 dark:hover:bg-slate-800"
             title="إغلاق شريط الخلية"
           >
             ×
@@ -442,12 +449,42 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
         </div>
       )}
 
-      <StatementKindLegend partyType={partyType} className="mb-1" />
+      {/* Classic Color Key Matching Exact Statement Colors */}
+      <div
+        className="no-print shrink-0 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-[#A9A9A9] bg-[#FFFFFF] px-3 py-1 text-[11px] font-bold text-[#000080] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+        aria-label="دليل ألوان كشف الحساب"
+      >
+        <span className="text-[#000080]/75 dark:text-slate-400">دليل الألوان:</span>
+        <span className="inline-flex items-center gap-1.5 text-[#800000] dark:text-rose-300">
+          <span className="h-2.5 w-2.5 border border-[#A9A9A9] bg-[#800000]" />
+          مدين / فاتورة / سند دفع
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-[#00008B] dark:text-sky-300">
+          <span className="h-2.5 w-2.5 border border-[#A9A9A9] bg-[#00008B]" />
+          دائن / سند قبض
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-[#006400] dark:text-emerald-400">
+          <span className="h-2.5 w-2.5 border border-[#A9A9A9] bg-[#006400]" />
+          تفاصيل الأصناف
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-black dark:text-slate-200">
+          <span className="h-2.5 w-2.5 border border-[#A9A9A9] bg-black" />
+          ملخص / المتبقي
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-[#000080] dark:text-sky-200">
+          <span className="h-2.5 w-2.5 border border-[#A9A9A9] bg-[#B4D4E9]" />
+          صف محدد
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-[#FF0000] dark:text-red-400">
+          <span className="h-2.5 w-2.5 border border-[#A9A9A9] bg-[#FF0000]" />
+          المجاميع والرصيد والتفقيط
+        </span>
+      </div>
 
       {/* Detailed Classic ERP Grid Viewport — Smooth touch scroll on mobile + sticky header/footer */}
       <div
         data-table-scroll="true"
-        className="custom-scrollbar min-h-0 flex-1 overflow-auto overscroll-x-contain overscroll-y-auto touch-pan-x touch-pan-y touch-pinch-zoom bg-white dark:bg-slate-950"
+        className="custom-scrollbar min-h-0 flex-1 overflow-auto overscroll-x-contain overscroll-y-auto touch-pan-x touch-pan-y touch-pinch-zoom bg-[#FFFAF0] dark:bg-slate-950"
         style={{
           WebkitOverflowScrolling: 'touch',
           touchAction: 'pan-x pan-y pinch-zoom',
@@ -458,49 +495,51 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
           aria-label={`${reportTitle}: ${partyName}`}
           className={cn('w-full min-w-[1080px] border-collapse text-right', density.tableText)}
         >
-          <thead className="sticky top-0 z-20 select-none shadow-xs">
-            {/* Row 0: Classic Customer Banner Header */}
-            <tr className="bg-[#e8e6df] text-xs font-extrabold text-slate-900 dark:bg-slate-800 dark:text-slate-100">
-              <th colSpan={7} className={cn('px-3 py-1.5 text-center', gridBorder)}>
-                <span className="text-slate-500 dark:text-slate-400">{partyBannerLabel}: </span>
+          <thead className="sticky top-0 z-20 select-none">
+            {/* Row 0A: Classic Customer Banner Labels (#F5F5F5 bg + #000080 Navy text) */}
+            <tr className="bg-[#F5F5F5] text-xs font-extrabold text-[#000080] dark:bg-slate-800 dark:text-sky-200">
+              <th colSpan={7} className={cn('px-3 py-1 text-center', gridBorder)}>
+                {partyBannerLabel}
+              </th>
+              <th colSpan={4} className={cn('px-3 py-1 text-center', gridBorder)}>
+                {partyBannerLabel} (العملة: {activeCurrencyLabel})
+              </th>
+            </tr>
+            {/* Row 0B: Classic Customer Banner Values (#F5F5F5 bg + #000080 Navy text) */}
+            <tr className="bg-[#F5F5F5] text-xs font-extrabold text-[#000080] dark:bg-slate-800 dark:text-sky-200">
+              <th colSpan={7} className={cn('px-3 py-1 text-center', gridBorder)}>
                 <span>{partyName}</span>
                 {partyPhone ? (
-                  <span dir="ltr" className="mr-2 font-mono text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                  <span dir="ltr" className="mr-2 font-mono text-[11px] font-bold">
                     {partyPhone}
                   </span>
                 ) : null}
               </th>
-              <th colSpan={4} className={cn('px-3 py-1.5 text-center', gridBorder)}>
-                <span className="text-slate-500 dark:text-slate-400">تفاصيل الأصناف والأسعار</span>
-                <span className="mx-1.5 text-slate-400">•</span>
-                <span>{activeCurrencyLabel}</span>
+              <th colSpan={4} className={cn('px-3 py-1 text-center', gridBorder)}>
+                <span>{partyName}</span>
               </th>
             </tr>
 
-            {/* Row 1: Column Headers (Exact Classic Order + Actions) */}
+            {/* Row 1: Column Headers (#FAEBD7 AntiqueWhite bg + #000000 Black bold text) */}
             <tr
               className={cn(
-                'border-b-2 border-slate-400 bg-[#ddd9ce] font-black text-slate-950 dark:border-slate-600 dark:bg-slate-800/95 dark:text-slate-100',
+                'bg-[#FAEBD7] font-bold text-black dark:bg-slate-800/95 dark:text-slate-100',
                 density.headerText
               )}
             >
-              <th className={cn('no-print w-9 p-1.5 text-center', gridBorder)}>
+              <th className={cn('no-print w-9 p-1.5 text-center text-black dark:text-slate-100', gridBorder)}>
                 <button
                   type="button"
                   onClick={onToggleSelectAll}
-                  className="inline-flex items-center justify-center text-slate-700 hover:text-blue-700 dark:text-slate-300 dark:hover:text-blue-400"
+                  className="inline-flex items-center justify-center text-black hover:text-[#00008B] dark:text-slate-300 dark:hover:text-sky-300"
                   title="تحديد / إلغاء تحديد الكل"
                 >
                   {allSelected ? <CheckSquare size={15} /> : <Square size={15} />}
                 </button>
               </th>
               <th className={cn('w-28 p-1.5 text-center', gridBorder)}>التاريخ</th>
-              <th className={cn('w-28 p-1.5 text-center text-rose-900 dark:text-rose-200', gridBorder)}>
-                مدين
-              </th>
-              <th className={cn('w-28 p-1.5 text-center text-emerald-900 dark:text-emerald-200', gridBorder)}>
-                دائن
-              </th>
+              <th className={cn('w-28 p-1.5 text-center', gridBorder)}>مدين</th>
+              <th className={cn('w-28 p-1.5 text-center', gridBorder)}>دائن</th>
               <th className={cn('w-32 p-1.5 text-center', gridBorder)}>الرصيد</th>
               <th className={cn('min-w-[300px] p-1.5 text-center', gridBorder)}>البيان</th>
               <th className={cn('w-36 p-1.5 text-center', gridBorder)}>بيان الحركة</th>
@@ -513,10 +552,10 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
 
           <tbody className="font-sans">
             {displayMovements.length === 0 ? (
-              <tr>
+              <tr className="bg-[#FFFAF0] dark:bg-slate-950">
                 <td
                   colSpan={11}
-                  className={cn('py-14 text-center text-sm font-bold text-slate-500', gridBorder)}
+                  className={cn('py-14 text-center text-sm font-bold text-[#000080] dark:text-slate-300', gridBorder)}
                 >
                   لا توجد حركات مسجلة في كشف الحساب وفق المعايير المحددة.
                 </td>
@@ -525,7 +564,7 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
               <>
                 {/* Opening Balance Row (الرصيد السابق) */}
                 {chronologicalOrder && (
-                  <tr className="bg-[#f9f8f5] font-bold text-slate-800 dark:bg-slate-900/70 dark:text-slate-200">
+                  <tr className={cn('bg-[#FFFAF0] font-bold dark:bg-slate-900/70', openingBalanceColor)}>
                     <td className={cn('no-print', density.subCellPad, gridBorder)} />
                     <td className={cn(density.subCellPad, gridBorder)} />
                     <td className={cn(density.subCellPad, gridBorder)} />
@@ -533,7 +572,8 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
                     <td
                       dir="ltr"
                       className={cn(
-                        'whitespace-nowrap text-left font-mono font-black tabular-nums',
+                        'whitespace-nowrap text-left font-mono font-bold tabular-nums',
+                        openingBalanceColor,
                         density.monoText,
                         density.subCellPad,
                         gridBorder
@@ -543,7 +583,8 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
                     </td>
                     <td
                       className={cn(
-                        'text-right font-extrabold text-slate-900 dark:text-white',
+                        'text-right font-bold',
+                        openingBalanceColor,
                         density.subCellPad,
                         gridBorder
                       )}

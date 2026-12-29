@@ -24,7 +24,7 @@ export const StatementExcelFooter: React.FC<StatementExcelFooterProps> = ({
   const isMultiCurrency = totals.length > 1;
 
   return (
-    <tfoot className="sticky bottom-0 z-10 border-t-2 border-slate-400 bg-[#f2f1ed] font-bold shadow-[0_-2px_8px_rgba(15,23,42,0.08)] dark:border-slate-600 dark:bg-slate-900">
+    <tfoot className="sticky bottom-0 z-10 border-t border-[#A9A9A9] bg-[#F0F8FF] font-bold shadow-[0_-2px_6px_rgba(15,23,42,0.06)] dark:border-slate-600 dark:bg-slate-900">
       {totals.map(ct => {
         const currencyLabel = getCurrencyArabicLabel(ct.currency);
         const balanceStatusLabel =
@@ -34,11 +34,11 @@ export const StatementExcelFooter: React.FC<StatementExcelFooterProps> = ({
         return (
           <React.Fragment key={ct.currency}>
             {/* Row 1: المجموع ( الكلي ) */}
-            <tr className={cn('bg-[#eae8e1] dark:bg-slate-800/95', density.footerText)}>
+            <tr className={cn('bg-[#F0F8FF] text-[#FF0000] dark:bg-slate-900 dark:text-red-400', density.footerText)}>
               <td className={cn('no-print py-1.5', gridBorder)} />
               <td
                 className={cn(
-                  'px-2 py-1.5 text-center font-mono text-[11px] font-extrabold text-slate-600 dark:text-slate-400',
+                  'px-2 py-1.5 text-center font-mono text-[11px] font-bold text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >
@@ -48,7 +48,7 @@ export const StatementExcelFooter: React.FC<StatementExcelFooterProps> = ({
               <td
                 dir="ltr"
                 className={cn(
-                  'whitespace-nowrap px-2.5 py-1.5 text-left font-mono font-black tabular-nums text-rose-700 dark:text-rose-300',
+                  'whitespace-nowrap px-2.5 py-1.5 text-left font-mono font-bold tabular-nums text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >
@@ -58,7 +58,7 @@ export const StatementExcelFooter: React.FC<StatementExcelFooterProps> = ({
               <td
                 dir="ltr"
                 className={cn(
-                  'whitespace-nowrap px-2.5 py-1.5 text-left font-mono font-black tabular-nums text-emerald-800 dark:text-emerald-300',
+                  'whitespace-nowrap px-2.5 py-1.5 text-left font-mono font-bold tabular-nums text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >
@@ -70,7 +70,7 @@ export const StatementExcelFooter: React.FC<StatementExcelFooterProps> = ({
               <td
                 colSpan={2}
                 className={cn(
-                  'px-3 py-1.5 text-center font-black text-rose-800 dark:text-rose-300',
+                  'px-3 py-1.5 text-center font-bold text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >
@@ -80,7 +80,7 @@ export const StatementExcelFooter: React.FC<StatementExcelFooterProps> = ({
               <td
                 dir="ltr"
                 className={cn(
-                  'whitespace-nowrap px-2.5 py-1.5 text-left font-mono font-black tabular-nums text-rose-700 dark:text-rose-300',
+                  'whitespace-nowrap px-2.5 py-1.5 text-left font-mono font-bold tabular-nums text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >
@@ -92,7 +92,7 @@ export const StatementExcelFooter: React.FC<StatementExcelFooterProps> = ({
               <td
                 dir="ltr"
                 className={cn(
-                  'whitespace-nowrap px-2.5 py-1.5 text-left font-mono font-black tabular-nums text-slate-900 dark:text-slate-100',
+                  'whitespace-nowrap px-2.5 py-1.5 text-left font-mono font-bold tabular-nums text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >
@@ -102,19 +102,14 @@ export const StatementExcelFooter: React.FC<StatementExcelFooterProps> = ({
             </tr>
 
             {/* Row 2: الرصيد ( الكلي ) */}
-            <tr className={cn('bg-[#e3e1da] dark:bg-slate-800', density.footerText)}>
+            <tr className={cn('bg-[#F0F8FF] text-[#FF0000] dark:bg-slate-900 dark:text-red-400', density.footerText)}>
               <td className={cn('no-print py-1.5', gridBorder)} />
               <td className={cn('px-2 py-1.5', gridBorder)} />
               <td
                 dir="ltr"
                 colSpan={3}
                 className={cn(
-                  'whitespace-nowrap px-2.5 py-1.5 text-center font-mono font-black tabular-nums',
-                  ct.closingBalance > 0.005
-                    ? 'text-rose-700 dark:text-rose-300'
-                    : ct.closingBalance < -0.005
-                      ? 'text-emerald-800 dark:text-emerald-300'
-                      : 'text-slate-700 dark:text-slate-200',
+                  'whitespace-nowrap px-2.5 py-1.5 text-center font-mono font-bold tabular-nums text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >
@@ -123,7 +118,7 @@ export const StatementExcelFooter: React.FC<StatementExcelFooterProps> = ({
               <td
                 colSpan={2}
                 className={cn(
-                  'px-3 py-1.5 text-center font-black text-rose-800 dark:text-rose-300',
+                  'px-3 py-1.5 text-center font-bold text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >
@@ -132,12 +127,7 @@ export const StatementExcelFooter: React.FC<StatementExcelFooterProps> = ({
               <td colSpan={3} className={cn('px-2 py-1.5', gridBorder)} />
               <td
                 className={cn(
-                  'no-print px-2 py-1.5 text-center text-xs font-black',
-                  ct.closingBalance > 0.005
-                    ? 'text-rose-700 dark:text-rose-300'
-                    : ct.closingBalance < -0.005
-                      ? 'text-emerald-800 dark:text-emerald-300'
-                      : 'text-slate-600 dark:text-slate-300',
+                  'no-print px-2 py-1.5 text-center text-xs font-bold text-[#FF0000] dark:text-red-400',
                   gridBorder
                 )}
               >
@@ -146,11 +136,11 @@ export const StatementExcelFooter: React.FC<StatementExcelFooterProps> = ({
             </tr>
 
             {/* Row 3: التفقيط (Amount in Arabic Words) */}
-            <tr className="bg-[#f8f7f4] dark:bg-slate-900">
+            <tr className="bg-[#F0F8FF] dark:bg-slate-900">
               <td
                 colSpan={11}
                 className={cn(
-                  'px-4 py-1.5 text-right text-xs font-extrabold text-rose-700 dark:text-rose-300 sm:text-[13px]',
+                  'px-4 py-1.5 text-right text-xs font-bold text-[#FF0000] dark:text-red-400 sm:text-[13px]',
                   gridBorder
                 )}
               >

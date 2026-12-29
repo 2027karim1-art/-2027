@@ -302,7 +302,7 @@ const ExcelGridSubRow: React.FC<ExcelGridSubRowProps> = ({ spec, gridBorder, den
   const b = gridBorder;
   const pad = density?.subCellPad ?? 'px-2.5 py-1';
   const numCls = cn(
-    'whitespace-nowrap text-left align-middle font-mono font-bold tabular-nums text-slate-900 dark:text-slate-100',
+    'whitespace-nowrap text-left align-middle font-mono font-bold tabular-nums text-[#006400] dark:text-emerald-400',
     density?.monoText ?? 'text-[13px]',
     pad,
     b
@@ -310,7 +310,7 @@ const ExcelGridSubRow: React.FC<ExcelGridSubRowProps> = ({ spec, gridBorder, den
 
   if (spec.isSummaryBar === true) {
     return (
-      <tr className="bg-sky-100/75 text-slate-900 dark:bg-sky-950/40 dark:text-sky-100">
+      <tr className="bg-[#FFFAF0] text-black dark:bg-slate-900/75 dark:text-slate-100">
         <td className={cn('no-print', pad, b)} />
         <td className={cn(pad, b)} />
         <td className={cn(pad, b)} />
@@ -318,7 +318,7 @@ const ExcelGridSubRow: React.FC<ExcelGridSubRowProps> = ({ spec, gridBorder, den
         <td className={cn(pad, b)} />
         <td
           className={cn(
-            'text-right font-extrabold text-slate-900 dark:text-sky-100',
+            'text-right font-bold text-black dark:text-slate-100',
             density?.tableText ?? 'text-[13px]',
             pad,
             b
@@ -336,7 +336,7 @@ const ExcelGridSubRow: React.FC<ExcelGridSubRowProps> = ({ spec, gridBorder, den
   }
 
   return (
-    <tr className="bg-white transition-colors hover:bg-slate-50/90 dark:bg-slate-950 dark:hover:bg-slate-900/70">
+    <tr className="bg-[#FFFAF0] transition-colors hover:bg-[#EBF4FB] dark:bg-slate-950 dark:hover:bg-slate-900/70">
       {/* Checkbox */}
       <td className={cn('no-print', pad, b)} />
       {/* التاريخ */}
@@ -350,7 +350,7 @@ const ExcelGridSubRow: React.FC<ExcelGridSubRowProps> = ({ spec, gridBorder, den
       {/* البيان (اسم الصنف / التفصيل) */}
       <td
         className={cn(
-          'text-right align-middle font-semibold text-slate-800 dark:text-slate-200',
+          'text-right align-middle font-bold text-[#006400] dark:text-emerald-400',
           density?.tableText ?? 'text-[13px]',
           pad,
           b
@@ -361,7 +361,7 @@ const ExcelGridSubRow: React.FC<ExcelGridSubRowProps> = ({ spec, gridBorder, den
       {/* بيان الحركة (رقم القطعة / ملاحظة الصنف) */}
       <td
         className={cn(
-          'whitespace-nowrap text-center align-middle font-mono text-[11.5px] font-semibold text-slate-500 dark:text-slate-400',
+          'whitespace-nowrap text-center align-middle font-mono text-[11.5px] font-bold text-[#006400] dark:text-emerald-400',
           pad,
           b
         )}
@@ -379,7 +379,7 @@ const ExcelGridSubRow: React.FC<ExcelGridSubRowProps> = ({ spec, gridBorder, den
       {/* الإجمالي */}
       <td
         dir="ltr"
-        className={cn(numCls, 'font-extrabold text-slate-950 dark:text-white')}
+        className={cn(numCls, 'font-bold text-[#006400] dark:text-emerald-400')}
       >
         {spec.lineTotalText ?? ''}
       </td>
