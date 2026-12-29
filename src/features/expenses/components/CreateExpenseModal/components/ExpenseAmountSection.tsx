@@ -32,26 +32,9 @@ export const ExpenseAmountSection: React.FC<ExpenseAmountSectionProps> = ({
     <div className="flex flex-col gap-4 border-b bg-[var(--app-surface)] p-5 dark:border-slate-800">
       <div className="flex flex-row items-end gap-4">
         <div className="flex-1">
-          <div className="mb-1.5 flex items-center justify-between px-1">
-            <label className="block text-[10px] font-bold uppercase tracking-widest text-rose-600 dark:text-rose-400">
-              المبلغ المطلوب صرفه
-            </label>
-            <span
-              className={cn(
-                'rounded px-1.5 py-0.5 font-mono text-[10px] font-black',
-                selectedCurrency === 'YER'
-                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                  : 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
-              )}
-            >
-              العملة الحالية:{' '}
-              {selectedCurrency === 'YER'
-                ? 'ريال يمني (YER)'
-                : selectedCurrency === 'SAR'
-                  ? 'ريال سعودي (SAR)'
-                  : selectedCurrency}
-            </span>
-          </div>
+          <label className="mb-1.5 block px-1 text-[10px] font-bold uppercase tracking-widest text-rose-600 dark:text-rose-400">
+            المبلغ
+          </label>
           <div className="relative">
             <input
               type="number"

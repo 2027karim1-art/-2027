@@ -132,7 +132,6 @@ const CreateExpenseModal: React.FC<Props> = ({ isOpen, onClose, onSubmit, isSubm
       onClose={onClose}
       icon={Landmark}
       title="قسيمة صرف مالي"
-      description="إدارة التدفقات النقدية الخارجة"
       footer={footer}
     >
       <form className="flex flex-col">

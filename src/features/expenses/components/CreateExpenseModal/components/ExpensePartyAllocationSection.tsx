@@ -1,6 +1,6 @@
 import React from 'react';
 import type { UseFormWatch, UseFormSetValue } from 'react-hook-form';
-import { ArrowDownLeft, ArrowUpRight, Info, UserCheck } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, UserCheck } from 'lucide-react';
 import type { ExpenseFormData } from '../../../types';
 import { useParties } from '../../../../parties/hooks';
 import { SmartPartySelect } from '../../../../parties/components/SmartPartySelect';
@@ -56,12 +56,7 @@ export const ExpensePartyAllocationSection: React.FC<ExpensePartyAllocationSecti
         />
       </label>
 
-      {!isChargeable ? (
-        <p className="mt-1 flex items-center gap-1 text-[10px] font-bold text-slate-500 dark:text-slate-400">
-          <Info size={11} className="shrink-0" />
-          مصروف داخلي للشركة — لن يؤثر على رصيد أي عميل أو مورد.
-        </p>
-      ) : (
+      {!isChargeable ? null : (
         <div className="mt-3 space-y-2.5">
           <div>
             <span className="mb-1 block text-[11px] font-extrabold text-slate-700 dark:text-slate-200">

@@ -1,5 +1,4 @@
 import React from 'react';
-import { ShieldCheck, Wallet } from 'lucide-react';
 import type { UseFormWatch, UseFormSetValue } from 'react-hook-form';
 import type { ExpenseFormData } from '../../../types';
 import { cn } from '../../../../../core/utils';
@@ -58,19 +57,6 @@ export const ExpenseFinancialSection: React.FC<ExpenseFinancialSectionProps> = (
                     </select>
                 </div>
             )}
-
-            <div className="bg-blue-50/50 dark:bg-blue-900/10 p-4 rounded-2xl flex items-center justify-between border border-blue-100 dark:border-blue-900/20">
-                <div className="flex items-center gap-3">
-                    <div className="p-2 bg-blue-600 text-white rounded-xl">
-                        <ShieldCheck size={18} />
-                    </div>
-                    <div>
-                        <p className="text-[10px] font-bold text-blue-800 dark:text-blue-300 uppercase">المزامنة المحاسبية</p>
-                        <p className="text-[10px] font-bold text-blue-600 dark:text-blue-400">سيتم إنشاء قيد يومية آلي في الأستاذ العام</p>
-                    </div>
-                </div>
-                <Wallet className="text-blue-200 dark:text-blue-800" size={24} />
-            </div>
         </div>
     );
 };

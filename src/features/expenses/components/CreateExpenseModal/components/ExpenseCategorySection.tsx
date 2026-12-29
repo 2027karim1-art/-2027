@@ -177,7 +177,8 @@ export const ExpenseCategorySection: React.FC<ExpenseCategorySectionProps> = ({
       </div>
 
       <Input
-        label="شرح المصروف (البيان)"
+        label="بيان المصروف"
+        placeholder="مثال: إيجار المحل / أجور نقل بضاعة / عمولة حوالة..."
         {...register('description', { required: true })}
         icon={<Tag className="text-blue-500" />}
       />
