@@ -121,6 +121,7 @@ export const invoicesApi = {
       .eq('company_id', companyId)
       .eq('type', 'sale')
       .neq('status', 'void')
+      .neq('status', 'draft')
       .is('deleted_at', null)
       // ترتيب الأحدث أولاً: حسب تاريخ الإصدار ثم وقت الإنشاء ثم المعرف لمنع التكرار
       .order('issue_date', { ascending: false })

@@ -33,6 +33,8 @@ interface SalesState {
   showDiscount: boolean;
   notes: string;
   issueDate: string;
+  serverDraftId: string | null;
+  serverDraftNumber: string | null;
 
   initializeItems: (count: number) => void;
   updateItem: (index: number, field: keyof SalesCartItem, value: string | number) => void;
@@ -86,6 +88,8 @@ export const useSalesStore = create<SalesState>()(
       showDiscount: false,
       notes: '',
       issueDate: formatLocalDate(),
+      serverDraftId: null,
+      serverDraftNumber: null,
 
       initializeItems: count => {
         set({ items: Array.from({ length: count }, createNewItem) });
@@ -300,6 +304,8 @@ export const useSalesStore = create<SalesState>()(
           showDiscount: false,
           notes: '',
           issueDate: formatLocalDate(),
+          serverDraftId: null,
+          serverDraftNumber: null,
         }));
       },
 
@@ -324,6 +330,8 @@ export const useSalesStore = create<SalesState>()(
         showDiscount: state.showDiscount,
         notes: state.notes,
         issueDate: state.issueDate,
+        serverDraftId: state.serverDraftId,
+        serverDraftNumber: state.serverDraftNumber,
       }),
     }
   )

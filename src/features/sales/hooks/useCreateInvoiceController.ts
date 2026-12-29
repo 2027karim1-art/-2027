@@ -5,6 +5,7 @@ import { useReactToPrint } from 'react-to-print';
 import { useSalesStore } from '../store';
 import { useCreateInvoice, useNextInvoiceNumber } from './index';
 import { salesQuotationsApi } from '../api';
+import { invoiceDraftsApi } from '@/core/api/invoiceDraftsApi';
 import { useAuthStore } from '../../auth/store';
 import { useCompany } from '../../settings/hooks';
 import { useSettingsStore } from '../../settings/settingsStore';
@@ -82,6 +83,8 @@ export const useCreateInvoiceController = (onSuccess: () => void) => {
     exchangeOperator,
     notes,
     issueDate,
+    serverDraftId,
+    serverDraftNumber,
     setMetadata,
     setCustomer,
   } = useSalesStore();
@@ -99,6 +102,7 @@ export const useCreateInvoiceController = (onSuccess: () => void) => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [targetStatus, setTargetStatus] = useState<InvoiceStatus>('paid');
   const [isSavingQuotation, setIsSavingQuotation] = useState(false);
+  const [isSavingDraft, setIsSavingDraft] = useState(false);
   const [lastSavedInvoiceNumber, setLastSavedInvoiceNumber] = useState<string | null>(null);
 
   const navigation = useInvoiceNavigation();
@@ -125,6 +129,8 @@ export const useCreateInvoiceController = (onSuccess: () => void) => {
       paidAmount,
       notes,
       issueDate,
+      serverDraftId,
+      serverDraftNumber,
     });
   }, [
     items,
@@ -139,6 +145,8 @@ export const useCreateInvoiceController = (onSuccess: () => void) => {
     paidAmount,
     notes,
     issueDate,
+    serverDraftId,
+    serverDraftNumber,
     navigation.currentViewingInvoice,
     activeDraftId,
     syncCurrentDraft,
@@ -156,11 +164,18 @@ export const useCreateInvoiceController = (onSuccess: () => void) => {
   useEffect(() => {
     if (isInitialized.current) return;
 
-    if (invoiceSettings?.default_currency) {
-      setMetadata('currency', invoiceSettings.default_currency);
-    }
-    if (invoiceSettings?.default_invoice_type) {
-      setMetadata('invoiceType', invoiceSettings.default_invoice_type);
+    const currentStore = useSalesStore.getState();
+    const hasExistingDraftWork =
+      Boolean(currentStore.serverDraftId) ||
+      currentStore.items.some(i => Boolean(i.productId) || i.name.trim().length > 0);
+
+    if (!hasExistingDraftWork) {
+      if (invoiceSettings?.default_currency) {
+        setMetadata('currency', invoiceSettings.default_currency);
+      }
+      if (invoiceSettings?.default_invoice_type) {
+        setMetadata('invoiceType', invoiceSettings.default_invoice_type);
+      }
     }
 
     if (!selectedCustomer && comp?.id) {
@@ -241,16 +256,78 @@ export const useCreateInvoiceController = (onSuccess: () => void) => {
 
   const invoiceIdempotencyKeyRef = useRef(createIdempotencyKey('sale'));
 
+  const handleSaveDraftToServer = async (): Promise<void> => {
+    if (isSavingDraft || isPending) return;
+    if (!comp?.id || !user?.id) {
+      showToast('جلسة العمل غير صالحة — يرجى تحديث الصفحة', 'error');
+      return;
+    }
+
+    const draftItems = items.filter(
+      item => (Boolean(item.productId) || item.name.trim() !== '') && item.quantity > 0
+    );
+    if (draftItems.length === 0) {
+      showToast('أضف صنفاً واحداً على الأقل بكمية صحيحة لحفظ المسودة', 'warning');
+      return;
+    }
+
+    const whList = (rawWarehouses ?? []) as Array<{ id: string; is_primary?: boolean }>;
+    const effectiveWarehouseId =
+      warehouseId &&
+      warehouseId !== 'wh_main' &&
+      (whList.length === 0 || whList.some(w => w.id === warehouseId))
+        ? warehouseId
+        : (whList.find(w => w.is_primary)?.id ?? whList[0]?.id ?? null);
+
+    setIsSavingDraft(true);
+    try {
+      const saved = await invoiceDraftsApi.saveDraft({
+        companyId: comp.id,
+        userId: user.id,
+        type: 'sale',
+        invoiceId: useSalesStore.getState().serverDraftId,
+        branchId: branchId || null,
+        partyId: selectedCustomer?.id || null,
+        paymentMethod: invoiceType,
+        paymentAccountId: cashboxId || null,
+        warehouseId: effectiveWarehouseId,
+        currencyCode: currency || 'SAR',
+        exchangeRate: currency === 'SAR' ? 1 : exchangeRate || 1,
+        issueDate: issueDate || formatLocalDate(),
+        paidAmount: invoiceType === 'credit' ? paidAmount || 0 : 0,
+        discountAmount: summary.discountAmount || 0,
+        notes: notes.trim() || undefined,
+        items: draftItems.map(item => ({
+          productId: item.productId || null,
+          description: item.name || 'صنف',
+          quantity: item.quantity,
+          unitPrice: item.price || 0,
+          costPrice: item.costPrice || 0,
+          discountAmount: item.discount || 0,
+          warehouseId: item.sourceWarehouseId || effectiveWarehouseId,
+        })),
+      });
+
+      setMetadata('serverDraftId', saved.id);
+      setMetadata('serverDraftNumber', saved.invoice_number);
+      void queryClient.invalidateQueries({ queryKey: ['invoices'] });
+      showToast(
+        saved.updated
+          ? `تم تحديث المسودة #${saved.invoice_number} في قاعدة البيانات`
+          : `تم حفظ المسودة #${saved.invoice_number} في قاعدة البيانات`,
+        'success'
+      );
+    } catch (error) {
+      logger.error('CreateInvoiceView', 'Failed to save sales draft', error);
+      showToast('تعذر حفظ المسودة: ' + parseError(error).message, 'error');
+    } finally {
+      setIsSavingDraft(false);
+    }
+  };
+
   const handleSave = (status: InvoiceStatus) => {
     if (status === 'draft') {
-      const hasDraftItems = items.some(
-        item => Boolean(item.productId) && Boolean(item.name) && item.quantity > 0
-      );
-      if (!hasDraftItems) {
-        showToast('أضف صنفاً واحداً على الأقل بكمية صحيحة لحفظ المسودة', 'warning');
-        return;
-      }
-      showToast('تم حفظ المسودة محلياً على هذا الجهاز — لم تُرحَّل ولن يُخصم المخزون', 'success');
+      void handleSaveDraftToServer();
       return;
     }
 
@@ -529,6 +606,17 @@ export const useCreateInvoiceController = (onSuccess: () => void) => {
             waPopup.close();
           }
           const openStore = useOpenInvoicesStore.getState();
+          const postedDraftId = useSalesStore.getState().serverDraftId;
+          if (postedDraftId && !isOfflineQueued && !isReplay) {
+            void invoiceDraftsApi
+              .deleteDraft(postedDraftId)
+              .then(() => {
+                void queryClient.invalidateQueries({ queryKey: ['invoices'] });
+              })
+              .catch(() => {
+                // Best-effort cleanup; ignore if draft was already deleted
+              });
+          }
           const savedDraftId = openStore.activeDraftId;
           const hadOtherOpenDrafts = openStore.drafts.length > 1;
           const nextDraft = savedDraftId ? openStore.closeDraft(savedDraftId) : null;
@@ -551,6 +639,8 @@ export const useCreateInvoiceController = (onSuccess: () => void) => {
               showDiscount: nextDraft.showDiscount,
               notes: nextDraft.notes,
               ...(nextDraft.issueDate ? { issueDate: nextDraft.issueDate } : {}),
+              serverDraftId: nextDraft.serverDraftId ?? null,
+              serverDraftNumber: nextDraft.serverDraftNumber ?? null,
             });
             showToast(
               `تم حفظ الفاتورة بنجاح والانتقال إلى الفاتورة المفتوحة (${nextDraft.tabTitle})`,
@@ -658,7 +748,7 @@ export const useCreateInvoiceController = (onSuccess: () => void) => {
     showConfirmModal,
     setShowConfirmModal,
     targetStatus,
-    isPending,
+    isPending: isPending || isSavingDraft,
     invoiceForPrint,
     confirmModalItems,
     cashboxName,

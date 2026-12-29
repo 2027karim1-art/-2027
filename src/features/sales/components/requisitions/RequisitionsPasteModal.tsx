@@ -84,10 +84,17 @@ export const RequisitionsPasteModal: React.FC<RequisitionsPasteModalProps> = ({
           </button>
         </div>
 
-        <p className="mb-3 text-xs font-semibold text-slate-700 dark:text-slate-300">
-          انسخ الخلايا من جدول إكسل (اسم القطعة، رقم القطعة، الشركة، الكمية، ملاحظات) والصقها هنا
-          مباشرة:
-        </p>
+        <div className="mb-2.5 flex flex-wrap items-center gap-1 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+          <span>ترتيب الأعمدة:</span>
+          {['الاسم', 'رقم القطعة', 'الشركة', 'الكمية', 'ملاحظات'].map(col => (
+            <span
+              key={col}
+              className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-800 dark:bg-slate-800 dark:text-slate-200"
+            >
+              {col}
+            </span>
+          ))}
+        </div>
 
         <textarea
           rows={6}
@@ -95,7 +102,7 @@ export const RequisitionsPasteModal: React.FC<RequisitionsPasteModalProps> = ({
           onChange={e => {
             setPasteContent(e.target.value);
           }}
-          placeholder={`مثال:\nفحمات سيراميك\t04465-33470\tتويوتا\t4\tأصلية ياباني\nشمعات إشعال\tSK20HR11\tدنسو\t8\tمطلوب كرتون`}
+          placeholder="الصق الصفوف هنا..."
           className="w-full rounded-lg border border-slate-300 p-2.5 font-mono text-xs font-bold text-black outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
           dir="ltr"
         />
@@ -104,21 +111,18 @@ export const RequisitionsPasteModal: React.FC<RequisitionsPasteModalProps> = ({
           <div className="mt-2.5 space-y-1 rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs font-bold dark:border-slate-800 dark:bg-slate-950">
             <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
               <Check size={14} />
-              <span>تم استيراد {result.imported} صنف بنجاح.</span>
+              <span>تم استيراد {result.imported} صنف</span>
             </div>
             {result.duplicates > 0 && (
               <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
                 <CopyCheck size={14} />
-                <span>تم تجاهل {result.duplicates} سطر مكرر موجود مسبقاً في الجدول.</span>
+                <span>تجاهل {result.duplicates} مكرر</span>
               </div>
             )}
             {result.invalid > 0 && (
               <div className="flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
                 <AlertTriangle size={14} />
-                <span>
-                  {result.invalid} سطر بكمية غير صحيحة — استُورد بكمية 0 وبانتظار تصحيحك (لن
-                  يُحفظ الطلب قبل التصحيح).
-                </span>
+                <span>{result.invalid} بكمية غير صالحة (0)</span>
               </div>
             )}
           </div>

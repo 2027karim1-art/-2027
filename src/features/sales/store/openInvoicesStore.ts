@@ -24,6 +24,8 @@ export interface OpenInvoiceDraft {
   showDiscount: boolean;
   notes: string;
   issueDate?: string | undefined;
+  serverDraftId?: string | null | undefined;
+  serverDraftNumber?: string | null | undefined;
 }
 
 interface OpenInvoicesState {

@@ -75,10 +75,13 @@ export const useRequisitionsController = () => {
   const [isProductExplorerOpen, setIsProductExplorerOpen] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [isExportingExcel, setIsExportingExcel] = useState(false);
+  const [autoSaveState, setAutoSaveState] = useState<'idle' | 'saving' | 'saved' | 'local'>('idle');
   const [notification, setNotification] = useState<RequisitionNotification | null>(null);
 
   const printRef = useRef<HTMLDivElement>(null);
   const notificationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoSaveInFlightRef = useRef(false);
 
   const showNotification = useCallback(
     (type: 'success' | 'error' | 'info', message: string, durationMs = 4000) => {
@@ -98,6 +101,9 @@ export const useRequisitionsController = () => {
     () => () => {
       if (notificationTimerRef.current) {
         clearTimeout(notificationTimerRef.current);
+      }
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
       }
     },
     []
@@ -276,7 +282,75 @@ export const useRequisitionsController = () => {
     );
   };
 
+  // Auto-save valid draft requisitions to Supabase after 1.8s idle pause
+  useEffect(() => {
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+
+    if (
+      !hasUnsavedChanges ||
+      !canIssuePurchaseRequest ||
+      isLockedStatus ||
+      isSaving ||
+      autoSaveInFlightRef.current ||
+      !companyId ||
+      validItems.length === 0 ||
+      blockingIssues.length > 0
+    ) {
+      return;
+    }
+
+    autoSaveTimerRef.current = setTimeout(() => {
+      if (autoSaveInFlightRef.current) return;
+      autoSaveInFlightRef.current = true;
+      setAutoSaveState('saving');
+      void saveRequisition({ branchId })
+        .then(outcome => {
+          if (outcome.uploaded) {
+            invalidateHistory();
+            setAutoSaveState('saved');
+          } else {
+            setAutoSaveState('local');
+          }
+        })
+        .catch(() => {
+          setAutoSaveState('local');
+        })
+        .finally(() => {
+          autoSaveInFlightRef.current = false;
+        });
+    }, 1800);
+
+    return () => {
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = null;
+      }
+    };
+  }, [
+    hasUnsavedChanges,
+    canIssuePurchaseRequest,
+    isLockedStatus,
+    isSaving,
+    companyId,
+    branchId,
+    items,
+    supplier,
+    notes,
+    title,
+    validItems.length,
+    blockingIssues.length,
+    saveRequisition,
+    invalidateHistory,
+  ]);
+
   const handleSaveRequisition = async () => {
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
     if (!ensureCanDispatch('الجدول فارغ، لا يوجد ما يمكن حفظه', true)) return;
     if (isLockedStatus) {
       showNotification(
@@ -287,10 +361,12 @@ export const useRequisitionsController = () => {
     }
 
     setIsSaving(true);
+    setAutoSaveState('saving');
     try {
       const outcome = await saveRequisition({ branchId });
       if (outcome.uploaded) {
         invalidateHistory();
+        setAutoSaveState('saved');
         const savedNumber = outcome.record.number;
         showNotification(
           'success',
@@ -299,9 +375,10 @@ export const useRequisitionsController = () => {
             : `تم حفظ الطلب برقم رسمي ${savedNumber} على الخادم`
         );
       } else {
+        setAutoSaveState('local');
         showNotification(
           'info',
-          'تم الحفظ على هذا الجهاز فقط: ' + (outcome.error ?? 'تعذّر الاتصال بالخادم')
+          'تم الحفظ محلياً فقط: ' + (outcome.error ?? 'تعذّر الاتصال بالخادم')
         );
       }
     } finally {
@@ -309,22 +386,42 @@ export const useRequisitionsController = () => {
     }
   };
 
+  const toExplorerEntry = (product: Product) => {
+    const productRec = product as Product & { name_ar?: string | null };
+    return {
+      productId: product.id,
+      name: (productRec.name_ar || product.name || '').trim(),
+      partNumber: (product.part_number || product.sku || '').toUpperCase(),
+      brand: product.brand || '',
+      quantity: 1,
+      notes: '',
+    };
+  };
+
   const handleSelectFromExplorer = useCallback(
     (product: Product) => {
-      const res = appendCatalogItems([
-        {
-          productId: product.id,
-          name: product.name_ar || '',
-          partNumber: (product.part_number || product.sku || '').toUpperCase(),
-          brand: product.brand || '',
-          quantity: 1,
-          notes: '',
-        },
-      ]);
+      const entry = toExplorerEntry(product);
+      const res = appendCatalogItems([entry]);
       if (res.added > 0) {
-        showNotification('success', `تمت إضافة "${product.name_ar}" إلى جدول المطلوبات`);
+        showNotification('success', `تمت إضافة "${entry.name}" إلى المطلوبات`);
       } else {
-        showNotification('info', `الصنف "${product.name_ar}" موجود مسبقاً في جدول المطلوبات`);
+        showNotification('info', `الصنف "${entry.name}" موجود مسبقاً`);
+      }
+    },
+    [appendCatalogItems, showNotification]
+  );
+
+  const handleSelectMultipleFromExplorer = useCallback(
+    (products: Product[]) => {
+      if (products.length === 0) return;
+      const res = appendCatalogItems(products.map(toExplorerEntry));
+      if (res.added > 0) {
+        showNotification(
+          'success',
+          `تمت إضافة ${res.added} صنف إلى المطلوبات${res.duplicates > 0 ? ` (تجاهل ${res.duplicates} مكرر)` : ''}`
+        );
+      } else {
+        showNotification('info', 'الأصناف المختارة موجودة مسبقاً');
       }
     },
     [appendCatalogItems, showNotification]
@@ -339,7 +436,7 @@ export const useRequisitionsController = () => {
     try {
       const lowStock = await requisitionsApi.listLowStockItems(companyId, branchId, 25);
       if (lowStock.length === 0) {
-        showNotification('info', 'لا توجد نواقص حرجة أو أصناف سريعة الحركة منخفضة الرصيد حالياً');
+        showNotification('info', 'لا توجد نواقص حرجة حالياً');
         return;
       }
       const res = appendCatalogItems(
@@ -355,10 +452,10 @@ export const useRequisitionsController = () => {
       if (res.added > 0) {
         showNotification(
           'success',
-          `تم جلب ${res.added} صنف من النواقص الأكثر طلباً${res.duplicates > 0 ? ` (تجاهل ${res.duplicates} موجود مسبقاً)` : ''}`
+          `تم جلب ${res.added} صنف من النواقص${res.duplicates > 0 ? ` (تجاهل ${res.duplicates} مكرر)` : ''}`
         );
       } else {
-        showNotification('info', 'جميع أصناف النواقص المقترحة مضافة مسبقاً في الجدول');
+        showNotification('info', 'جميع النواقص مضافة مسبقاً');
       }
     } catch (err) {
       logger.error('SalesRequisitionsView', 'Failed to load low stock items', err);
@@ -372,22 +469,30 @@ export const useRequisitionsController = () => {
     if (
       hasUnsavedChanges &&
       validItems.length > 0 &&
-      !window.confirm('يوجد تعديلات غير محفوظة في الطلب الحالي. هل تريد بدء طلب مطلوبات جديد؟')
+      !window.confirm('يوجد تعديلات غير محفوظة. هل تريد بدء طلب جديد؟')
     ) {
       return;
     }
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
     clearItems();
-    showNotification('info', 'تم فتح نموذج طلب مطلوبات جديد');
+    setAutoSaveState('idle');
+    showNotification('info', 'تم فتح طلب جديد');
   };
 
   const handleClear = () => {
     if (
       validItems.length === 0 ||
-      window.confirm(
-        'هل أنت متأكد من مسح جميع بنود الجدول الحالية؟ سيُفصل رقم الطلب المرتبط إن وُجد.'
-      )
+      window.confirm('هل أنت متأكد من مسح بنود الجدول الحالية؟')
     ) {
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = null;
+      }
       clearItems();
+      setAutoSaveState('idle');
       showNotification('info', 'تم مسح الجدول');
     }
   };
@@ -404,6 +509,7 @@ export const useRequisitionsController = () => {
     hasUnsavedChanges,
     isLockedStatus,
     storageWarning,
+    autoSaveState,
     setSupplier,
     setNotes,
     setTitle,
@@ -434,6 +540,7 @@ export const useRequisitionsController = () => {
     handleShareTelegram,
     handleSaveRequisition,
     handleSelectFromExplorer,
+    handleSelectMultipleFromExplorer,
     handleLoadLowStock,
     handleNewRequisition,
     handleClear,

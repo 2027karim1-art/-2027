@@ -1,7 +1,8 @@
 import { useCallback, useState, type FC } from 'react';
 import { FileEdit, Play, Eye, Trash2, RefreshCw } from 'lucide-react';
-import { useInvoices, useDeleteInvoice } from '../../hooks/index';
+import { useInvoices } from '../../hooks/index';
 import { salesApi } from '../../api';
+import { invoiceDraftsApi } from '@/core/api/invoiceDraftsApi';
 import { useAuthStore } from '../../../auth/store';
 import { useFeedbackStore } from '../../../feedback/store';
 import { useSalesStore, type SalesCartItem } from '../../store';
@@ -65,9 +66,13 @@ function mapDraftItem(it: RawDraftItem): SalesCartItem {
 
 function applyDraftCustomer(detail: Record<string, unknown>): void {
   const { setCustomer, setMetadata } = useSalesStore.getState();
-  const party = detail.party as { id?: string; name?: string; phone?: string | null } | null;
+  const party = (detail.parties ?? detail.party) as
+    | { id?: string; name?: string; phone?: string | null }
+    | null
+    | undefined;
   if (
     party !== null &&
+    party !== undefined &&
     typeof party.id === 'string' &&
     party.id !== '' &&
     typeof party.name === 'string' &&
@@ -75,8 +80,6 @@ function applyDraftCustomer(detail: Record<string, unknown>): void {
   ) {
     const phone = typeof party.phone === 'string' && party.phone !== '' ? party.phone : undefined;
     setCustomer({ id: party.id, name: party.name, ...(phone !== undefined ? { phone } : {}) });
-    setMetadata('invoiceType', 'credit');
-    return;
   }
   setMetadata('invoiceType', detail.payment_method === 'credit' ? 'credit' : 'cash');
 }
@@ -85,14 +88,44 @@ function applyDraftToStore(detail: Record<string, unknown>): void {
   const { resetCart, setMetadata, calculateTotals } = useSalesStore.getState();
   resetCart();
   applyDraftCustomer(detail);
-  const curr = typeof detail.currency_code === 'string' ? detail.currency_code : 'SAR';
-  const rawRate = typeof detail.exchange_rate === 'number' ? detail.exchange_rate : 1;
+  const curr = (typeof detail.currency_code === 'string' ? detail.currency_code : 'SAR').toUpperCase();
+  const rawRate = Number(detail.exchange_rate);
+  const safeRate = curr === 'SAR' ? 1 : Number.isFinite(rawRate) && rawRate > 0 ? rawRate : 1;
   setMetadata('currency', curr);
-  setMetadata('exchangeRate', rawRate > 0 ? rawRate : 1);
+  setMetadata('exchangeRate', safeRate);
+  setMetadata('exchangeOperator', curr === 'YER' && safeRate > 1 ? 'divide' : 'multiply');
+  if (typeof detail.issue_date === 'string' && detail.issue_date !== '') {
+    setMetadata('issueDate', detail.issue_date.slice(0, 10));
+  }
+  if (typeof detail.payment_account_id === 'string' && detail.payment_account_id !== '') {
+    setMetadata('cashboxId', detail.payment_account_id);
+  }
+  const advance = Number(detail.advance_payment);
+  if (Number.isFinite(advance) && advance > 0) {
+    setMetadata('paidAmount', advance);
+  }
   if (typeof detail.notes === 'string') setMetadata('notes', detail.notes);
+  if (typeof detail.id === 'string' && detail.id !== '') {
+    setMetadata('serverDraftId', detail.id);
+  }
+  if (typeof detail.invoice_number === 'string' && detail.invoice_number !== '') {
+    setMetadata('serverDraftNumber', detail.invoice_number);
+  }
   const rawItems = (detail.invoice_items as RawDraftItem[] | undefined) ?? [];
   if (rawItems.length > 0) {
-    useSalesStore.setState({ items: rawItems.map(mapDraftItem) });
+    const firstWh = (rawItems[0] as { source_warehouse_id?: string | null } | undefined)
+      ?.source_warehouse_id;
+    if (typeof firstWh === 'string' && firstWh !== '') {
+      setMetadata('warehouseId', firstWh);
+    }
+    const mapped = rawItems.map(item => ({
+      ...mapDraftItem(item),
+      ...(typeof (item as { source_warehouse_id?: string | null }).source_warehouse_id === 'string'
+        ? { sourceWarehouseId: (item as { source_warehouse_id: string }).source_warehouse_id }
+        : {}),
+    }));
+    const hasDiscount = mapped.some(it => it.discount > 0);
+    useSalesStore.setState({ items: mapped, ...(hasDiscount ? { showDiscount: true } : {}) });
   }
   calculateTotals();
 }
@@ -156,12 +189,12 @@ const DraftRow: FC<{
 const DraftsTable: FC<{
   drafts: DraftInvoiceItem[];
   resumingId: string | null;
-  isDeleting: boolean;
+  deletingId: string | null;
   onRefresh: () => void;
   onResume: (draft: DraftInvoiceItem) => void;
   onViewDetails: (id: string) => void;
   onDelete: (draft: DraftInvoiceItem) => void;
-}> = ({ drafts, resumingId, isDeleting, onRefresh, onResume, onViewDetails, onDelete }) => (
+}> = ({ drafts, resumingId, deletingId, onRefresh, onResume, onViewDetails, onDelete }) => (
   <div className="space-y-3">
     <div className="flex items-center justify-between rounded-xl border border-amber-200/80 bg-amber-50/70 px-4 py-2.5 dark:border-amber-900/50 dark:bg-amber-950/30">
       <div className="flex items-center gap-2 text-sm font-extrabold text-amber-900 dark:text-amber-200">
@@ -194,7 +227,7 @@ const DraftsTable: FC<{
               key={draft.id}
               draft={draft}
               isResuming={resumingId === draft.id}
-              isDeleting={isDeleting}
+              isDeleting={deletingId === draft.id}
               onResume={onResume}
               onView={onViewDetails}
               onDelete={onDelete}
@@ -244,7 +277,9 @@ export const SalesDraftsTab: FC<SalesDraftsTabProps> = ({
   onViewDetails,
   onResumeDraft,
 }) => {
+  const { showToast } = useFeedbackStore();
   const { resumingId, handleResume } = useResumeDraft(onResumeDraft);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const { data, isFetching, refetch } = useInvoices({
     type: 'sale',
     status: 'draft',
@@ -252,16 +287,32 @@ export const SalesDraftsTab: FC<SalesDraftsTabProps> = ({
     limit: 100,
     page: 0,
   });
-  const { mutate: deleteInvoice, isPending: isDeleting } = useDeleteInvoice();
   const drafts: DraftInvoiceItem[] = data ?? [];
 
   const handleDelete = useCallback(
     (draft: DraftInvoiceItem): void => {
-      if (window.confirm(`هل أنت متأكد من حذف المسودة #${draft.invoiceNumber ?? 'مسودة'}؟`)) {
-        deleteInvoice(draft.id);
+      if (!window.confirm(`هل أنت متأكد من حذف المسودة #${draft.invoiceNumber ?? 'مسودة'}؟`)) {
+        return;
       }
+      setDeletingId(draft.id);
+      void invoiceDraftsApi
+        .deleteDraft(draft.id)
+        .then(() => {
+          if (useSalesStore.getState().serverDraftId === draft.id) {
+            useSalesStore.getState().setMetadata('serverDraftId', null);
+            useSalesStore.getState().setMetadata('serverDraftNumber', null);
+          }
+          showToast('تم حذف المسودة بنجاح', 'success');
+          void refetch();
+        })
+        .catch(err => {
+          showToast(err instanceof Error ? err.message : 'تعذر حذف المسودة', 'error');
+        })
+        .finally(() => {
+          setDeletingId(null);
+        });
     },
-    [deleteInvoice]
+    [refetch, showToast]
   );
 
   if (isFetching && drafts.length === 0) return <PageLoader />;
@@ -270,7 +321,7 @@ export const SalesDraftsTab: FC<SalesDraftsTabProps> = ({
       <EmptyState
         icon={FileEdit}
         title="لا توجد مسودات مبيعات محفوظة"
-        description="عند حفظ أي فاتورة مبيعات كمسودة ستظهر هنا لتتمكن من استكمالها أو ترحيلها لاحقاً."
+        description=""
       />
     );
   }
@@ -279,7 +330,7 @@ export const SalesDraftsTab: FC<SalesDraftsTabProps> = ({
     <DraftsTable
       drafts={drafts}
       resumingId={resumingId}
-      isDeleting={isDeleting}
+      deletingId={deletingId}
       onRefresh={() => { void refetch(); }}
       onResume={handleResume}
       onViewDetails={onViewDetails}

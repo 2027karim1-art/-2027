@@ -33,6 +33,7 @@ interface RequisitionsToolbarProps {
   serverNumber: string | null;
   serverStatus: RequisitionStatus | null;
   hasUnsavedChanges: boolean;
+  autoSaveState?: 'idle' | 'saving' | 'saved' | 'local';
   isLockedStatus: boolean;
   supplier: RequisitionSupplier | null;
   setSupplier: (supplier: RequisitionSupplier | null) => void;
@@ -89,6 +90,7 @@ export const RequisitionsToolbar: React.FC<RequisitionsToolbarProps> = ({
   serverNumber,
   serverStatus,
   hasUnsavedChanges,
+  autoSaveState = 'idle',
   isLockedStatus,
   supplier,
   setSupplier,
@@ -158,36 +160,56 @@ export const RequisitionsToolbar: React.FC<RequisitionsToolbarProps> = ({
   }, [suppliers, supplierQuery]);
 
   const statusMeta = serverStatus ? STATUS_BADGE[serverStatus] : null;
+  const isBusySaving = isSaving || autoSaveState === 'saving';
 
   return (
     <>
       <div ref={wrapperRef} className="relative z-30">
-        {/* Mobile Compact Summary Toggle Bar */}
+        {/* Mobile Compact Summary Toggle Bar (Save & History always visible!) */}
         <div className="flex items-center justify-between gap-1.5 rounded-xl border border-slate-200 bg-white px-2 py-1.5 shadow-xs dark:border-slate-800 dark:bg-slate-900 md:hidden">
-          <button
-            type="button"
-            onClick={() => {
-              setIsMobileMetaOpen(prev => !prev);
-            }}
-            aria-expanded={isMobileMetaOpen}
-            className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-black transition-all active:scale-95 ${
-              isMobileMetaOpen
-                ? 'border-blue-600 bg-blue-600 text-white'
-                : 'border-slate-300 bg-slate-50 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
-            }`}
-          >
-            <SlidersHorizontal size={12} />
-            <span>بيانات الطلب والأدوات</span>
-            <ChevronDown
-              size={12}
-              className={`transition-transform ${isMobileMetaOpen ? 'rotate-180' : ''}`}
-            />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setIsMobileMetaOpen(prev => !prev);
+              }}
+              aria-expanded={isMobileMetaOpen}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-black transition-all active:scale-95 ${
+                isMobileMetaOpen
+                  ? 'border-blue-600 bg-blue-600 text-white'
+                  : 'border-slate-300 bg-slate-50 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
+              }`}
+            >
+              <SlidersHorizontal size={12} />
+              <span>أدوات</span>
+              <ChevronDown
+                size={12}
+                className={`transition-transform ${isMobileMetaOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
+            <button
+              type="button"
+              onClick={onSave}
+              disabled={!canIssuePurchaseRequest || isBusySaving || isLockedStatus}
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-extrabold text-white transition-colors hover:bg-blue-700 active:scale-95 disabled:opacity-50"
+            >
+              {isBusySaving ? <Loader2 size={12} className="animate-spin" /> : <Save size={12} />}
+              <span>{isBusySaving ? 'يحفظ...' : 'حفظ'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenHistory}
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-[11px] font-extrabold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              title="السجل"
+            >
+              <History size={12} className="text-amber-600" />
+            </button>
+          </div>
 
           <div className="flex min-w-0 items-center gap-1 text-[10px] font-bold">
-            {supplier?.name && (
-              <span className="max-w-[120px] truncate rounded-md border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-blue-900 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-200">
-                {supplier.name}
+            {serverNumber && (
+              <span className="max-w-[96px] truncate rounded-md bg-emerald-50 px-1.5 py-0.5 font-mono text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                {serverNumber}
               </span>
             )}
             <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-slate-700 dark:bg-slate-800 dark:text-slate-200">
@@ -224,30 +246,30 @@ export const RequisitionsToolbar: React.FC<RequisitionsToolbarProps> = ({
         {/* Row 1: Title, Document Number, Status, Supplier & Phone */}
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex items-center gap-1.5">
-            <span className="text-xs font-extrabold text-black dark:text-slate-200">عنوان الطلب:</span>
+            <span className="text-xs font-extrabold text-black dark:text-slate-200">العنوان:</span>
             <input
               type="text"
               value={title}
               onChange={e => {
                 setTitle(e.target.value);
               }}
-              placeholder="مثال: طلبية قطع أسبوعية..."
+              placeholder="عنوان الطلب"
               className="h-8 w-52 rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-xs font-bold text-black outline-none focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             />
           </div>
 
           <div
             className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-bold text-black dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-            title="رقم الطلب الرسمي يُصدره الخادم تسلسلياً"
           >
             <Hash size={13} className="text-blue-600" />
-            <span className="font-mono">{serverNumber || 'بدون رقم — مسودة'}</span>
-            {hasUnsavedChanges && totalItemsCount > 0 && (
-              <span
-                className="h-2 w-2 rounded-full bg-amber-500"
-                title="يوجد تعديلات غير محفوظة"
-              />
-            )}
+            <span className="font-mono">{serverNumber || 'مسودة جديدة'}</span>
+            {isBusySaving ? (
+              <Loader2 size={12} className="animate-spin text-blue-600" />
+            ) : hasUnsavedChanges && totalItemsCount > 0 ? (
+              <span className="h-2 w-2 rounded-full bg-amber-500" title="غير محفوظ" />
+            ) : serverNumber ? (
+              <span className="h-2 w-2 rounded-full bg-emerald-500" title="محفوظ" />
+            ) : null}
           </div>
 
           {statusMeta && (
@@ -272,7 +294,7 @@ export const RequisitionsToolbar: React.FC<RequisitionsToolbarProps> = ({
                 className="flex h-8 w-48 items-center justify-between gap-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 text-right text-xs font-bold text-black outline-none transition-colors hover:bg-white focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               >
                 <span className="truncate">
-                  {supplier?.name || '-- اختر مورد (اختياري) --'}
+                  {supplier?.name || 'اختر مورد'}
                 </span>
                 <ChevronDown size={13} className="shrink-0 text-slate-500" />
               </button>
@@ -294,7 +316,7 @@ export const RequisitionsToolbar: React.FC<RequisitionsToolbarProps> = ({
                       onKeyDown={e => {
                         if (e.key === 'Escape') setSupplierDropdownOpen(false);
                       }}
-                      placeholder="ابحث باسم المورد أو رقم الهاتف..."
+                      placeholder="بحث عن مورد..."
                       className="h-8 w-full rounded-lg border border-slate-300 bg-slate-50 pl-2 pr-8 text-xs font-bold text-black outline-none focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                     />
                   </div>
@@ -529,7 +551,7 @@ export const RequisitionsToolbar: React.FC<RequisitionsToolbarProps> = ({
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <div className="shadow-2xs flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-bold text-black dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
             <Package size={13} className="text-blue-600" />
-            <span>الأصناف المسجلة:</span>
+            <span>الأصناف:</span>
             <span className="font-mono font-extrabold text-blue-700 dark:text-blue-400">
               {totalItemsCount}
             </span>
@@ -537,7 +559,7 @@ export const RequisitionsToolbar: React.FC<RequisitionsToolbarProps> = ({
 
           <div className="shadow-2xs flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-bold text-black dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
             <Layers size={13} className="text-emerald-600" />
-            <span>إجمالي الكمية:</span>
+            <span>الكمية:</span>
             <span className="font-mono font-extrabold text-emerald-700 dark:text-emerald-400">
               {totalQuantity}
             </span>
@@ -546,16 +568,31 @@ export const RequisitionsToolbar: React.FC<RequisitionsToolbarProps> = ({
           {duplicateRowsCount > 0 && (
             <div className="flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 font-extrabold text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
               <AlertTriangle size={13} />
-              <span>{duplicateRowsCount} سطر مكرر</span>
+              <span>{duplicateRowsCount} مكرر</span>
             </div>
           )}
 
           {supplier?.name && (
             <div className="flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50/70 px-2.5 py-1 font-bold text-blue-900 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300">
               <User size={13} />
-              <span>المورد:</span>
               <span className="font-extrabold">{supplier.name}</span>
             </div>
+          )}
+
+          {autoSaveState === 'saving' && (
+            <span className="rounded-lg bg-blue-50 px-2 py-1 text-[11px] font-bold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
+              جارٍ الحفظ...
+            </span>
+          )}
+          {autoSaveState === 'saved' && serverNumber && !hasUnsavedChanges && (
+            <span className="rounded-lg bg-emerald-50 px-2 py-1 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+              تم الحفظ ({serverNumber})
+            </span>
+          )}
+          {autoSaveState === 'local' && (
+            <span className="rounded-lg bg-amber-50 px-2 py-1 text-[11px] font-bold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
+              حفظ محلي
+            </span>
           )}
         </div>
 
@@ -570,7 +607,7 @@ export const RequisitionsToolbar: React.FC<RequisitionsToolbarProps> = ({
             onChange={e => {
               setSearchTerm(e.target.value);
             }}
-            placeholder="بحث سريع في عناصر الجدول..."
+            placeholder="بحث في الجدول..."
             className="h-8 w-full rounded-lg border border-slate-300 bg-white pl-3 pr-8 text-xs font-bold text-black outline-none placeholder:font-normal placeholder:text-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-slate-800 dark:bg-slate-900 dark:text-white"
           />
         </div>

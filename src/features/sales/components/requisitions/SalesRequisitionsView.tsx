@@ -21,6 +21,7 @@ export const SalesRequisitionsView: React.FC = () => {
     hasUnsavedChanges,
     isLockedStatus,
     storageWarning,
+    autoSaveState,
     setSupplier,
     setNotes,
     setTitle,
@@ -51,6 +52,7 @@ export const SalesRequisitionsView: React.FC = () => {
     handleShareTelegram,
     handleSaveRequisition,
     handleSelectFromExplorer,
+    handleSelectMultipleFromExplorer,
     handleLoadLowStock,
     handleNewRequisition,
     handleClear,
@@ -74,12 +76,9 @@ export const SalesRequisitionsView: React.FC = () => {
       )}
 
       {!canIssuePurchaseRequest && (
-        <div className="flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-xs font-bold text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
-          <ShieldAlert size={15} />
-          <span>
-            وضع القراءة فقط: لا تمتلك صلاحية إصدار طلبات الشراء (purchases:create)، لذا الحفظ
-            والمشاركة مع المورد معطّلان. التصدير والطباعة واللصق متاحة.
-          </span>
+        <div className="flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs font-bold text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
+          <ShieldAlert size={14} />
+          <span>للقراءة فقط</span>
         </div>
       )}
 
@@ -87,30 +86,29 @@ export const SalesRequisitionsView: React.FC = () => {
         <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-300 bg-slate-100 p-2.5 text-xs font-extrabold text-black dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
           <span className="flex items-center gap-2">
             <Lock size={14} className="text-slate-700 dark:text-slate-300" />
-            هذا الطلب ({serverNumber}) في حالة نهائية ({serverStatus === 'received' ? 'تم التوريد' : 'ملغي'}) ولا يمكن تعديله على الخادم.
+            طلب مغلق ({serverNumber}) — {serverStatus === 'received' ? 'تم التوريد' : 'ملغي'}
           </span>
           <button
             type="button"
             onClick={handleNewRequisition}
             className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-blue-700"
           >
-            فتح طلب جديد
+            طلب جديد
           </button>
         </div>
       )}
 
       {storageWarning && (
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-rose-300 bg-rose-50 p-2.5 text-xs font-bold text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200">
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-rose-300 bg-rose-50 p-2 text-xs font-bold text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200">
           <span className="flex items-center gap-2">
-            <CloudOff size={15} />
-            تعذّر حفظ مسودة المطلوبات في هذا المتصفح (مساحة التخزين ممتلئة أو وضع التصفح الخاص) —
-            صدّر الطلب أو اطبعه قبل إغلاق الصفحة.
+            <CloudOff size={14} />
+            تعذّر التخزين المحلي في المتصفح
           </span>
           <button
             type="button"
             onClick={dismissStorageWarning}
             className="rounded p-1 hover:bg-rose-100 dark:hover:bg-rose-900"
-            title="إخفاء التنبيه"
+            title="إخفاء"
           >
             <X size={14} />
           </button>
@@ -123,6 +121,7 @@ export const SalesRequisitionsView: React.FC = () => {
         serverNumber={serverNumber}
         serverStatus={serverStatus}
         hasUnsavedChanges={hasUnsavedChanges}
+        autoSaveState={autoSaveState}
         isLockedStatus={isLockedStatus}
         supplier={supplier}
         setSupplier={setSupplier}
@@ -167,12 +166,12 @@ export const SalesRequisitionsView: React.FC = () => {
 
       <RequisitionsExcelGrid searchTerm={searchTerm} />
 
-      <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-xl border border-slate-200 bg-white p-2.5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
         <label
           htmlFor="requisitions-general-notes"
-          className="mb-1.5 block text-xs font-extrabold text-black dark:text-slate-200"
+          className="mb-1 block text-xs font-extrabold text-black dark:text-slate-200"
         >
-          ملاحظات عامة على الطلب (تظهر في التصدير والطباعة ورسائل الواتساب والتليجرام):
+          ملاحظات عامة
         </label>
         <textarea
           id="requisitions-general-notes"
@@ -181,7 +180,7 @@ export const SalesRequisitionsView: React.FC = () => {
           onChange={e => {
             setNotes(e.target.value);
           }}
-          placeholder="مثال: يرجى إرسال الأسعار قبل الشحن، الشحن عبر مكتب التوصيل الفلاني..."
+          placeholder="ملاحظات..."
           className="w-full rounded-lg border border-slate-300 p-2 text-xs font-bold text-black outline-none placeholder:font-normal focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
         />
       </div>
@@ -226,6 +225,7 @@ export const SalesRequisitionsView: React.FC = () => {
               setIsProductExplorerOpen(false);
             }}
             onSelect={handleSelectFromExplorer}
+            onSelectMultiple={handleSelectMultipleFromExplorer}
             mode="purchase"
           />
         </Suspense>

@@ -39,6 +39,8 @@ interface PurchaseState {
   invoiceDiscount: number;
   notes: string;
   showDiscount: boolean;
+  serverDraftId: string | null;
+  serverDraftNumber: string | null;
   initializeItems: (count: number) => void;
   bulkLoadItems: (newItems: Array<Record<string, unknown>>) => void;
   updateItem: (index: number, field: keyof PurchaseInvoiceItem, value: string | number) => void;
@@ -48,9 +50,10 @@ interface PurchaseState {
   mergeDuplicateItems: () => number;
   calculateTotals: () => void;
   setSupplier: (supplier: SupplierRef | null) => void;
-  setMetadata: (field: string, value: string | number) => void;
+  setMetadata: (field: string, value: string | number | null) => void;
   toggleColumn: (field: 'showDiscount') => void;
   resetCart: () => void;
+  loadCartState: (cartState: Partial<PurchaseState>) => void;
 }
 
 type PurchaseStoreSet = StoreApi<PurchaseState>['setState'];
@@ -68,7 +71,7 @@ type PurchaseActions = Pick<
 type PurchaseCalculationActions = Pick<PurchaseState, 'calculateTotals'>;
 type PurchaseMetadataActions = Pick<
   PurchaseState,
-  'setSupplier' | 'setMetadata' | 'toggleColumn' | 'resetCart'
+  'setSupplier' | 'setMetadata' | 'toggleColumn' | 'resetCart' | 'loadCartState'
 >;
 
 const readString = (value: unknown, fallback = ''): string =>
@@ -360,6 +363,12 @@ const buildMetadataPatch = (
   if (field === 'invoiceDiscount') {
     return { invoiceDiscount: Math.max(0, readNumber(value)) };
   }
+  if (field === 'serverDraftId') {
+    return { serverDraftId: typeof value === 'string' && value !== '' ? value : null };
+  }
+  if (field === 'serverDraftNumber') {
+    return { serverDraftNumber: typeof value === 'string' && value !== '' ? value : null };
+  }
   return null;
 };
 
@@ -399,7 +408,13 @@ const createMetadataActions = (
       showDiscount: false,
       invoiceNumber: '',
       issueDate: formatLocalDate(),
+      serverDraftId: null,
+      serverDraftNumber: null,
     });
+  },
+  loadCartState: cartState => {
+    set(state => ({ ...state, ...cartState }));
+    get().calculateTotals();
   },
 });
 
@@ -420,6 +435,8 @@ export const usePurchaseStore = create<PurchaseState>()(
       invoiceDiscount: 0,
       notes: '',
       showDiscount: false,
+      serverDraftId: null,
+      serverDraftNumber: null,
       ...createItemActions(set, get),
       ...createProductActions(set, get),
       ...createCalculationActions(set),
@@ -442,6 +459,8 @@ export const usePurchaseStore = create<PurchaseState>()(
         warehouseId: state.warehouseId,
         notes: state.notes,
         showDiscount: state.showDiscount,
+        serverDraftId: state.serverDraftId,
+        serverDraftNumber: state.serverDraftNumber,
       }),
       onRehydrateStorage: () => state => {
         if (state?.currency === 'SAR') {

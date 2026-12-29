@@ -178,6 +178,7 @@ export const purchasesApi = {
       )
       .eq('company_id', companyId)
       .in('type', ['purchase', 'purchase_return'])
+      .neq('status', 'draft')
       .is('deleted_at', null);
     if (hasText(branchId)) query = query.eq('branch_id', branchId);
     return withAbortSignal(
@@ -478,6 +479,7 @@ export const purchasesApi = {
       .eq('type', 'purchase')
       .neq('status', 'void')
       .neq('status', 'cancelled')
+      .neq('status', 'draft')
       .is('deleted_at', null);
     if (hasText(branchId)) query = query.eq('branch_id', branchId);
     if (hasText(supplierId)) query = query.eq('party_id', supplierId);

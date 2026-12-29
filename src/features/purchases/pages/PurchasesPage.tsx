@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useStat
 import { useSearchParams } from 'react-router-dom';
 import {
   BarChart3,
+  FileEdit,
   FileText,
   History,
   Plus,
@@ -66,6 +67,7 @@ const isPurchaseTab = (value: string): value is PurchaseTab =>
   [
     'create',
     'list',
+    'drafts',
     'returns',
     'quotations',
     'bi_suppliers',
@@ -229,6 +231,7 @@ const PurchasesPage: React.FC = () => {
   const TABS = [
     { id: 'list', label: t('purchases_log'), icon: History },
     { id: 'create', label: t('new_invoice'), icon: Plus },
+    { id: 'drafts', label: 'المسودات', icon: FileEdit },
     { id: 'returns', label: t('supplier_returns'), icon: RefreshCw },
     { id: 'quotations', label: 'عروض الأسعار', icon: FileText },
     { id: 'bi_suppliers', label: 'تحليلات الموردين BI', icon: BarChart3 },

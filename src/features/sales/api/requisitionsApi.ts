@@ -365,6 +365,16 @@ export const requisitionsApi = {
     if (response.success !== true) throw new Error(response.error ?? 'invalid_status');
   },
 
+  /** Delete a draft requisition on the server (audited server side). */
+  deleteRequisition: async (recordId: string): Promise<void> => {
+    const { data, error } = await supabase.rpc('delete_sales_requisition', {
+      p_pr_id: recordId,
+    });
+    if (error) throw parseError(error);
+    const response = (data ?? {}) as unknown as { success?: boolean; error?: string };
+    if (response.success !== true) throw new Error(response.error ?? 'invalid_transition');
+  },
+
   /**
    * Server side history of the requisitions issued from the sales screen.
    * Plain joins (no PostgREST embeds) keep the typing honest: the table is

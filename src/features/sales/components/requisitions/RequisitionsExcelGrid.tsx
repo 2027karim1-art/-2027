@@ -196,17 +196,14 @@ export const RequisitionsExcelGrid: React.FC<RequisitionsExcelGridProps> = ({
       )}
 
       {duplicateRowNumbers.length > 0 && (
-        <div className="flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-extrabold text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
+        <div className="flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
           <AlertTriangle size={14} className="text-amber-600" />
-          <span>
-            تنبيه: يوجد أصناف مكررة في الأسطر ({duplicateRowNumbers.join('، ')}) — راجع الكميات أو
-            احذف التكرار قبل الإرسال.
-          </span>
+          <span>أسطر مكررة: ({duplicateRowNumbers.join('، ')})</span>
         </div>
       )}
 
       {/* Excel Table Container with Visible Border Lines */}
-      <CustomizableTableWrapper tableId="sales.requisitions" tableTitle="جدول طلبات المبيعات">
+      <CustomizableTableWrapper tableId="sales.requisitions" tableTitle="جدول المطلوبات">
         <div className="relative overflow-x-auto rounded-lg border-2 border-slate-400 bg-white shadow-xs dark:border-slate-700 dark:bg-slate-900">
           <table className="w-full min-w-[780px] border-collapse text-right text-[13px]">
             {/* Excel Header */}
@@ -216,13 +213,13 @@ export const RequisitionsExcelGrid: React.FC<RequisitionsExcelGridProps> = ({
                   #
                 </th>
                 <th className="border border-slate-600 px-3 py-2.5 font-extrabold">
-                  اسم القطعة المطلوبة <span className="text-amber-400">*</span>
+                  اسم القطعة <span className="text-amber-400">*</span>
                 </th>
                 <th className="w-56 border border-slate-600 px-3 py-2.5 font-extrabold">
-                  رقم القطعة (Part No)
+                  رقم القطعة
                 </th>
                 <th className="w-48 border border-slate-600 px-3 py-2.5 font-extrabold">
-                  الشركة الصانعة (Brand)
+                  الشركة الصانعة
                 </th>
                 <th className="w-24 border border-slate-600 px-2 py-2.5 text-center font-extrabold">
                   الكمية
@@ -278,7 +275,7 @@ export const RequisitionsExcelGrid: React.FC<RequisitionsExcelGridProps> = ({
                         <input
                           type="text"
                           value={item.name}
-                          placeholder="اكتب اسم القطعة أو ابحث في المخزن..."
+                          placeholder="اسم القطعة"
                           onChange={e => {
                             const val = e.target.value;
                             updateItem(item.id, {
@@ -313,7 +310,7 @@ export const RequisitionsExcelGrid: React.FC<RequisitionsExcelGridProps> = ({
                             onClick={() => {
                               updateItem(item.id, { productId: undefined });
                             }}
-                            title="مرتبط بصنف من المخزون — اضغط لفك الربط"
+                            title="فك الربط"
                             className="mx-1.5 flex shrink-0 items-center gap-0.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-900 hover:bg-emerald-200 dark:bg-emerald-950/80 dark:text-emerald-300"
                           >
                             <Sparkles size={11} />
@@ -330,7 +327,7 @@ export const RequisitionsExcelGrid: React.FC<RequisitionsExcelGridProps> = ({
                         type="text"
                         dir="ltr"
                         value={item.partNumber}
-                        placeholder="e.g. 12345-ABC"
+                        placeholder="Part No."
                         onChange={e => {
                           const val = e.target.value.toUpperCase();
                           updateItem(item.id, { partNumber: val });
@@ -363,7 +360,7 @@ export const RequisitionsExcelGrid: React.FC<RequisitionsExcelGridProps> = ({
                       <input
                         type="text"
                         value={item.brand}
-                        placeholder="تويوتا، بوش، دنسو..."
+                        placeholder="الشركة"
                         onChange={e => {
                           updateItem(item.id, { brand: e.target.value });
                         }}
@@ -392,7 +389,7 @@ export const RequisitionsExcelGrid: React.FC<RequisitionsExcelGridProps> = ({
                                 : String(item.quantity)
                           }
                           placeholder="0"
-                          title={hasQuantityIssue ? 'الكمية غير صحيحة — أدخل رقماً أكبر من صفر' : ''}
+                          title={hasQuantityIssue ? 'أدخل كمية أكبر من صفر' : ''}
                           onFocus={e => {
                             setEditingQtyRowId(item.id);
                             setEditingQtyDraft(item.quantity > 0 ? String(item.quantity) : '');
@@ -436,7 +433,7 @@ export const RequisitionsExcelGrid: React.FC<RequisitionsExcelGridProps> = ({
                       <input
                         type="text"
                         value={item.notes || ''}
-                        placeholder="موديل، سنة الصنع، مواصفات خاصة..."
+                        placeholder="ملاحظات"
                         onChange={e => {
                           updateItem(item.id, { notes: e.target.value });
                         }}
@@ -458,7 +455,7 @@ export const RequisitionsExcelGrid: React.FC<RequisitionsExcelGridProps> = ({
                           onClick={() => {
                             duplicateItem(item.id);
                           }}
-                          title="تكرار السطر"
+                          title="تكرار"
                           className="rounded p-1 text-slate-600 hover:bg-slate-200 hover:text-black dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
                         >
                           <Copy size={13} />
@@ -469,7 +466,7 @@ export const RequisitionsExcelGrid: React.FC<RequisitionsExcelGridProps> = ({
                             moveItem(item.id, 'up');
                           }}
                           disabled={index === 0 || reorderDisabled}
-                          title={reorderDisabled ? 'أزل البحث السريع لإعادة الترتيب' : 'تحريك لأعلى'}
+                          title="لأعلى"
                           className="rounded p-1 text-slate-600 hover:bg-slate-200 hover:text-black disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800"
                         >
                           <ArrowUp size={13} />
@@ -480,7 +477,7 @@ export const RequisitionsExcelGrid: React.FC<RequisitionsExcelGridProps> = ({
                             moveItem(item.id, 'down');
                           }}
                           disabled={index === filteredItems.length - 1 || reorderDisabled}
-                          title={reorderDisabled ? 'أزل البحث السريع لإعادة الترتيب' : 'تحريك لأسفل'}
+                          title="لأسفل"
                           className="rounded p-1 text-slate-600 hover:bg-slate-200 hover:text-black disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800"
                         >
                           <ArrowDown size={13} />
@@ -490,7 +487,7 @@ export const RequisitionsExcelGrid: React.FC<RequisitionsExcelGridProps> = ({
                           onClick={() => {
                             removeItem(item.id);
                           }}
-                          title="حذف السطر"
+                          title="حذف"
                           className="rounded p-1 text-rose-600 hover:bg-rose-100 hover:text-rose-800 dark:hover:bg-rose-950/60"
                         >
                           <Trash2 size={13} />
@@ -509,11 +506,11 @@ export const RequisitionsExcelGrid: React.FC<RequisitionsExcelGridProps> = ({
                   colSpan={4}
                   className="border border-slate-300 px-4 py-2.5 text-left dark:border-slate-700"
                 >
-                  <span>إجمالي الأصناف المعبأة: </span>
+                  <span>الأصناف: </span>
                   <span className="font-mono text-emerald-700 dark:text-emerald-400">
                     {nonEmptyCount}
                   </span>{' '}
-                  <span>من إجمالي {items.length} سطر | إجمالي الكمية المطلوبة:</span>
+                  <span>| الكمية:</span>
                 </td>
                 <td className="border border-slate-300 px-2 py-2.5 text-center font-mono text-sm font-extrabold text-blue-800 dark:border-slate-700 dark:text-blue-300">
                   {totalQuantity}
@@ -546,9 +543,7 @@ export const RequisitionsExcelGrid: React.FC<RequisitionsExcelGridProps> = ({
           dir="rtl"
         >
           <div className="flex items-center justify-between border-b border-slate-200 px-2 py-1 text-[11px] font-extrabold text-black dark:border-slate-800 dark:text-slate-200">
-            <span>
-              نتائج المخزون ({activeSearchField === 'partNumber' ? 'برقم القطعة' : 'بالاسم'}):
-            </span>
+            <span>نتائج المخزون ({visibleSuggestions.length})</span>
             <button
               type="button"
               onClick={() => {
@@ -562,11 +557,11 @@ export const RequisitionsExcelGrid: React.FC<RequisitionsExcelGridProps> = ({
 
           {isSearchLoading ? (
             <div className="p-3 text-center text-xs font-bold text-slate-600">
-              جاري البحث في المخزون...
+              جاري البحث...
             </div>
           ) : visibleSuggestions.length === 0 ? (
             <div className="p-3 text-center text-xs font-bold text-slate-600">
-              لا توجد مطابقة في المخزون، يمكنك المتابعة والكتابة يدوياً
+              لا توجد مطابقة
             </div>
           ) : (
             visibleSuggestions.map((prod, idx) => (

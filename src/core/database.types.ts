@@ -16629,6 +16629,18 @@ export type Database = {
         Args: { p_company_id: string; p_data: Json; p_user_id: string }
         Returns: Json
       }
+      delete_invoice_draft_v1: {
+        Args: { p_invoice_id: string }
+        Returns: Json
+      }
+      delete_sales_requisition: {
+        Args: { p_pr_id: string }
+        Returns: Json
+      }
+      save_invoice_draft_v1: {
+        Args: { p_company_id: string; p_data: Json; p_user_id: string }
+        Returns: Json
+      }
       complete_debt_task: {
         Args: {
           p_activity_id: string

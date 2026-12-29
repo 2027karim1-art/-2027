@@ -1,8 +1,11 @@
 import React, { Suspense, lazy, useState, useCallback, useEffect, useRef } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useReactToPrint } from 'react-to-print';
 import { AlertTriangle, Edit, Eye, FilePlus2, Loader2, Printer } from 'lucide-react';
 import { purchasesService } from '../service';
+import { invoiceDraftsApi } from '@/core/api/invoiceDraftsApi';
+import { parseError } from '@/core/utils/errorUtils';
+import { formatLocalDate } from '@/core/utils/dateUtils';
 import { useAuthStore } from '../../auth/store';
 import { useBranchFilter } from '../../branches/hooks/useBranchFilter';
 import { formatCurrency } from '@/core/utils';
@@ -59,12 +62,15 @@ const CreatePurchaseModal: React.FC<Props> = ({ onSuccess }) => {
     notes,
     currency,
     exchangeRate,
+    serverDraftId,
     setMetadata,
   } = usePurchaseStore();
   const { discountEnabled } = useDiscountStore();
   const { mutate: createPurchase, isPending } = useCreatePurchase();
   const { invoice: invoiceSettings } = useSettingsStore();
   const { showToast } = useFeedbackStore();
+  const queryClient = useQueryClient();
+  const [isSavingDraft, setIsSavingDraft] = useState(false);
   const purchaseIdempotencyKeyRef = useRef<string>(`pur_${Date.now()}_${crypto.randomUUID()}`);
   const { data: rawCashAccounts } = usePaymentAccounts();
   const { data: rawWarehouses } = useWarehouses();
@@ -151,10 +157,15 @@ const CreatePurchaseModal: React.FC<Props> = ({ onSuccess }) => {
 
   useEffect(() => {
     initializeItems(6);
-    // العملة الأساسية للمشتريات هي الريال السعودي (SAR) دائماً عند الفتح
-    setMetadata('currency', 'SAR');
-    setMetadata('exchangeRate', 1);
-    setMetadata('invoiceType', invoiceSettings.default_invoice_type);
+    const current = usePurchaseStore.getState();
+    const hasDraftWork =
+      Boolean(current.serverDraftId) ||
+      current.items.some(i => Boolean(i.productId) || i.name.trim() !== '');
+    if (!hasDraftWork) {
+      setMetadata('currency', 'SAR');
+      setMetadata('exchangeRate', 1);
+      setMetadata('invoiceType', invoiceSettings.default_invoice_type);
+    }
   }, [initializeItems, invoiceSettings.default_invoice_type, setMetadata]);
 
   useEffect((): (() => void) => {
@@ -218,17 +229,108 @@ const CreatePurchaseModal: React.FC<Props> = ({ onSuccess }) => {
   const handleActionSave = useCallback(
     (status: 'draft' | 'posted' | string): void => {
       if (status === 'draft') {
-        const validItems = filterValidPurchaseItems(items);
-        if (validItems.length === 0) {
+        if (isSavingDraft || isPending) return;
+        if (!companyId || !user?.id) {
+          showToast('جلسة العمل غير صالحة — يرجى تحديث الصفحة', 'error');
+          return;
+        }
+        const draftItems = items.filter(
+          item => (Boolean(item.productId) || item.name.trim() !== '') && item.quantity > 0
+        );
+        if (draftItems.length === 0) {
           showToast('لا توجد أصناف لحفظها كمسودة', 'warning');
           return;
         }
-        showToast('تم حفظ مسودة فاتورة المشتريات محلياً بنجاح', 'success');
+
+        const primaryWh =
+          (rawWarehouses ?? []).find(w => w.is_primary) ?? (rawWarehouses ?? [])[0];
+        const effectiveWarehouseId =
+          hasText(warehouseId) && (rawWarehouses ?? []).some(w => w.id === warehouseId)
+            ? warehouseId
+            : (primaryWh?.id ?? null);
+
+        const distributedDraft = distributePurchaseInvoiceDiscount(
+          draftItems,
+          invoiceDiscount,
+          discountEnabled && showDiscount
+        );
+
+        setIsSavingDraft(true);
+        void invoiceDraftsApi
+          .saveDraft({
+            companyId,
+            userId: user.id,
+            type: 'purchase',
+            invoiceId: serverDraftId,
+            branchId: selectedWarehouseBranchId,
+            partyId: supplier?.id || null,
+            paymentMethod: invoiceType,
+            paymentAccountId: cashboxId || null,
+            warehouseId: effectiveWarehouseId,
+            currencyCode: currency || 'SAR',
+            exchangeRate: currency === 'SAR' ? 1 : exchangeRate || 1,
+            issueDate: issueDate || formatLocalDate(),
+            paidAmount: invoiceType === 'credit' ? paidAmount || 0 : 0,
+            discountAmount: totals.totalDiscount || 0,
+            notes: notes.trim() || undefined,
+            items: distributedDraft.map(item => ({
+              productId: item.productId || null,
+              description: item.name || 'صنف',
+              quantity: item.quantity,
+              unitPrice: item.costPrice || 0,
+              costPrice: item.costPrice || 0,
+              discountAmount: item.effectiveDiscount || 0,
+              warehouseId: effectiveWarehouseId,
+            })),
+          })
+          .then(saved => {
+            setMetadata('serverDraftId', saved.id);
+            setMetadata('serverDraftNumber', saved.invoice_number);
+            void queryClient.invalidateQueries({ queryKey: ['purchases'] });
+            showToast(
+              saved.updated
+                ? `تم تحديث مسودة المشتريات #${saved.invoice_number} في قاعدة البيانات`
+                : `تم حفظ مسودة المشتريات #${saved.invoice_number} في قاعدة البيانات`,
+              'success'
+            );
+          })
+          .catch(err => {
+            showToast('تعذر حفظ المسودة: ' + parseError(err).message, 'error');
+          })
+          .finally(() => {
+            setIsSavingDraft(false);
+          });
         return;
       }
       handleSave();
     },
-    [items, showToast, handleSave]
+    [
+      cashboxId,
+      companyId,
+      currency,
+      discountEnabled,
+      exchangeRate,
+      handleSave,
+      invoiceDiscount,
+      invoiceType,
+      isPending,
+      isSavingDraft,
+      issueDate,
+      items,
+      notes,
+      paidAmount,
+      queryClient,
+      rawWarehouses,
+      selectedWarehouseBranchId,
+      serverDraftId,
+      setMetadata,
+      showDiscount,
+      showToast,
+      supplier?.id,
+      totals.totalDiscount,
+      user?.id,
+      warehouseId,
+    ]
   );
 
   const executeConfirm = useCallback((): void => {
@@ -245,6 +347,7 @@ const CreatePurchaseModal: React.FC<Props> = ({ onSuccess }) => {
         ? warehouseId
         : (primaryWh?.id ?? warehouseId);
 
+    const postedDraftId = usePurchaseStore.getState().serverDraftId;
     createPurchase(
       {
         supplierId: supplier.id,
@@ -273,6 +376,16 @@ const CreatePurchaseModal: React.FC<Props> = ({ onSuccess }) => {
       },
       {
         onSuccess: () => {
+          if (postedDraftId) {
+            void invoiceDraftsApi
+              .deleteDraft(postedDraftId)
+              .then(() => {
+                void queryClient.invalidateQueries({ queryKey: ['purchases'] });
+              })
+              .catch(() => {
+                // Best-effort cleanup
+              });
+          }
           purchaseIdempotencyKeyRef.current = `pur_${Date.now()}_${crypto.randomUUID()}`;
           setShowConfirmModal(false);
           resetCart();
@@ -295,6 +408,7 @@ const CreatePurchaseModal: React.FC<Props> = ({ onSuccess }) => {
     notes,
     onSuccess,
     paidAmount,
+    queryClient,
     rawWarehouses,
     resetCart,
     showDiscount,
@@ -516,7 +630,7 @@ const CreatePurchaseModal: React.FC<Props> = ({ onSuccess }) => {
               onPrint={() => {
                 handlePrint();
               }}
-              isSaving={isPending}
+              isSaving={isPending || isSavingDraft}
             />
           </div>
         </>
@@ -539,7 +653,7 @@ const CreatePurchaseModal: React.FC<Props> = ({ onSuccess }) => {
         onPrint={() => {
           handlePrint();
         }}
-        isSaving={isPending}
+        isSaving={isPending || isSavingDraft}
         totalAmount={totals.grandTotal}
         currencyCode={currency}
         canEditPrevious={Boolean(navigation.currentViewingInvoice)}

@@ -6,6 +6,7 @@ import type { AIEntityItem } from '../../../ai/core/types';
 export type PurchaseTab =
   | 'create'
   | 'list'
+  | 'drafts'
   | 'returns'
   | 'quotations'
   | 'bi_suppliers'

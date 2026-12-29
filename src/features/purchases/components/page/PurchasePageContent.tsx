@@ -5,6 +5,7 @@ import type { DatePreset } from '@/core/types/invoiceSearch';
 import type { PurchaseTab } from './usePurchasePrefill';
 
 const CreatePurchaseModal = lazy(() => import('../CreatePurchaseModal'));
+const PurchaseDraftsTab = lazy(() => import('../drafts/PurchaseDraftsTab'));
 const PurchaseReturnsView = lazy(() => import('../Returns/PurchaseReturnsView'));
 const PurchaseQuotationsTab = lazy(() => import('../quotations/PurchaseQuotationsTab'));
 const SupplierBiView = lazy(() =>
@@ -135,6 +136,19 @@ export const PurchasePageContent: React.FC<PageContentProps> = ({
             onPageChange={onPageChange}
           />
         </div>
+      );
+
+    case 'drafts':
+      return (
+        <Suspense fallback={null}>
+          <PurchaseDraftsTab
+            searchTerm={searchTerm}
+            onViewDetails={setViewInvoiceId}
+            onResumeDraft={() => {
+              setActiveTab('create');
+            }}
+          />
+        </Suspense>
       );
 
     case 'returns':
