@@ -68,6 +68,8 @@ const PartiesPage: React.FC<PartiesPageProps> = ({ partyType, title, icon, iconC
             if (nextTab !== 'statements') {
               next.delete('party');
               next.delete('currency');
+            }
+            if (nextTab !== 'statements' && nextTab !== 'ledger') {
               next.delete('from');
               next.delete('to');
             }

@@ -4,6 +4,7 @@ import {
   ArrowDownUp,
   CheckCircle2,
   Eye,
+  FileSpreadsheet,
   FileText,
   Loader2,
   Printer,
@@ -25,12 +26,14 @@ import EmptyState from '../../../../ui/base/EmptyState';
 import ShareButton from '../../../../ui/common/ShareButton';
 import SearchableAccountSelector from '../../../../ui/common/SearchableAccountSelector';
 import { useEntityInspectorStore } from '@/features/entity-inspector/store';
+import { useFeedbackStore } from '@/features/feedback/store';
 import {
   computeLedgerSummary,
   extractLedgerCurrencyBuckets,
   getAccountNatureArabic,
   getLedgerBalanceLabel,
 } from '../../utils/ledgerBalance';
+import { exportLedgerToExcel } from '../../utils/ledgerExcelExporter';
 import {
   formatStatementNumber,
   getCurrencyArabicLabel,
@@ -157,6 +160,7 @@ const LedgerView: React.FC<Props> = ({
   const urlTo = searchParams.get('to') ?? '';
 
   const { data: accounts } = useAccounts();
+  const { showToast } = useFeedbackStore();
   const [internalAccountId, setInternalAccountId] = useState<string>(urlAccountId);
   const [internalDateRange, setInternalDateRange] = useState<{ from: string; to: string }>(() => ({
     from: urlFrom || getLocalYearStart(),
@@ -165,6 +169,7 @@ const LedgerView: React.FC<Props> = ({
   const [selectedCurrency, setSelectedCurrency] = useState<string>('ALL');
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [chronological, setChronological] = useState<boolean>(true);
+  const [isExporting, setIsExporting] = useState<boolean>(false);
   const [colWidths, setColWidths] = useState<Map<LedgerColKey, number>>(() => readSavedColWidths());
   const activeResizeRef = useRef<{ key: LedgerColKey; startX: number; startW: number } | null>(
     null
@@ -176,6 +181,16 @@ const LedgerView: React.FC<Props> = ({
     if (urlAccountId) setInternalAccountId(urlAccountId);
   }, [urlAccountId]);
 
+  useEffect(() => {
+    if (externalDateRange) return;
+    if (urlFrom || urlTo) {
+      setInternalDateRange(prev => ({
+        from: urlFrom || prev.from,
+        to: urlTo || prev.to,
+      }));
+    }
+  }, [urlFrom, urlTo, externalDateRange]);
+
   const effectiveAccountId: string =
     accountId !== null && accountId !== undefined && accountId !== ''
       ? accountId
@@ -185,6 +200,26 @@ const LedgerView: React.FC<Props> = ({
     setSelectedCurrency('ALL');
     setSearchTerm('');
   }, [effectiveAccountId]);
+
+  const handleSetDateRange = useCallback(
+    (nextRange: { from: string; to: string }) => {
+      setInternalDateRange(nextRange);
+      if (showDateControls && !externalDateRange) {
+        setSearchParams(
+          prev => {
+            const next = new URLSearchParams(prev);
+            if (nextRange.from) next.set('from', nextRange.from);
+            else next.delete('from');
+            if (nextRange.to) next.set('to', nextRange.to);
+            else next.delete('to');
+            return next;
+          },
+          { replace: true }
+        );
+      }
+    },
+    [showDateControls, externalDateRange, setSearchParams]
+  );
 
   const handleSelectAccount = useCallback(
     (nextId: string) => {
@@ -345,6 +380,35 @@ const LedgerView: React.FC<Props> = ({
     });
   };
 
+  const handleExportExcel = async () => {
+    if (!effectiveAccountId || isExporting) return;
+    setIsExporting(true);
+    try {
+      await exportLedgerToExcel({
+        accountName: selectedAccountName,
+        accountCode: selectedAccountCode,
+        accountType: selectedAccountType,
+        currencyCode: summary.displayCurrency,
+        isForeignView: summary.isForeignView,
+        dateFrom: dateRange.from,
+        dateTo: dateRange.to,
+        openingBalance: summary.openingBalance,
+        openingForeignBalance: summary.openingForeignBalance,
+        rows: summary.rows,
+        totalDebit: summary.totalDebit,
+        totalCredit: summary.totalCredit,
+        closingBalance: summary.closingBalance,
+        closingForeignBalance: summary.closingForeignBalance,
+        reconciles: summary.reconciles,
+      });
+      showToast('تم تصدير دفتر الأستاذ إلى Excel بنجاح', 'success');
+    } catch {
+      showToast('تعذّر تصدير ملف Excel', 'error');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <div className="print-area flex h-full min-h-0 flex-col gap-1.5">
       {/* Compact Top Control Bar */}
@@ -369,7 +433,7 @@ const LedgerView: React.FC<Props> = ({
                 <button
                   key={p.key}
                   type="button"
-                  onClick={() => setInternalDateRange({ from: p.from, to: p.to })}
+                  onClick={() => handleSetDateRange({ from: p.from, to: p.to })}
                   className={cn(
                     'rounded px-2 py-1 text-xs font-extrabold transition-colors',
                     active
@@ -385,7 +449,7 @@ const LedgerView: React.FC<Props> = ({
               type="date"
               dir="ltr"
               value={dateRange.from}
-              onChange={e => setInternalDateRange(prev => ({ ...prev, from: e.target.value }))}
+              onChange={e => handleSetDateRange({ from: e.target.value, to: dateRange.to })}
               className="h-8 rounded border border-slate-300 bg-white px-1.5 font-mono text-xs font-bold text-slate-900 outline-none focus:border-blue-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             />
             <span className="text-xs font-bold text-slate-500">←</span>
@@ -393,7 +457,7 @@ const LedgerView: React.FC<Props> = ({
               type="date"
               dir="ltr"
               value={dateRange.to}
-              onChange={e => setInternalDateRange(prev => ({ ...prev, to: e.target.value }))}
+              onChange={e => handleSetDateRange({ from: dateRange.from, to: e.target.value })}
               className="h-8 rounded border border-slate-300 bg-white px-1.5 font-mono text-xs font-bold text-slate-900 outline-none focus:border-blue-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             />
           </div>
@@ -436,6 +500,23 @@ const LedgerView: React.FC<Props> = ({
                 <span className="hidden sm:inline">إعادة الأعمدة</span>
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => {
+                void handleExportExcel();
+              }}
+              disabled={isLoading || isExporting}
+              title="تصدير إلى Excel (.xlsx)"
+              className="inline-flex h-8 items-center gap-1 rounded border border-emerald-300 bg-emerald-50 px-2 text-xs font-extrabold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+            >
+              {isExporting ? (
+                <Loader2 size={13} className="animate-spin" />
+              ) : (
+                <FileSpreadsheet size={13} />
+              )}
+              <span className="hidden sm:inline">Excel</span>
+            </button>
 
             <button
               type="button"
