@@ -2863,6 +2863,35 @@ html:not(.dark) [data-clear-black-text='true'] {
   html:not(.dark) table.classic-almeezan-statement tbody tr td {
     border-color: #a9a9a9 !important;
   }
+  html:not(.dark) table.classic-almeezan-statement tbody tr.classic-row-debit,
+  html:not(.dark) table.classic-almeezan-statement tbody tr.classic-row-debit td:not(.classic-actions-cell),
+  html:not(.dark) table.classic-almeezan-statement tbody tr.classic-row-debit td.classic-desc-cell button {
+    background-color: #fffaf0;
+    color: #800000 !important;
+  }
+  html:not(.dark) table.classic-almeezan-statement tbody tr.classic-row-credit,
+  html:not(.dark) table.classic-almeezan-statement tbody tr.classic-row-credit td:not(.classic-actions-cell),
+  html:not(.dark) table.classic-almeezan-statement tbody tr.classic-row-credit td.classic-desc-cell button {
+    background-color: #fffaf0;
+    color: #00008b !important;
+  }
+  html:not(.dark) table.classic-almeezan-statement tbody tr.classic-row-item,
+  html:not(.dark) table.classic-almeezan-statement tbody tr.classic-row-item td {
+    background-color: #fffaf0;
+    color: #006400 !important;
+  }
+  html:not(.dark) table.classic-almeezan-statement tbody tr.classic-row-summary,
+  html:not(.dark) table.classic-almeezan-statement tbody tr.classic-row-summary td {
+    background-color: #fffaf0;
+    color: #000000 !important;
+  }
+  html:not(.dark) table.classic-almeezan-statement tbody tr.classic-row-selected,
+  html:not(.dark) table.classic-almeezan-statement tbody tr.classic-row-selected td {
+    background-color: #b4d4e9 !important;
+  }
+  html:not(.dark) table.classic-almeezan-statement tbody tr:not(.classic-row-selected):hover td {
+    background-color: #ebf4fb !important;
+  }
 }
 
 html:not(.dark) :is(table:not(.classic-almeezan-statement), .excel-cell-content, .printable-invoice-container)

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useMemo, useRef, useState } from 'react';
 import {
   ArrowDownUp,
   Check,
@@ -6,6 +6,7 @@ import {
   Copy,
   FileSpreadsheet,
   ListTree,
+  RotateCcw,
   Square,
   Type,
 } from 'lucide-react';
@@ -28,6 +29,62 @@ import { StatementExcelRow } from './excel/StatementExcelRow';
 import { StatementExcelFooter } from './excel/StatementExcelFooter';
 
 const DENSITY_STORAGE_KEY = 'erp_statement_excel_density';
+const COL_WIDTHS_STORAGE_KEY = 'erp_statement_excel_col_widths_v1';
+
+type StatementColKey =
+  | 'select'
+  | 'date'
+  | 'debit'
+  | 'credit'
+  | 'balance'
+  | 'description'
+  | 'movementNote'
+  | 'qty'
+  | 'unitPrice'
+  | 'lineTotal'
+  | 'actions';
+
+const COL_ORDER: ReadonlyArray<StatementColKey> = [
+  'select',
+  'date',
+  'debit',
+  'credit',
+  'balance',
+  'description',
+  'movementNote',
+  'qty',
+  'unitPrice',
+  'lineTotal',
+  'actions',
+];
+
+const DEFAULT_COL_WIDTHS = new Map<StatementColKey, number>([
+  ['select', 28],
+  ['date', 82],
+  ['debit', 78],
+  ['credit', 78],
+  ['balance', 84],
+  ['description', 290],
+  ['movementNote', 138],
+  ['qty', 52],
+  ['unitPrice', 66],
+  ['lineTotal', 72],
+  ['actions', 72],
+]);
+
+const MIN_COL_WIDTHS = new Map<StatementColKey, number>([
+  ['select', 24],
+  ['date', 62],
+  ['debit', 58],
+  ['credit', 58],
+  ['balance', 62],
+  ['description', 130],
+  ['movementNote', 68],
+  ['qty', 38],
+  ['unitPrice', 48],
+  ['lineTotal', 52],
+  ['actions', 54],
+]);
 
 const readSavedDensity = (): ExcelDensityMode => {
   try {
@@ -37,6 +94,37 @@ const readSavedDensity = (): ExcelDensityMode => {
     // ignore storage errors
   }
   return 'comfortable';
+};
+
+const readSavedColWidths = (): Map<StatementColKey, number> => {
+  const next = new Map(DEFAULT_COL_WIDTHS);
+  try {
+    const raw = localStorage.getItem(COL_WIDTHS_STORAGE_KEY);
+    if (!raw) return next;
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    for (const key of COL_ORDER) {
+      const val = parsed[key];
+      const min = MIN_COL_WIDTHS.get(key) ?? 40;
+      if (typeof val === 'number' && Number.isFinite(val)) {
+        next.set(key, Math.min(720, Math.max(min, Math.round(val))));
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return next;
+};
+
+const persistColWidths = (widths: Map<StatementColKey, number>): void => {
+  try {
+    const obj: Record<string, number> = {};
+    for (const [k, v] of widths.entries()) {
+      obj[k] = v;
+    }
+    localStorage.setItem(COL_WIDTHS_STORAGE_KEY, JSON.stringify(obj));
+  } catch {
+    // ignore storage errors
+  }
 };
 
 interface StatementExcelViewProps {
@@ -114,6 +202,80 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
   const [activeCell, setActiveCell] = useState<{ row: number; col: number } | null>(null);
   const [copiedFormula, setCopiedFormula] = useState(false);
   const [pickedCurrency, setPickedCurrency] = useState<string | null>(null);
+  const [colWidths, setColWidths] = useState<Map<StatementColKey, number>>(readSavedColWidths);
+  const resizingRef = useRef<{ key: StatementColKey; startX: number; startWidth: number } | null>(null);
+
+  const hasCustomColWidths = useMemo(
+    () => COL_ORDER.some(k => colWidths.get(k) !== DEFAULT_COL_WIDTHS.get(k)),
+    [colWidths]
+  );
+
+  const totalTableWidth = useMemo(
+    () => COL_ORDER.reduce((sum, k) => sum + (colWidths.get(k) ?? DEFAULT_COL_WIDTHS.get(k) ?? 80), 0),
+    [colWidths]
+  );
+
+  const startColResize = useCallback(
+    (key: StatementColKey, e: React.PointerEvent<HTMLSpanElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const startWidth = colWidths.get(key) ?? DEFAULT_COL_WIDTHS.get(key) ?? 80;
+      const startX = e.clientX;
+      resizingRef.current = { key, startX, startWidth };
+
+      const onMove = (moveEvt: PointerEvent): void => {
+        const active = resizingRef.current;
+        if (!active) return;
+        const min = MIN_COL_WIDTHS.get(active.key) ?? 38;
+        // RTL layout: dragging left (smaller clientX) widens the column
+        const delta = active.startX - moveEvt.clientX;
+        const nextWidth = Math.min(720, Math.max(min, Math.round(active.startWidth + delta)));
+        setColWidths(prev => {
+          if (prev.get(active.key) === nextWidth) return prev;
+          const next = new Map(prev);
+          next.set(active.key, nextWidth);
+          return next;
+        });
+      };
+
+      const onUp = (): void => {
+        resizingRef.current = null;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        setColWidths(prev => {
+          persistColWidths(prev);
+          return prev;
+        });
+      };
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    },
+    [colWidths]
+  );
+
+  const resetColWidth = useCallback((key: StatementColKey) => {
+    const def = DEFAULT_COL_WIDTHS.get(key);
+    if (def === undefined) return;
+    setColWidths(prev => {
+      const next = new Map(prev);
+      next.set(key, def);
+      persistColWidths(next);
+      return next;
+    });
+  }, []);
+
+  const resetAllColWidths = useCallback(() => {
+    const next = new Map(DEFAULT_COL_WIDTHS);
+    setColWidths(next);
+    try {
+      localStorage.removeItem(COL_WIDTHS_STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   const setDensityMode = (mode: ExcelDensityMode) => {
     setDensityModeState(mode);
@@ -371,6 +533,18 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
               </button>
             ))}
           </div>
+
+          {hasCustomColWidths && (
+            <button
+              type="button"
+              onClick={resetAllColWidths}
+              className="inline-flex items-center gap-1 rounded border border-[#A9A9A9] bg-white px-1.5 py-0.5 text-[10.5px] font-bold text-[#800000] hover:bg-[#FAEBD7]/70 dark:border-slate-600 dark:bg-slate-800 dark:text-rose-300"
+              title="إعادة عرض الأعمدة للوضع الافتراضي"
+            >
+              <RotateCcw size={10} />
+              <span>إعادة الأعمدة</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -430,15 +604,26 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
         <table
           role="grid"
           aria-label={`${reportTitle}: ${partyName}`}
+          style={{ width: `${totalTableWidth}px`, minWidth: '100%' }}
           className={cn(
-            'alnadary-table classic-almeezan-statement w-full min-w-[920px] border-collapse text-right',
+            'alnadary-table classic-almeezan-statement table-fixed border-collapse text-right',
             density.tableText
           )}
         >
+          <colgroup>
+            {COL_ORDER.map(key => (
+              <col
+                key={key}
+                style={{ width: `${colWidths.get(key) ?? DEFAULT_COL_WIDTHS.get(key) ?? 80}px` }}
+                className={key === 'select' || key === 'actions' ? 'no-print' : undefined}
+              />
+            ))}
+          </colgroup>
+
           <thead className="sticky top-0 z-20 select-none">
             {/* Row 0: Single Compact Classic Customer Banner (#F5F5F5 bg + #000080 Navy text) */}
             <tr className="classic-banner-row bg-[#F5F5F5] text-xs font-extrabold text-[#000080] dark:bg-slate-800 dark:text-sky-200">
-              <th colSpan={7} className={cn('px-2 py-0.5 text-center', gridBorder)}>
+              <th colSpan={7} className={cn('truncate px-2 py-0.5 text-center', gridBorder)}>
                 <span>{partyBannerLabel}: </span>
                 <span>{partyName}</span>
                 {cleanPartyPhone ? (
@@ -447,38 +632,70 @@ export const StatementExcelView: React.FC<StatementExcelViewProps> = ({
                   </span>
                 ) : null}
               </th>
-              <th colSpan={4} className={cn('px-2 py-0.5 text-center', gridBorder)}>
+              <th colSpan={4} className={cn('truncate px-2 py-0.5 text-center', gridBorder)}>
                 <span>العملة: {activeCurrencyLabel}</span>
               </th>
             </tr>
 
-            {/* Row 1: Column Headers (#FAEBD7 AntiqueWhite bg + #000000 Black bold text) */}
+            {/* Row 1: Resizable Column Headers (#FAEBD7 AntiqueWhite bg + #000000 Black bold text) */}
             <tr
               className={cn(
                 'classic-col-header-row bg-[#FAEBD7] font-bold text-black dark:bg-slate-800/95 dark:text-slate-100',
                 density.headerText
               )}
             >
-              <th className={cn('no-print w-8 p-1 text-center text-black dark:text-slate-100', gridBorder)}>
-                <button
-                  type="button"
-                  onClick={onToggleSelectAll}
-                  className="inline-flex items-center justify-center text-black hover:text-[#00008B] dark:text-slate-300 dark:hover:text-sky-300"
-                  title="تحديد / إلغاء تحديد الكل"
+              {(
+                [
+                  { key: 'select', label: '', isSelect: true, noPrint: true },
+                  { key: 'date', label: 'التاريخ' },
+                  { key: 'debit', label: 'مدين' },
+                  { key: 'credit', label: 'دائن' },
+                  { key: 'balance', label: 'الرصيد' },
+                  { key: 'description', label: 'البيان' },
+                  { key: 'movementNote', label: 'بيان الحركة' },
+                  { key: 'qty', label: 'الكمية' },
+                  { key: 'unitPrice', label: 'سعر الإفرادي' },
+                  { key: 'lineTotal', label: 'الإجمالي' },
+                  { key: 'actions', label: 'الإجراءات', noPrint: true },
+                ] as ReadonlyArray<{
+                  key: StatementColKey;
+                  label: string;
+                  isSelect?: boolean;
+                  noPrint?: boolean;
+                }>
+              ).map(col => (
+                <th
+                  key={col.key}
+                  className={cn(
+                    'relative overflow-hidden whitespace-nowrap p-1 text-center',
+                    col.isSelect ? 'px-0.5 text-black dark:text-slate-100' : 'truncate px-1',
+                    col.noPrint && 'no-print',
+                    gridBorder
+                  )}
                 >
-                  {allSelected ? <CheckSquare size={14} /> : <Square size={14} />}
-                </button>
-              </th>
-              <th className={cn('w-24 p-1 text-center', gridBorder)}>التاريخ</th>
-              <th className={cn('w-24 p-1 text-center', gridBorder)}>مدين</th>
-              <th className={cn('w-24 p-1 text-center', gridBorder)}>دائن</th>
-              <th className={cn('w-24 p-1 text-center', gridBorder)}>الرصيد</th>
-              <th className={cn('min-w-[230px] p-1 text-center', gridBorder)}>البيان</th>
-              <th className={cn('w-32 p-1 text-center', gridBorder)}>بيان الحركة</th>
-              <th className={cn('w-16 p-1 text-center', gridBorder)}>الكمية</th>
-              <th className={cn('w-20 p-1 text-center', gridBorder)}>سعر الإفرادي</th>
-              <th className={cn('w-20 p-1 text-center', gridBorder)}>الإجمالي</th>
-              <th className={cn('no-print w-24 p-1 text-center', gridBorder)}>الإجراءات</th>
+                  {col.isSelect ? (
+                    <button
+                      type="button"
+                      onClick={onToggleSelectAll}
+                      className="inline-flex h-5 w-5 items-center justify-center text-black hover:text-[#00008B] dark:text-slate-300 dark:hover:text-sky-300"
+                      title="تحديد / إلغاء تحديد الكل"
+                    >
+                      {allSelected ? <CheckSquare size={13} /> : <Square size={13} />}
+                    </button>
+                  ) : (
+                    <span>{col.label}</span>
+                  )}
+                  <span
+                    role="separator"
+                    aria-orientation="vertical"
+                    aria-label={`تغيير عرض عمود ${col.label || 'التحديد'}`}
+                    onPointerDown={e => startColResize(col.key, e)}
+                    onDoubleClick={() => resetColWidth(col.key)}
+                    title="اسحب لتغيير عرض العمود (نقر مزدوج لإعادة الضبط)"
+                    className="no-print absolute inset-y-0 left-0 z-10 w-1.5 cursor-col-resize touch-none transition-colors hover:bg-[#00008B]/60 active:bg-[#00008B]"
+                  />
+                </th>
+              ))}
             </tr>
           </thead>
 

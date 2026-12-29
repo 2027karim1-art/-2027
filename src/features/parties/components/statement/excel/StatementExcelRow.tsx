@@ -102,8 +102,21 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
   const rowBg = colorStyle
     ? cn(colorStyle.bg, colorStyle.border)
     : isSelected
-      ? 'bg-[#B4D4E9] outline-1 -outline-offset-2 outline-dotted outline-[#00008B]/75 dark:bg-sky-900/60 dark:outline-sky-300'
-      : 'bg-[#FFFAF0] dark:bg-slate-950';
+      ? 'classic-row-selected bg-[#B4D4E9] outline-1 -outline-offset-2 outline-dotted outline-[#00008B]/75 dark:bg-sky-900/60 dark:outline-sky-300'
+      : isCreditRow
+        ? 'classic-row-credit bg-[#FFFAF0] dark:bg-slate-950'
+        : isDebitRow
+          ? 'classic-row-debit bg-[#FFFAF0] dark:bg-slate-950'
+          : 'bg-[#FFFAF0] dark:bg-slate-950';
+
+  const rowSemanticClass =
+    colorStyle
+      ? ''
+      : isCreditRow
+        ? 'classic-row-credit'
+        : isDebitRow
+          ? 'classic-row-debit'
+          : '';
 
   const cellRing = (colIdx: number) =>
     activeCellCol === colIdx
@@ -126,13 +139,14 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
       <tr
         className={cn(
           'transition-colors hover:bg-[#EBF4FB] dark:hover:bg-slate-800/80',
+          rowSemanticClass,
           rowBg,
           rowTextColor
         )}
       >
-        {/* Col 0: Selection Checkbox */}
+        {/* Col 0: Selection Checkbox (compact — fits checkbox only) */}
         <td
-          className={cn('no-print w-9 text-center align-middle', cellPad, gridBorder)}
+          className={cn('no-print px-0.5 py-0.5 text-center align-middle', gridBorder)}
           onClick={e => {
             e.stopPropagation();
           }}
@@ -142,13 +156,13 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
             onClick={e => {
               onToggleSelection(row.id, e);
             }}
-            className="inline-flex items-center justify-center text-[#555555] hover:text-[#00008B] dark:text-slate-400 dark:hover:text-sky-300"
+            className="inline-flex h-5 w-5 items-center justify-center text-[#555555] hover:text-[#00008B] dark:text-slate-400 dark:hover:text-sky-300"
             title="تحديد الحركة"
           >
             {isSelected ? (
-              <CheckSquare size={15} className="text-[#00008B] dark:text-sky-300" />
+              <CheckSquare size={13} className="text-[#00008B] dark:text-sky-300" />
             ) : (
-              <Square size={15} />
+              <Square size={13} />
             )}
           </button>
         </td>
@@ -159,7 +173,7 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
             onSelectCell(0);
           }}
           className={cn(
-            'cursor-cell whitespace-nowrap text-center align-middle font-mono font-bold',
+            'cursor-cell overflow-hidden truncate whitespace-nowrap text-center align-middle font-mono font-bold',
             rowTextColor,
             density.monoText,
             cellPad,
@@ -182,7 +196,7 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
             onSelectCell(1);
           }}
           className={cn(
-            'cursor-cell whitespace-nowrap text-left align-middle font-mono font-bold tabular-nums',
+            'cursor-cell overflow-hidden truncate whitespace-nowrap text-left align-middle font-mono font-bold tabular-nums',
             row.debit > 0 ? rowTextColor : 'text-center',
             density.monoText,
             cellPad,
@@ -200,7 +214,7 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
             onSelectCell(2);
           }}
           className={cn(
-            'cursor-cell whitespace-nowrap text-left align-middle font-mono font-bold tabular-nums',
+            'cursor-cell overflow-hidden truncate whitespace-nowrap text-left align-middle font-mono font-bold tabular-nums',
             row.credit > 0 ? rowTextColor : 'text-center',
             density.monoText,
             cellPad,
@@ -218,7 +232,7 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
             onSelectCell(3);
           }}
           className={cn(
-            'cursor-cell whitespace-nowrap text-left align-middle font-mono font-bold tabular-nums',
+            'cursor-cell overflow-hidden truncate whitespace-nowrap text-left align-middle font-mono font-bold tabular-nums',
             rowTextColor,
             density.monoText,
             cellPad,
@@ -235,9 +249,15 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
           onClick={() => {
             onSelectCell(4);
           }}
-          className={cn('cursor-cell text-right align-middle', cellPad, gridBorder, cellRing(4))}
+          className={cn(
+            'classic-desc-cell cursor-cell overflow-hidden text-right align-middle',
+            cellPad,
+            gridBorder,
+            cellRing(4)
+          )}
+          title={docTitle}
         >
-          <div className="flex items-center gap-1.5">
+          <div className="flex min-w-0 items-center gap-1 overflow-hidden">
             {row.reference_id && !isPaymentLeg && (
               <button
                 type="button"
@@ -245,12 +265,12 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
                   onToggleExpand(row.id, e);
                 }}
                 className={cn(
-                  'shrink-0 rounded p-0.5 opacity-75 hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10',
+                  'shrink-0 rounded p-0.5 opacity-80 hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10',
                   rowTextColor
                 )}
                 title={isExpanded ? 'إخفاء الأصناف والتفاصيل' : 'إظهار الأصناف والتفاصيل'}
               >
-                {isExpanded ? <ChevronDown size={14} /> : <ChevronLeft size={14} />}
+                {isExpanded ? <ChevronDown size={13} /> : <ChevronLeft size={13} />}
               </button>
             )}
 
@@ -259,21 +279,22 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
                 type="button"
                 onClick={handleOpenDocument}
                 className={cn(
-                  'whitespace-nowrap text-right font-bold hover:underline',
+                  'min-w-0 truncate text-right font-bold hover:underline',
                   density.tableText,
                   rowTextColor
                 )}
-                title="فتح ومعاينة المستند الأصلي"
+                title={`فتح ومعاينة: ${docTitle}`}
               >
                 {docTitle}
               </button>
             ) : (
               <span
                 className={cn(
-                  'whitespace-nowrap font-bold',
+                  'min-w-0 truncate font-bold',
                   density.tableText,
                   rowTextColor
                 )}
+                title={docTitle}
               >
                 {docTitle}
               </span>
@@ -282,7 +303,7 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
             {showCurrencyBadge && (
               <span
                 className={cn(
-                  'shrink-0 rounded border border-[#A9A9A9] px-1 py-0.5 font-mono text-[10px] font-bold',
+                  'shrink-0 rounded border border-[#A9A9A9] px-1 py-0.2 font-mono text-[9.5px] font-bold',
                   rowTextColor
                 )}
               >
@@ -291,25 +312,27 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
             )}
 
             {row.branch_name && (
-              <span className="shrink-0 rounded border border-[#A9A9A9]/70 bg-white/60 px-1.5 py-0.5 text-[10px] font-bold text-[#333333] dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">
+              <span className="shrink-0 rounded border border-[#A9A9A9]/70 bg-white/60 px-1 py-0.2 text-[9.5px] font-bold text-[#333333] dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">
                 {row.branch_name}
               </span>
             )}
 
             {row.posting_status && row.posting_status !== 'posted' && (
-              <span className="shrink-0 rounded border border-[#A9A9A9] bg-[#FAEBD7] px-1.5 py-0.5 text-[10px] font-bold text-[#800000] dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+              <span className="shrink-0 rounded border border-[#A9A9A9] bg-[#FAEBD7] px-1 py-0.2 text-[9.5px] font-bold text-[#800000] dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
                 {row.posting_status === 'draft' ? 'مسودة' : row.posting_status}
               </span>
             )}
 
             {row.reference_id && (isInv || isBond) && (
-              <EntityInfoDot
-                type={isInv ? 'invoice' : 'bond'}
-                id={row.reference_id}
-                label={row.ref}
-                subType={refType}
-                size="xs"
-              />
+              <span className="shrink-0">
+                <EntityInfoDot
+                  type={isInv ? 'invoice' : 'bond'}
+                  id={row.reference_id}
+                  label={row.ref}
+                  subType={refType}
+                  size="xs"
+                />
+              </span>
             )}
           </div>
         </td>
@@ -320,7 +343,7 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
             onSelectCell(5);
           }}
           className={cn(
-            'cursor-cell max-w-[180px] truncate text-right align-middle font-bold',
+            'cursor-cell overflow-hidden truncate text-right align-middle font-bold',
             rowTextColor,
             density.tableText,
             cellPad,
@@ -356,22 +379,22 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
           className={cn('cursor-cell text-center align-middle', cellPad, gridBorder, cellRing(8))}
         />
 
-        {/* Col J (9): الإجراءات */}
+        {/* Col J (9): الإجراءات (compact icon strip) */}
         <td
-          className={cn('no-print whitespace-nowrap text-center align-middle', cellPad, gridBorder)}
+          className={cn('classic-actions-cell no-print whitespace-nowrap px-0.5 py-0.5 text-center align-middle', gridBorder)}
           onClick={e => {
             e.stopPropagation();
           }}
         >
-          <div className="flex items-center justify-center gap-0.5">
+          <div className="flex items-center justify-center gap-0">
             {row.reference_id && (
               <button
                 type="button"
                 onClick={handleOpenDocument}
                 title="معاينة المستند"
-                className="rounded-md p-1 text-blue-700 transition-colors hover:bg-blue-100 dark:text-blue-400 dark:hover:bg-blue-950/50"
+                className="rounded p-0.5 text-[#00008B] transition-colors hover:bg-blue-100 dark:text-blue-400 dark:hover:bg-blue-950/50"
               >
-                <Eye size={14} />
+                <Eye size={12.5} />
               </button>
             )}
 
@@ -382,9 +405,9 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
                   if (row.reference_id) onEditInvoice(row.reference_id);
                 }}
                 title="تعديل الفاتورة أو تحويل عملتها"
-                className="rounded-md p-1 text-amber-700 transition-colors hover:bg-amber-100 dark:text-amber-400 dark:hover:bg-amber-950/50"
+                className="rounded p-0.5 text-amber-700 transition-colors hover:bg-amber-100 dark:text-amber-400 dark:hover:bg-amber-950/50"
               >
-                <Edit size={14} />
+                <Edit size={12.5} />
               </button>
             )}
 
@@ -394,9 +417,9 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
                 onPrintSingleTransaction(row);
               }}
               title="طباعة المعاملة"
-              className="rounded-md p-1 text-slate-700 transition-colors hover:bg-slate-200/80 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="rounded p-0.5 text-slate-700 transition-colors hover:bg-slate-200/80 dark:text-slate-200 dark:hover:bg-slate-700"
             >
-              <Printer size={14} />
+              <Printer size={12.5} />
             </button>
 
             <div className="relative">
@@ -408,7 +431,7 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
                 }}
                 title={colorKey ? 'تعديل أو مسح اللون' : 'تلوين الصف'}
                 className={cn(
-                  'rounded-md p-1 transition-colors',
+                  'rounded p-0.5 transition-colors',
                   colorKey === 'emerald'
                     ? 'bg-emerald-100 text-emerald-700'
                     : colorKey === 'rose'
@@ -420,7 +443,7 @@ const StatementExcelRowComponent: React.FC<StatementExcelRowProps> = ({
                           : 'text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 dark:hover:bg-slate-700'
                 )}
               >
-                <Palette size={14} />
+                <Palette size={12.5} />
               </button>
 
               {isColorPickerOpen && (
