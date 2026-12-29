@@ -67,6 +67,27 @@ export const StatementToolbar: React.FC<StatementToolbarProps> = ({
   hiddenReversalsCount = 0,
 }) => {
   const isSupplier = partyType === 'supplier';
+  const [isFiltersOpen, setIsFiltersOpen] = React.useState(false);
+  const toolbarRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (!isFiltersOpen) return;
+    const onOutside = (e: MouseEvent): void => {
+      if (toolbarRef.current && !toolbarRef.current.contains(e.target as Node)) {
+        setIsFiltersOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') setIsFiltersOpen(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [isFiltersOpen]);
+
   const balanceMap = React.useMemo(() => {
     const map = new Map<string, number>();
     (currencyBalances ?? []).forEach(b => {
@@ -85,20 +106,20 @@ export const StatementToolbar: React.FC<StatementToolbarProps> = ({
     title: string;
   }> = [
     {
-      id: 'unsettled',
-      label: 'المتبقي وغير المسدد',
-      count: settlementStats.unsettledCount,
-      icon: Clock,
-      activeClass: 'bg-indigo-600 text-white shadow-sm ring-1 ring-indigo-400/70',
-      title: 'عرض المعاملات النشطة وغير المسددة فقط مع إخفاء الفواتير المسددة بالكامل',
-    },
-    {
       id: 'all',
       label: 'الكل',
       count: settlementStats.totalCount,
       icon: Layers,
       activeClass: 'bg-slate-900 text-white shadow-sm dark:bg-slate-100 dark:text-slate-900',
       title: 'عرض جميع الحركات بلا استثناء للتدقيق والمراجعة التاريخية الكاملة',
+    },
+    {
+      id: 'unsettled',
+      label: 'المتبقي وغير المسدد',
+      count: settlementStats.unsettledCount,
+      icon: Clock,
+      activeClass: 'bg-indigo-600 text-white shadow-sm ring-1 ring-indigo-400/70',
+      title: 'عرض المعاملات النشطة وغير المسددة فقط مع إخفاء الفواتير المسددة بالكامل',
     },
     {
       id: 'partially_settled',
@@ -134,20 +155,23 @@ export const StatementToolbar: React.FC<StatementToolbarProps> = ({
     },
   ];
 
+  const activeFilterObj = filterChips.find(c => c.id === settlementFilter);
+  const hasNonDefaultFilter = settlementFilter !== 'all';
+
   return (
-    <div className="no-print shrink-0">
-      <div className="rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-2 py-1 shadow-2xs">
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
-          {/* Currency Pills + Compact Settlement Filter Chips in one ultra-compact top bar */}
-          <div className="no-scrollbar flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto">
+    <div ref={toolbarRef} className="no-print relative z-20 shrink-0">
+      <div className="rounded border border-[#A9A9A9] bg-[#F5F5F5] px-2 py-1 dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex items-center justify-between gap-1.5">
+          {/* Left cluster: Only Currency Pills (compact & essential) */}
+          <div className="no-scrollbar flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto">
             <button
               type="button"
               onClick={() => setSelectedCurrency('ALL')}
               className={cn(
-                'shrink-0 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-bold transition-all',
+                'shrink-0 whitespace-nowrap rounded border px-2 py-0.5 text-[11px] font-bold transition-colors',
                 selectedCurrency === 'ALL'
-                  ? 'bg-blue-600 text-white shadow-2xs'
-                  : 'border border-slate-200/80 bg-slate-50 text-black hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200'
+                  ? 'border-[#000080] bg-[#B4D4E9] text-[#000080] dark:border-sky-500 dark:bg-sky-700 dark:text-white'
+                  : 'border-[#A9A9A9] bg-white text-[#000080] hover:bg-[#FAEBD7]/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
               )}
             >
               العملات
@@ -164,23 +188,21 @@ export const StatementToolbar: React.FC<StatementToolbarProps> = ({
                   type="button"
                   onClick={() => setSelectedCurrency(curr)}
                   className={cn(
-                    'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-bold transition-all',
+                    'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border px-2 py-0.5 text-[11px] font-bold transition-colors',
                     isActive
-                      ? curr === 'YER'
-                        ? 'bg-amber-600 text-white shadow-2xs'
-                        : 'bg-emerald-600 text-white shadow-2xs'
-                      : 'border border-slate-200/80 bg-slate-50 text-black hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200'
+                      ? 'border-[#000080] bg-[#B4D4E9] text-[#000080] dark:border-sky-500 dark:bg-sky-700 dark:text-white'
+                      : 'border-[#A9A9A9] bg-white text-[#000080] hover:bg-[#FAEBD7]/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                   )}
                 >
-                  <span className="font-mono font-black">{curr}</span>
+                  <span className="font-mono font-bold">{curr}</span>
                   {hasBal && (
                     <span
                       dir="ltr"
                       className={cn(
-                        'rounded px-1 py-0.5 font-mono text-[10px] font-bold leading-none',
-                        isActive
-                          ? 'bg-white/20 text-white'
-                          : 'bg-white text-black shadow-2xs dark:bg-slate-700 dark:text-slate-100'
+                        'font-mono text-[10.5px] font-bold',
+                        isSupplier
+                          ? (bal > 0 ? 'text-[#800000] dark:text-rose-300' : 'text-[#00008B] dark:text-sky-300')
+                          : (bal > 0 ? 'text-[#800000] dark:text-rose-300' : 'text-[#00008B] dark:text-sky-300')
                       )}
                     >
                       {formatCurrency(Math.abs(bal), curr)} {balanceDirLabel}
@@ -189,11 +211,61 @@ export const StatementToolbar: React.FC<StatementToolbarProps> = ({
                 </button>
               );
             })}
+          </div>
 
-            <span className="mx-0.5 h-4 w-px shrink-0 bg-slate-200 dark:bg-slate-700" />
+          {/* Right cluster: Compact Search + Single Collapsible Filters Dropdown */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            <div className="relative w-36 sm:w-44">
+              <Search
+                size={12}
+                className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[#000080]/60 dark:text-slate-400"
+              />
+              <input
+                type="text"
+                placeholder="بحث برقم أو بيان..."
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                className="w-full rounded border border-[#A9A9A9] bg-white py-0.5 pl-5 pr-6 text-[11px] font-bold text-black focus:border-[#000080] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute left-1 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-500 hover:text-rose-600"
+                  title="مسح البحث"
+                >
+                  <X size={11} />
+                </button>
+              )}
+            </div>
 
-            <Filter size={11} className="hidden shrink-0 text-slate-500 xl:block" />
+            <button
+              type="button"
+              onClick={() => setIsFiltersOpen(prev => !prev)}
+              aria-expanded={isFiltersOpen}
+              className={cn(
+                'inline-flex shrink-0 items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-bold transition-colors',
+                isFiltersOpen || hasNonDefaultFilter
+                  ? 'border-[#000080] bg-[#B4D4E9] text-[#000080] dark:border-sky-500 dark:bg-sky-700 dark:text-white'
+                  : 'border-[#A9A9A9] bg-white text-[#000080] hover:bg-[#FAEBD7]/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+              )}
+              title="إظهار أو إخفاء فلاتر الكشف ونمط العرض"
+            >
+              <Filter size={11} />
+              <span>
+                {hasNonDefaultFilter && activeFilterObj
+                  ? `فلتر: ${activeFilterObj.label}`
+                  : 'فلاتر'}
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
 
+      {/* Collapsible Filters & View Mode Popover (Hidden by default to save screen space) */}
+      {isFiltersOpen && (
+        <div className="absolute left-0 top-full z-40 mt-1 flex w-full max-w-[540px] flex-col gap-2 rounded-lg border border-[#A9A9A9] bg-white p-2.5 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex flex-wrap items-center gap-1.5">
             {filterChips.map(chip => {
               const Icon = chip.icon;
               const active = settlementFilter === chip.id;
@@ -201,13 +273,15 @@ export const StatementToolbar: React.FC<StatementToolbarProps> = ({
                 <button
                   key={chip.id}
                   type="button"
-                  onClick={() => setSettlementFilter(chip.id)}
+                  onClick={() => {
+                    setSettlementFilter(chip.id);
+                  }}
                   title={chip.title}
                   className={cn(
-                    'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-bold transition-all',
+                    'inline-flex items-center gap-1 rounded border px-2 py-1 text-[11px] font-bold transition-colors',
                     active
                       ? chip.activeClass
-                      : 'border border-slate-200/70 bg-slate-50/80 text-black hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700/70 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800'
+                      : 'border-[#A9A9A9] bg-[#FFFAF0] text-black hover:bg-[#FAEBD7]/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                   )}
                 >
                   <Icon size={11} />
@@ -216,8 +290,8 @@ export const StatementToolbar: React.FC<StatementToolbarProps> = ({
                     className={cn(
                       'rounded px-1 py-0.5 font-mono text-[10px] leading-none',
                       active
-                        ? 'bg-black/20 text-white dark:bg-black/25'
-                        : 'bg-slate-200/90 text-black dark:bg-slate-700 dark:text-slate-100'
+                        ? 'bg-black/20 text-white'
+                        : 'bg-white text-black dark:bg-slate-700 dark:text-slate-100'
                     )}
                   >
                     {chip.count}
@@ -225,82 +299,42 @@ export const StatementToolbar: React.FC<StatementToolbarProps> = ({
                 </button>
               );
             })}
-
-            {settlementFilter === 'unsettled' && settlementStats.fullySettledCount > 0 && (
-              <button
-                type="button"
-                onClick={() => setSettlementFilter('all')}
-                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-emerald-300 bg-emerald-50 px-2 py-1 text-[11px] font-bold text-emerald-900 transition-colors hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
-              >
-                <Eye size={11} />
-                <span>+{settlementStats.fullySettledCount} مسددة</span>
-              </button>
-            )}
-
-            {hiddenReversalsCount > 0 && onToggleHideEditReversals && (
-              <button
-                type="button"
-                onClick={onToggleHideEditReversals}
-                title={
-                  hideEditReversals
-                    ? 'تم إخفاء قيود التعديل والعكس المتكافئة لجعل الكشف نظيفاً — انقر لإظهارها للتدقيق'
-                    : 'انقر لإخفاء قيود التعديل والعكس المتكافئة وتنظيف الكشف'
-                }
-                className={cn(
-                  'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border px-2 py-1 text-[11px] font-bold transition-colors',
-                  hideEditReversals
-                    ? 'border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100 dark:border-sky-800/60 dark:bg-sky-950/40 dark:text-sky-300'
-                    : 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300'
-                )}
-              >
-                {hideEditReversals ? <EyeOff size={11} /> : <Eye size={11} />}
-                <span>
-                  {hideEditReversals
-                    ? `كشف نظيف (${hiddenReversalsCount} قيد تعديل مخفي)`
-                    : `إخفاء قيود التعديل (${hiddenReversalsCount})`}
-                </span>
-              </button>
-            )}
           </div>
 
-          {/* Right cluster: Compact Table Search + Display Mode Switcher */}
-          <div className="flex flex-1 flex-wrap items-center justify-end gap-1.5 sm:flex-initial">
-            <div className="relative min-w-[155px] flex-1 sm:w-48 sm:flex-initial">
-              <Search
-                size={12}
-                className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-500"
-              />
-              <input
-                type="text"
-                placeholder="بحث برقم أو بيان..."
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 bg-slate-50/90 py-1 pl-6 pr-7 text-[11px] font-bold text-black transition-all focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-              />
-              {searchQuery && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2 dark:border-slate-700">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {hiddenReversalsCount > 0 && onToggleHideEditReversals && (
                 <button
                   type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute left-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-500 hover:text-rose-600"
-                  title="مسح البحث"
+                  onClick={onToggleHideEditReversals}
+                  className={cn(
+                    'inline-flex items-center gap-1 rounded border px-2 py-1 text-[11px] font-bold',
+                    hideEditReversals
+                      ? 'border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-300'
+                      : 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
+                  )}
                 >
-                  <X size={11} />
+                  {hideEditReversals ? <EyeOff size={11} /> : <Eye size={11} />}
+                  <span>
+                    {hideEditReversals
+                      ? `إظهار قيود التعديل (${hiddenReversalsCount})`
+                      : `إخفاء قيود التعديل (${hiddenReversalsCount})`}
+                  </span>
                 </button>
               )}
             </div>
 
             {displayMode && onDisplayModeChange && (
-              <div className="inline-flex items-center gap-0.5 rounded-lg border border-slate-200/80 bg-slate-100/80 p-0.5 dark:border-slate-700 dark:bg-slate-900/70">
+              <div className="inline-flex items-center gap-1 rounded border border-[#A9A9A9] bg-[#F5F5F5] p-0.5 dark:border-slate-700 dark:bg-slate-800">
                 <button
                   type="button"
                   onClick={() => onDisplayModeChange('excel')}
                   className={cn(
-                    'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold transition-all',
+                    'inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-bold',
                     displayMode === 'excel'
-                      ? 'bg-emerald-600 text-white shadow-2xs'
-                      : 'text-black hover:bg-white/70 dark:text-slate-300 dark:hover:text-white'
+                      ? 'bg-[#B4D4E9] text-[#000080] dark:bg-sky-700 dark:text-white'
+                      : 'text-black hover:bg-white dark:text-slate-300'
                   )}
-                  title="عرض كشف الحساب كجدول إكسل Grid"
                 >
                   <FileSpreadsheet size={11} />
                   <span>إكسل</span>
@@ -309,12 +343,11 @@ export const StatementToolbar: React.FC<StatementToolbarProps> = ({
                   type="button"
                   onClick={() => onDisplayModeChange('standard')}
                   className={cn(
-                    'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold transition-all',
+                    'inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-bold',
                     displayMode === 'standard'
-                      ? 'bg-white text-blue-700 shadow-2xs dark:bg-slate-800 dark:text-blue-300'
-                      : 'text-black hover:bg-white/70 dark:text-slate-300 dark:hover:text-white'
+                      ? 'bg-[#B4D4E9] text-[#000080] dark:bg-sky-700 dark:text-white'
+                      : 'text-black hover:bg-white dark:text-slate-300'
                   )}
-                  title="العرض الكلاسيكي لكشف الحساب"
                 >
                   <ListFilter size={11} />
                   <span>كلاسيكي</span>
@@ -323,7 +356,7 @@ export const StatementToolbar: React.FC<StatementToolbarProps> = ({
             )}
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

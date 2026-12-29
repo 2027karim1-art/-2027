@@ -158,7 +158,7 @@ export const StatementControls: React.FC<StatementControlsProps> = ({
   return (
     <div
       ref={controlsRef}
-      className="no-print relative z-30 shrink-0 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] px-2 py-1.5 shadow-2xs"
+      className="no-print relative z-30 shrink-0 rounded border border-[#A9A9A9] bg-[#F5F5F5] px-2 py-1 shadow-2xs dark:border-slate-700 dark:bg-slate-900"
     >
       {/* Mobile Compact Summary Toggle Bar */}
       <div className="flex items-center justify-between gap-1.5 md:hidden">
@@ -169,14 +169,14 @@ export const StatementControls: React.FC<StatementControlsProps> = ({
           }}
           aria-expanded={isMobileControlsOpen}
           className={cn(
-            'inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-black transition-all active:scale-95',
+            'inline-flex shrink-0 items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-bold transition-all active:scale-95',
             isMobileControlsOpen
-              ? 'border-blue-600 bg-blue-600 text-white'
-              : 'border-[var(--app-border)] bg-[var(--app-bg)] text-[var(--app-text)]'
+              ? 'border-[#000080] bg-[#B4D4E9] text-[#000080]'
+              : 'border-[#A9A9A9] bg-white text-[#000080] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
           )}
         >
           <SlidersHorizontal size={12} />
-          <span>بحث وفلاتر الكشف</span>
+          <span>بحث وفترة</span>
           {hasDateFilter && <span className="h-2 w-2 rounded-full bg-amber-500" />}
           <ChevronDown
             size={12}
@@ -193,9 +193,9 @@ export const StatementControls: React.FC<StatementControlsProps> = ({
         >
           <span
             className={cn(
-              'truncate rounded-md border px-1.5 py-0.5',
+              'truncate rounded border px-1.5 py-0.5',
               selectedParty?.name
-                ? 'border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-200'
+                ? 'border-[#A9A9A9] bg-white text-[#000080] dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-200'
                 : 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
             )}
           >
@@ -206,9 +206,9 @@ export const StatementControls: React.FC<StatementControlsProps> = ({
 
       <div
         className={cn(
-          'flex-wrap items-center gap-1.5 md:flex',
+          'flex-nowrap items-center gap-1.5 md:flex',
           isMobileControlsOpen
-            ? 'max-md:absolute max-md:left-0 max-md:right-0 max-md:top-full max-md:z-40 max-md:mt-1 max-md:flex max-md:rounded-xl max-md:border max-md:border-blue-500/70 max-md:bg-[var(--app-surface)] max-md:p-2 max-md:shadow-2xl'
+            ? 'max-md:absolute max-md:left-0 max-md:right-0 max-md:top-full max-md:z-40 max-md:mt-1 max-md:flex max-md:flex-wrap max-md:rounded-xl max-md:border max-md:border-blue-500/70 max-md:bg-[var(--app-surface)] max-md:p-2 max-md:shadow-2xl'
             : 'hidden'
         )}
       >
@@ -229,9 +229,9 @@ export const StatementControls: React.FC<StatementControlsProps> = ({
           </button>
         </div>
 
-        {/* 1. Unified Party Scope Switcher (All / Customers / Suppliers) */}
+        {/* 1. Unified Party Scope Switcher (compact, always 1 line) */}
         {partyType !== 'employee' && onPartyScopeChange && (
-          <div className="inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-slate-200/80 bg-slate-100/80 p-0.5 dark:border-slate-700/80 dark:bg-slate-900/70">
+          <div className="inline-flex shrink-0 items-center gap-0.5 rounded border border-[#A9A9A9] bg-white p-0.5 dark:border-slate-700/80 dark:bg-slate-900/70">
             {SCOPE_OPTIONS.map(opt => {
               const Icon = opt.icon;
               const active = partyScope === opt.id;
@@ -241,13 +241,13 @@ export const StatementControls: React.FC<StatementControlsProps> = ({
                   type="button"
                   onClick={() => onPartyScopeChange(opt.id)}
                   className={cn(
-                    'inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-bold transition-all',
+                    'inline-flex items-center gap-1 whitespace-nowrap rounded-sm px-1.5 py-0.5 text-[11px] font-bold transition-colors',
                     active
-                      ? opt.activeClass
-                      : 'text-slate-700 hover:bg-white/70 hover:text-black dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+                      ? 'bg-[#B4D4E9] text-[#000080] dark:bg-blue-600 dark:text-white'
+                      : 'text-slate-700 hover:bg-[#F5F5F5] dark:text-slate-300 dark:hover:bg-slate-800'
                   )}
                 >
-                  <Icon size={12} />
+                  <Icon size={11} />
                   <span>{opt.label}</span>
                 </button>
               );
@@ -255,34 +255,36 @@ export const StatementControls: React.FC<StatementControlsProps> = ({
           </div>
         )}
 
-        {/* 2. Unified Smart Search Box for Customers & Suppliers */}
-        <div className="min-w-[200px] flex-1 max-md:w-full">
+        {/* 2. Unified Smart Search Box */}
+        <div className="min-w-[180px] flex-1 max-md:w-full">
           <SmartPartySelect
             partyType={selectPartyType}
             selectedPartyId={selectedPartyId}
             onSelectPartyId={onSelectPartyId}
             placeholder={
               selectPartyType === 'all'
-                ? 'ابحث عن عميل أو مورد بالاسم أو الهاتف...'
+                ? 'ابحث عن عميل أو مورد...'
                 : selectPartyType === 'supplier'
-                  ? 'ابحث عن مورد بالاسم أو الهاتف...'
-                  : 'ابحث عن عميل بالاسم أو الهاتف...'
+                  ? 'ابحث عن مورد...'
+                  : 'ابحث عن عميل...'
             }
             {...(parties ? { parties } : {})}
           />
         </div>
 
         {/* 3. Ultra-Compact Date Range Group */}
-        <StatementDateRangeControls
-          startDate={startDate}
-          endDate={endDate}
-          hasDateFilter={hasDateFilter}
-          onStartDateChange={onStartDateChange}
-          onEndDateChange={onEndDateChange}
-        />
+        <div className="shrink-0 max-md:w-full">
+          <StatementDateRangeControls
+            startDate={startDate}
+            endDate={endDate}
+            hasDateFilter={hasDateFilter}
+            onStartDateChange={onStartDateChange}
+            onEndDateChange={onEndDateChange}
+          />
+        </div>
 
         {/* 4. Compact Action Buttons */}
-        <div className="flex flex-wrap items-center gap-1 max-md:w-full max-md:justify-end">
+        <div className="flex shrink-0 items-center gap-1 max-md:w-full max-md:flex-wrap max-md:justify-end">
           {selectedPartyId && selectedParty && (
             <>
               <Button

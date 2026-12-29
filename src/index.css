@@ -1869,7 +1869,7 @@ html[data-preset='espresso-cream-blue'] .font-mono {
     opacity: 1 !important;
   }
 
-  html[data-preset='espresso-cream-blue']:not(.dark) table tbody tr td {
+  html[data-preset='espresso-cream-blue']:not(.dark) table:not(.alnadary-table) tbody tr td {
     color: #0d0704 !important;
     font-weight: 600 !important;
   }
@@ -1960,7 +1960,7 @@ html[data-preset='espresso-cream-blue'] .font-mono {
     opacity: 1 !important;
   }
 
-  html.dark[data-preset='espresso-cream-blue'] table tbody tr td {
+  html.dark[data-preset='espresso-cream-blue'] table:not(.alnadary-table) tbody tr td {
     color: #ffffff !important;
     font-weight: 600 !important;
   }
@@ -2826,17 +2826,46 @@ table tbody td,
   font-weight: 700 !important;
 }
 
-html:not(.dark) table,
-html:not(.dark) table thead th,
-html:not(.dark) table tbody td,
-html:not(.dark) table tfoot td,
+html:not(.dark) table:not(.classic-almeezan-statement),
+html:not(.dark) table:not(.classic-almeezan-statement) thead th,
+html:not(.dark) table:not(.classic-almeezan-statement) tbody td,
+html:not(.dark) table:not(.classic-almeezan-statement) tfoot td,
 html:not(.dark) .excel-cell-content,
 html:not(.dark) .printable-invoice-container,
 html:not(.dark) [data-clear-black-text='true'] {
   color: #000000;
 }
 
-html:not(.dark) :is(table, .excel-cell-content, .printable-invoice-container, [data-clear-black-text='true'])
+/* Classic Al-Meezan customer statement exact pixel-matched light palette */
+@media screen {
+  html:not(.dark) table.classic-almeezan-statement {
+    border-color: #a9a9a9 !important;
+  }
+  html:not(.dark) table.classic-almeezan-statement thead tr.classic-banner-row,
+  html:not(.dark) table.classic-almeezan-statement thead tr.classic-banner-row th {
+    background-color: #f5f5f5 !important;
+    color: #000080 !important;
+    border-color: #a9a9a9 !important;
+  }
+  html:not(.dark) table.classic-almeezan-statement thead tr.classic-col-header-row,
+  html:not(.dark) table.classic-almeezan-statement thead tr.classic-col-header-row th {
+    background-color: #faebd7 !important;
+    color: #000000 !important;
+    border-color: #a9a9a9 !important;
+  }
+  html:not(.dark) table.classic-almeezan-statement tfoot,
+  html:not(.dark) table.classic-almeezan-statement tfoot tr,
+  html:not(.dark) table.classic-almeezan-statement tfoot td {
+    background-color: #f0f8ff !important;
+    color: #ff0000 !important;
+    border-color: #a9a9a9 !important;
+  }
+  html:not(.dark) table.classic-almeezan-statement tbody tr td {
+    border-color: #a9a9a9 !important;
+  }
+}
+
+html:not(.dark) :is(table:not(.classic-almeezan-statement), .excel-cell-content, .printable-invoice-container)
   :is(
     .text-slate-300,
     .text-slate-400,
