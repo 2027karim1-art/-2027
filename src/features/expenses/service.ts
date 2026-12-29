@@ -82,15 +82,26 @@ export const expensesService = {
   ) => {
     let accountId: string | null = null;
     if (options?.categoryGroup === 'rent') {
-      // ربط أي مؤجر إيجار جديد تلقائياً بحساب مصروف الإيجارات (3211020003) لضمان دخوله في قائمة الدخل
+      // ربط أي مؤجر إيجار جديد تلقائياً بالحساب الفرعي المطابق للفرع تحت الإيجارات (3211020030)
+      let preferredCode = '3211020011';
+      if (options.branchId !== undefined && options.branchId !== null && options.branchId !== '') {
+        const { data: branchRow } = await supabase
+          .from('branches')
+          .select('code')
+          .eq('id', options.branchId)
+          .maybeSingle();
+        if (branchRow?.code === 'GM') preferredCode = '3211020022';
+        else if (branchRow?.code === 'MO') preferredCode = '3211020024';
+      }
       const { data: rentAcc } = await supabase
         .from('accounts')
         .select('id')
         .eq('company_id', companyId)
-        .in('code', ['3211020003', '3211020011'])
+        .eq('code', preferredCode)
         .eq('type', 'expense')
+        .eq('allow_posting', true)
+        .eq('is_active', true)
         .is('deleted_at', null)
-        .order('code', { ascending: true })
         .limit(1)
         .maybeSingle();
       accountId = rentAcc?.id ?? null;
@@ -99,7 +110,7 @@ export const expensesService = {
     const { data, error } = await expensesApi.createExpenseCategory({
       company_id: companyId,
       name: name.trim(),
-      branch_id: options?.categoryGroup === 'rent' ? (options.branchId ?? null) : null,
+      branch_id: options?.branchId ?? null,
       category_group: options?.categoryGroup ?? 'operating',
       account_id: accountId,
       default_amount: options?.defaultAmount ?? null,

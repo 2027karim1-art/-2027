@@ -96,7 +96,7 @@ export const expensesApi = {
       .eq('is_archived', false);
 
     if (hasNonEmptyString(branchId)) {
-      query = query.or(`branch_id.is.null,branch_id.eq.${branchId}`);
+      query = query.eq('branch_id', branchId);
     }
 
     const { data, error } = await query.order('name', { ascending: true }).limit(500);
