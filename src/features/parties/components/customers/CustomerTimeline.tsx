@@ -153,20 +153,22 @@ export const CustomerTimeline: React.FC<CustomerTimelineProps> = ({
   };
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
+    <div className="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
       {/* Header */}
-      <div className="border-b border-gray-200 p-4">
+      <div className="border-b border-gray-200 p-4 dark:border-slate-700">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-gray-900">التاريخ الزمني للعميل</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100">التاريخ الزمني للعميل</h3>
           <div className="flex gap-2">
             <button
+              type="button"
               onClick={onAddNote}
-              className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+              className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
             >
               <Plus className="h-4 w-4" />
               ملاحظة
             </button>
             <button
+              type="button"
               onClick={onAddActivity}
               className="flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-sm text-white transition-colors hover:bg-blue-700"
             >
@@ -181,11 +183,14 @@ export const CustomerTimeline: React.FC<CustomerTimelineProps> = ({
           {(['all', 'activities', 'notes'] as const).map(filterType => (
             <button
               key={filterType}
+              type="button"
               onClick={() => {
                 setFilter(filterType);
               }}
               className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${
-                filter === filterType ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-100'
+                filter === filterType
+                  ? 'bg-gray-900 text-white dark:bg-blue-600'
+                  : 'text-gray-600 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-slate-800'
               }`}
             >
               {filterType === 'all' && 'الكل'}
@@ -199,11 +204,11 @@ export const CustomerTimeline: React.FC<CustomerTimelineProps> = ({
       {/* Timeline */}
       <div className="max-h-[600px] overflow-y-auto p-4">
         {filteredItems.length === 0 ? (
-          <div className="py-8 text-center text-gray-500">لا يوجد سجل حتى الآن</div>
+          <div className="py-8 text-center text-gray-500 dark:text-slate-400">لا يوجد سجل حتى الآن</div>
         ) : (
           <div className="relative">
             {/* Timeline line */}
-            <div className="absolute bottom-0 right-6 top-0 w-0.5 bg-gray-200" />
+            <div className="absolute bottom-0 right-6 top-0 w-0.5 bg-gray-200 dark:bg-slate-700" />
 
             {filteredItems.map((item, index) => (
               <div
@@ -216,7 +221,7 @@ export const CustomerTimeline: React.FC<CustomerTimelineProps> = ({
                     item.type === 'activity' && item.data
                       ? activityColors[(item.data as CustomerActivity).activityType]
                       : item.type === 'note'
-                        ? 'bg-gray-400'
+                        ? 'bg-gray-400 dark:bg-slate-600'
                         : 'bg-blue-500'
                   }`}
                 >
@@ -230,11 +235,11 @@ export const CustomerTimeline: React.FC<CustomerTimelineProps> = ({
                 </div>
 
                 {/* Content */}
-                <div className="flex-1 rounded-lg bg-gray-50 p-3">
+                <div className="flex-1 rounded-lg bg-gray-50 p-3 dark:bg-slate-800/70">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="mb-1 flex items-center gap-2">
-                        <span className="font-semibold text-gray-900">{item.title}</span>
+                        <span className="font-semibold text-gray-900 dark:text-slate-100">{item.title}</span>
                         {item.status && (
                           <span
                             className={`rounded-full px-2 py-0.5 text-xs ${statusColors[item.status]}`}
@@ -256,10 +261,10 @@ export const CustomerTimeline: React.FC<CustomerTimelineProps> = ({
                       </div>
 
                       {item.description && (
-                        <p className="mb-2 text-sm text-gray-600">{item.description}</p>
+                        <p className="mb-2 text-sm text-gray-600 dark:text-slate-300">{item.description}</p>
                       )}
 
-                      <div className="flex items-center gap-4 text-xs text-gray-500">
+                      <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-slate-400">
                         <span>{formatDate(item.date)}</span>
                         {item.createdBy && <span>بواسطة: {item.createdBy}</span>}
                       </div>
@@ -269,28 +274,31 @@ export const CustomerTimeline: React.FC<CustomerTimelineProps> = ({
                     {item.type === 'activity' && item.status === 'pending' && (
                       <div className="flex gap-1">
                         <button
+                          type="button"
                           onClick={() => {
                             onCompleteActivity(item.id);
                           }}
-                          className="rounded p-1 text-green-600 hover:bg-green-50"
+                          className="rounded p-1 text-green-600 hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-950/40"
                           title="تحديد كمكتمل"
                         >
                           <CheckCircle className="h-4 w-4" />
                         </button>
                         <button
+                          type="button"
                           onClick={() => {
                             onEditActivity(item.data as CustomerActivity);
                           }}
-                          className="rounded p-1 text-blue-600 hover:bg-blue-50"
+                          className="rounded p-1 text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/40"
                           title="تعديل"
                         >
                           <Edit className="h-4 w-4" />
                         </button>
                         <button
+                          type="button"
                           onClick={() => {
                             onDeleteActivity(item.id);
                           }}
-                          className="rounded p-1 text-red-600 hover:bg-red-50"
+                          className="rounded p-1 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
                           title="حذف"
                         >
                           <Trash2 className="h-4 w-4" />

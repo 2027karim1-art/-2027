@@ -87,27 +87,15 @@ const CustomSelect = ({
     createPortal(
       <div
         id="portal-select-menu"
-        className="animate-in fade-in slide-in-from-top-1 fixed z-[99999] overflow-hidden rounded-xl border-2 px-1.5 py-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
+        className="animate-in fade-in slide-in-from-top-1 fixed z-[99999] overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 text-slate-900 shadow-[0_20px_50px_rgba(0,0,0,0.45)] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
         style={{
           top: coords.top + 6,
           left: coords.left,
           width: coords.width,
           maxHeight: '300px',
-          backgroundColor: '#ffffff', // Force white background for light mode
-          borderColor: '#e2e8f0',
-          color: '#1e293b', // Force dark text
         }}
       >
-        {/* Forced Dark Mode Support via class name injection if root is dark */}
-        <div
-          className={cn(
-            'h-full w-full',
-            document.documentElement.classList.contains('dark')
-              ? 'dark bg-[#1e293b] text-white'
-              : 'bg-white text-slate-900'
-          )}
-          style={{ borderRadius: '10px' }}
-        >
+        <div className="h-full w-full rounded-[10px]">
           <div className="custom-scrollbar max-h-[280px] overflow-y-auto p-1">
             {options?.map((w: any) => {
               const name = getOptionName(w);
