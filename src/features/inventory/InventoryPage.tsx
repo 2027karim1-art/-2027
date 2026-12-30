@@ -194,6 +194,7 @@ const InventoryPage: React.FC = () => {
               )}
               <div className="flex gap-2">
                 <button
+                  type="button"
                   onClick={handleAdd}
                   className="flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-[10px] font-bold text-white shadow-md shadow-blue-500/20 active:scale-95 max-md:px-2 max-md:py-1 max-md:text-[10px]"
                 >
@@ -203,14 +204,16 @@ const InventoryPage: React.FC = () => {
                 {!isDesktop && activeView === 'products' && (
                   <div className="flex rounded-xl bg-gray-100 p-1 dark:bg-slate-800 max-md:p-0.5">
                     <button
+                      type="button"
                       onClick={() => setDisplayMode('table')}
-                      className={`rounded-lg p-1.5 max-md:p-1 ${displayMode === 'table' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-400'}`}
+                      className={`rounded-lg p-1.5 max-md:p-1 ${displayMode === 'table' ? 'bg-white text-blue-600 shadow-sm dark:bg-slate-700 dark:text-blue-400' : 'text-gray-400 dark:text-slate-400'}`}
                     >
                       <List size={14} />
                     </button>
                     <button
+                      type="button"
                       onClick={() => setDisplayMode('grid')}
-                      className={`rounded-lg p-1.5 max-md:p-1 ${displayMode === 'grid' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-400'}`}
+                      className={`rounded-lg p-1.5 max-md:p-1 ${displayMode === 'grid' ? 'bg-white text-blue-600 shadow-sm dark:bg-slate-700 dark:text-blue-400' : 'text-gray-400 dark:text-slate-400'}`}
                     >
                       <LayoutGrid size={14} />
                     </button>

@@ -42,12 +42,12 @@ export const TableColorsTab: React.FC<TableColorsTabProps> = ({ settings, onUpda
               }}
               className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-right font-bold transition-all ${
                 isSelected
-                  ? 'border-slate-900 bg-slate-50 ring-1 ring-slate-900'
-                  : 'border-slate-200 bg-white hover:bg-slate-50'
+                  ? 'border-slate-900 bg-slate-50 ring-1 ring-slate-900 dark:border-blue-500 dark:bg-slate-800 dark:ring-blue-500'
+                  : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800'
               }`}
             >
               <span
-                className="h-4 w-4 shrink-0 rounded-full border border-slate-400"
+                className="h-4 w-4 shrink-0 rounded-full border border-slate-400 dark:border-slate-500"
                 style={{ backgroundColor: preset.headerBg || '#f1f5f9' }}
               />
               <span className="truncate text-[11px]">{preset.name}</span>
@@ -61,7 +61,7 @@ export const TableColorsTab: React.FC<TableColorsTabProps> = ({ settings, onUpda
       {COLOR_FIELDS.map(item => (
         <label
           key={item.key}
-          className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 font-bold"
+          className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 font-bold dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200"
         >
           <span className="text-[11px]">{item.label}</span>
           <input
@@ -70,7 +70,7 @@ export const TableColorsTab: React.FC<TableColorsTabProps> = ({ settings, onUpda
             onChange={e => {
               onUpdate({ [item.key]: e.target.value });
             }}
-            className="h-6 w-8 cursor-pointer rounded border border-slate-300 bg-transparent"
+            className="h-6 w-8 cursor-pointer rounded border border-slate-300 bg-transparent dark:border-slate-600"
           />
         </label>
       ))}
@@ -105,8 +105,8 @@ export const TableFontsTab: React.FC<TableFontsTabProps> = ({ settings, onUpdate
             style={{ fontFamily: opt.value }}
             className={`rounded-xl border px-3 py-2 text-right font-bold transition-all ${
               settings.fontFamily === opt.value
-                ? 'border-slate-900 bg-slate-900 text-white'
-                : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50'
+                ? 'border-slate-900 bg-slate-900 text-white dark:border-blue-500 dark:bg-blue-600'
+                : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800'
             }`}
           >
             {opt.label}
@@ -127,8 +127,8 @@ export const TableFontsTab: React.FC<TableFontsTabProps> = ({ settings, onUpdate
             }}
             className={`rounded-xl border py-1.5 font-bold ${
               settings.fontWeight === w.value
-                ? 'border-slate-900 bg-slate-900 text-white'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                ? 'border-slate-900 bg-slate-900 text-white dark:border-blue-500 dark:bg-blue-600'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800'
             }`}
           >
             {w.label}
@@ -137,7 +137,7 @@ export const TableFontsTab: React.FC<TableFontsTabProps> = ({ settings, onUpdate
       </div>
     </div>
 
-    <label className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 font-bold">
+    <label className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 font-bold dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
       <span>محاذاة الأرقام المالية بدقة محاسبية (Tabular Nums)</span>
       <input
         type="checkbox"

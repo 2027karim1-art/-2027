@@ -65,7 +65,7 @@ export const TableColumnsTab: React.FC<TableColumnsTabProps> = ({
         </button>
       </div>
 
-      <div className="max-h-56 space-y-1 overflow-y-auto rounded-xl border border-slate-200 p-2">
+      <div className="max-h-56 space-y-1 overflow-y-auto rounded-xl border border-slate-200 p-2 dark:border-slate-700">
         {orderedColumns.map((col, idx) => {
           const isHidden = settings.hiddenColumns.includes(col.id);
           const disableHide = !isHidden && visibleCount <= 1;
@@ -74,8 +74,8 @@ export const TableColumnsTab: React.FC<TableColumnsTabProps> = ({
               key={col.id}
               className={`flex items-center justify-between rounded-lg border px-2.5 py-1.5 ${
                 isHidden
-                  ? 'border-slate-200 bg-slate-50 text-slate-400'
-                  : 'border-slate-200 bg-white text-slate-900'
+                  ? 'border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-500'
+                  : 'border-slate-200 bg-white text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
               }`}
             >
               <div className="flex items-center gap-2">
@@ -87,8 +87,8 @@ export const TableColumnsTab: React.FC<TableColumnsTabProps> = ({
                   }}
                   className={`rounded p-1 ${
                     isHidden
-                      ? 'text-slate-400 hover:bg-slate-200'
-                      : 'text-emerald-600 hover:bg-emerald-50'
+                      ? 'text-slate-400 hover:bg-slate-200 dark:text-slate-500 dark:hover:bg-slate-700'
+                      : 'text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/40'
                   } disabled:opacity-40`}
                   title={isHidden ? 'إظهار العمود' : 'إخفاء العمود'}
                 >
@@ -96,7 +96,7 @@ export const TableColumnsTab: React.FC<TableColumnsTabProps> = ({
                 </button>
                 <span className="font-bold">{col.header}</span>
                 {col.isCustom && (
-                  <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                  <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
                     مضاف
                   </span>
                 )}
@@ -109,7 +109,7 @@ export const TableColumnsTab: React.FC<TableColumnsTabProps> = ({
                   onClick={() => {
                     onMoveColumn(tableId, orderedIds, idx, idx - 1);
                   }}
-                  className="rounded p-1 text-slate-500 hover:bg-slate-100 disabled:opacity-30"
+                  className="rounded p-1 text-slate-500 hover:bg-slate-100 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-700"
                   title="تحريك للأعلى / اليمين"
                 >
                   <ArrowUp size={13} />
@@ -120,7 +120,7 @@ export const TableColumnsTab: React.FC<TableColumnsTabProps> = ({
                   onClick={() => {
                     onMoveColumn(tableId, orderedIds, idx, idx + 1);
                   }}
-                  className="rounded p-1 text-slate-500 hover:bg-slate-100 disabled:opacity-30"
+                  className="rounded p-1 text-slate-500 hover:bg-slate-100 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-700"
                   title="تحريك للأسفل / اليسار"
                 >
                   <ArrowDown size={13} />
@@ -131,7 +131,7 @@ export const TableColumnsTab: React.FC<TableColumnsTabProps> = ({
                     onClick={() => {
                       onRemoveCustomColumn(tableId, col.id);
                     }}
-                    className="rounded p-1 text-rose-500 hover:bg-rose-50"
+                    className="rounded p-1 text-rose-500 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
                     title="حذف العمود المضاف"
                   >
                     <Trash2 size={13} />
@@ -143,11 +143,11 @@ export const TableColumnsTab: React.FC<TableColumnsTabProps> = ({
         })}
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-        <div className="mb-2 font-black text-slate-800">إضافة عمود إضافي للجدول</div>
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/60">
+        <div className="mb-2 font-black text-slate-800 dark:text-slate-100">إضافة عمود إضافي للجدول</div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <div>
-            <label className="mb-0.5 block text-[10px] font-bold text-slate-500">
+            <label className="mb-0.5 block text-[10px] font-bold text-slate-500 dark:text-slate-400">
               الحقل من البيانات
             </label>
             {availableFields.length > 0 ? (
@@ -157,7 +157,7 @@ export const TableColumnsTab: React.FC<TableColumnsTabProps> = ({
                   setNewColField(e.target.value);
                   if (!newColHeader) setNewColHeader(e.target.value);
                 }}
-                className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold"
+                className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
               >
                 <option value="">اختر حقلاً...</option>
                 {availableFields.map(f => (
@@ -174,12 +174,12 @@ export const TableColumnsTab: React.FC<TableColumnsTabProps> = ({
                   setNewColField(e.target.value);
                 }}
                 placeholder="مثل: notes أو barcode"
-                className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
               />
             )}
           </div>
           <div>
-            <label className="mb-0.5 block text-[10px] font-bold text-slate-500">
+            <label className="mb-0.5 block text-[10px] font-bold text-slate-500 dark:text-slate-400">
               عنوان العمود الظاهر
             </label>
             <div className="flex gap-1.5">
@@ -190,13 +190,13 @@ export const TableColumnsTab: React.FC<TableColumnsTabProps> = ({
                   setNewColHeader(e.target.value);
                 }}
                 placeholder="مثل: ملاحظات إضافية"
-                className="flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold"
+                className="flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
               />
               <button
                 type="button"
                 onClick={handleAddColumn}
                 disabled={!newColField.trim()}
-                className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-40 dark:bg-blue-600 dark:hover:bg-blue-500"
               >
                 <Plus size={13} />
                 <span>إضافة</span>

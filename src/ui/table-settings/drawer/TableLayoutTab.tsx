@@ -73,8 +73,8 @@ export const TableLayoutTab: React.FC<TableLayoutTabProps> = ({
             }}
             className={`rounded-xl border py-2 font-bold transition-all ${
               settings.density === d.id
-                ? 'border-slate-900 bg-slate-900 text-white'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                ? 'border-slate-900 bg-slate-900 text-white dark:border-blue-500 dark:bg-blue-600'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800'
             }`}
           >
             {d.label}
@@ -83,7 +83,7 @@ export const TableLayoutTab: React.FC<TableLayoutTabProps> = ({
       </div>
     </div>
 
-    <label className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 font-bold">
+    <label className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 font-bold dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
       <span>التفاف النصوص الطويلة تلقائياً داخل الخلايا</span>
       <input
         type="checkbox"
