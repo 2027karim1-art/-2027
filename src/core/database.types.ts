@@ -493,6 +493,8 @@ export type Database = {
           completed_by: string | null
           created_at: string
           created_by: string
+          device_id: string | null
+          device_label: string | null
           id: string
           session_type: string
           status: string
@@ -507,6 +509,8 @@ export type Database = {
           completed_by?: string | null
           created_at?: string
           created_by: string
+          device_id?: string | null
+          device_label?: string | null
           id?: string
           session_type?: string
           status?: string
@@ -520,6 +524,8 @@ export type Database = {
           completed_by?: string | null
           created_at?: string
           created_by?: string
+          device_id?: string | null
+          device_label?: string | null
           id?: string
           session_type?: string
           status?: string

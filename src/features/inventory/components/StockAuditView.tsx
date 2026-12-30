@@ -11,6 +11,8 @@ import {
   CircleCheckBig,
   AlertCircle,
   RefreshCw,
+  Lock,
+  Smartphone,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import StartAuditModal from './StartAuditModal';
@@ -21,6 +23,11 @@ import {
   useInventoryMutations,
   type AuditSessionListItem,
 } from '../hooks/useInventoryManagement';
+import {
+  getAuditDeviceId,
+  isAuditSessionLockedToOtherDevice,
+  isAuditSessionOwnedByCurrentDevice,
+} from '../utils/auditDevice';
 import { cn } from '../../../core/utils';
 import { formatLocalDate } from '../../../core/utils/dateUtils';
 import { parseError } from '../../../core/utils/errorUtils';
@@ -32,10 +39,12 @@ const StockAuditView: React.FC = () => {
   const { data: audits, isLoading, isError, error, refetch } = useAuditSessions();
   const { deleteAuditSession, isDeletingSession } = useInventoryMutations();
   const navigate = useNavigate();
+  const currentDeviceId = useMemo(() => getAuditDeviceId(), []);
 
   const handleDeleteClick = (e: React.MouseEvent, session: AuditSessionListItem) => {
     e.preventDefault();
     e.stopPropagation();
+    if (isAuditSessionLockedToOtherDevice(session, currentDeviceId)) return;
     setDeleteTarget(session);
   };
 
@@ -56,14 +65,30 @@ const StockAuditView: React.FC = () => {
     setDeleteTarget(null);
   };
 
+  const { visibleAudits, otherDeviceActiveCount } = useMemo(() => {
+    if (!audits) {
+      return { visibleAudits: [] as AuditSessionListItem[], otherDeviceActiveCount: 0 };
+    }
+    const visible: AuditSessionListItem[] = [];
+    let otherActive = 0;
+    for (const ad of audits) {
+      if (ad.status === 'cancelled') continue;
+      if (isAuditSessionLockedToOtherDevice(ad, currentDeviceId)) {
+        otherActive += 1;
+        continue;
+      }
+      visible.push(ad);
+    }
+    return { visibleAudits: visible, otherDeviceActiveCount: otherActive };
+  }, [audits, currentDeviceId]);
+
   const stats = useMemo(() => {
-    if (!audits) return { total: 0, active: 0, completed: 0 };
     return {
-      total: audits.length,
-      active: audits.filter((a: AuditSessionListItem) => a.status === 'active').length,
-      completed: audits.filter((a: AuditSessionListItem) => a.status === 'completed').length,
+      total: visibleAudits.length,
+      active: visibleAudits.filter((a: AuditSessionListItem) => a.status === 'active').length,
+      completed: visibleAudits.filter((a: AuditSessionListItem) => a.status === 'completed').length,
     };
-  }, [audits]);
+  }, [visibleAudits]);
 
   if (isLoading) {
     return (
@@ -169,9 +194,23 @@ const StockAuditView: React.FC = () => {
         </button>
       </div>
 
+      {/* ── Notice for active sessions isolated on other devices ── */}
+      {otherDeviceActiveCount > 0 && (
+        <div className="flex shrink-0 items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-[11px] font-bold text-amber-800 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-200">
+          <Lock size={14} className="shrink-0 text-amber-600 dark:text-amber-400" />
+          <span>
+            يوجد حالياً{' '}
+            {otherDeviceActiveCount === 1
+              ? 'جلسة جرد نشطة واحدة على جهاز آخر'
+              : `${otherDeviceActiveCount} جلسات جرد نشطة على أجهزة أخرى`}{' '}
+            (محمية ولا يمكن الدخول إليها من هذا الهاتف).
+          </span>
+        </div>
+      )}
+
       {/* ── Sessions List ── */}
       <div className="custom-scrollbar min-h-0 flex-1 space-y-2 overflow-y-auto pb-2">
-        {!audits || audits.length === 0 ? (
+        {visibleAudits.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <div className="mb-4 rounded-2xl bg-gray-100 p-4 dark:bg-slate-800">
               <ClipboardCheck
@@ -181,17 +220,18 @@ const StockAuditView: React.FC = () => {
               />
             </div>
             <h3 className="text-sm font-bold text-gray-600 dark:text-slate-400 max-md:text-xs">
-              لا توجد جلسات جرد
+              {otherDeviceActiveCount > 0 ? 'لا توجد جلسة مفتوحة على هذا الجهاز' : 'لا توجد جلسات جرد'}
             </h3>
             <p className="mt-1 max-w-xs text-xs text-gray-400 dark:text-slate-600">
-              أنشئ جلسة جرد ميداني جديدة أو استخدم الجرد السريع للبدء
+              {otherDeviceActiveCount > 0
+                ? 'يمكنك بدء جلسة جرد خاصة بهذا الهاتف دون التأثير على الجلسة المفتوحة في الجهاز الآخر.'
+                : 'أنشئ جلسة جرد ميداني جديدة أو استخدم الجرد السريع للبدء'}
             </p>
           </div>
         ) : (
-          audits
-            .filter((ad: AuditSessionListItem) => ad.status !== 'cancelled')
-            .map((ad: AuditSessionListItem) => {
+          visibleAudits.map((ad: AuditSessionListItem) => {
               const isCompleted = ad.status === 'completed';
+              const isMyDeviceSession = isAuditSessionOwnedByCurrentDevice(ad, currentDeviceId);
               const progress = ad.progress ?? 0;
               const isDeletingThis = deleteTarget?.id === ad.id;
               return (
@@ -208,14 +248,16 @@ const StockAuditView: React.FC = () => {
                 >
                   {/* Session content — clickable */}
                   <button
-                    onClick={() =>
-                      navigate(
+                    type="button"
+                    onClick={() => {
+                      if (isAuditSessionLockedToOtherDevice(ad, currentDeviceId)) return;
+                      void navigate(
                         ROUTES.DASHBOARD.INVENTORY_AUDIT_SESSION.replace(':sessionId', ad.id)
-                      )
-                    }
+                      );
+                    }}
                     className="min-w-0 flex-1 text-right"
                   >
-                    <div className="mb-1 flex items-center gap-2">
+                    <div className="mb-1 flex flex-wrap items-center gap-2">
                       <span
                         className={cn(
                           'flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black uppercase',
@@ -231,6 +273,12 @@ const StockAuditView: React.FC = () => {
                         )}
                         {isCompleted ? 'مكتملة' : 'نشطة'}
                       </span>
+                      {isMyDeviceSession && (
+                        <span className="flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
+                          <Smartphone size={10} />
+                          جلستك على هذا الجهاز
+                        </span>
+                      )}
                       {ad.accuracy !== undefined && ad.accuracy > 0 && (
                         <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400">
                           دقة {ad.accuracy}%

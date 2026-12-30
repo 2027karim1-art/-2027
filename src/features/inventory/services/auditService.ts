@@ -3,6 +3,7 @@ import { supabase } from '../../../lib/supabaseClient';
 import type { Json } from '../../../core/database.types';
 import { parseError } from '@/core/utils/errorUtils';
 import { toCountedQuantity } from '../utils/auditQuantity';
+import { getAuditDeviceId, getAuditDeviceLabel } from '../utils/auditDevice';
 
 export type DeleteAuditItemParams =
   | string
@@ -50,13 +51,21 @@ const isRpcMissingError = (err: { code?: string; message?: string } | null | und
 
 export const auditService = {
   /**
-   * Start a new audit session
+   * Start a new audit session bound to the current device/phone
    */
   startAudit: async (
-    data: { warehouse_id: string; title: string; session_type?: 'regular' | 'opening' },
+    data: {
+      warehouse_id: string;
+      title: string;
+      session_type?: 'regular' | 'opening';
+      device_id?: string;
+      device_label?: string;
+    },
     companyId: string,
     userId: string
   ) => {
+    const deviceId = data.device_id ?? getAuditDeviceId();
+    const deviceLabel = data.device_label ?? getAuditDeviceLabel();
     const response = await supabase
       .from('audit_sessions')
       .insert({
@@ -65,6 +74,8 @@ export const auditService = {
         title: data.title.trim(),
         session_type: data.session_type ?? 'regular',
         created_by: userId,
+        device_id: deviceId,
+        device_label: deviceLabel,
         status: 'active',
       })
       .select()

@@ -6,7 +6,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { AlertCircle, ArrowRight, Loader2, RefreshCw } from 'lucide-react';
+import { AlertCircle, ArrowRight, Loader2, Lock, RefreshCw } from 'lucide-react';
 import { useDebounce } from 'use-debounce';
 import {
   useAuditSession,
@@ -28,6 +28,11 @@ import { useWorkspaceTabStore } from '../../../core/store/workspaceTabStore';
 import { parseError } from '../../../core/utils/errorUtils';
 import { calculateAuditStats } from '../utils/auditStats';
 import { itemProductId } from '../utils/auditItemHelpers';
+import {
+  getAuditDeviceId,
+  isAuditSessionLockedToOtherDevice,
+  type AuditSessionDeviceFields,
+} from '../utils/auditDevice';
 import { AuditSessionLayout } from '../components/audit/AuditSessionLayout';
 import type { AuditStatusFilter } from '../components/audit/AuditItemsTable';
 import type { SearchResultProduct } from '../services/productSearchService';
@@ -41,6 +46,7 @@ const AuditSessionPageInner: React.FC<{ sessionId: string | undefined }> = ({ se
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuthStore();
+  const currentDeviceId = useMemo(() => getAuditDeviceId(), []);
   const { data, isLoading, isError, error, refetch } = useAuditSession(sessionId);
   const { data: categories } = useInventoryCategories();
   const { saveProduct, isSaving: isSavingProduct } = useProductMutations();
@@ -84,6 +90,15 @@ const AuditSessionPageInner: React.FC<{ sessionId: string | undefined }> = ({ se
   const session = data?.session;
   const serverItems = useMemo(() => data?.items ?? [], [data?.items]);
   const isCompleted = session?.status === 'completed';
+  const isOtherDeviceLocked = isAuditSessionLockedToOtherDevice(
+    session as AuditSessionDeviceFields | undefined,
+    currentDeviceId
+  );
+  const lockedDeviceLabel =
+    typeof (session as { device_label?: unknown } | undefined)?.device_label === 'string'
+      ? ((session as { device_label?: string }).device_label ?? '')
+      : '';
+  const isReadOnly = isCompleted || isOtherDeviceLocked;
   const canManageAudit = isManagementRole(user?.role);
   const warehouseId = (session as { warehouse_id?: string } | undefined)?.warehouse_id;
   const sessionTitle = typeof session?.title === 'string' ? session.title : 'جلسة جرد';
@@ -101,9 +116,9 @@ const AuditSessionPageInner: React.FC<{ sessionId: string | undefined }> = ({ se
   } = useInventorySession({
     sessionId: sessionId ?? '',
     ...(warehouseId === undefined ? {} : { warehouseId }),
-    initialItems: serverItems,
+    initialItems: isOtherDeviceLocked ? [] : serverItems,
     liveQuantitiesRef,
-    isCompleted,
+    isCompleted: isReadOnly,
   });
 
   const {
@@ -120,10 +135,10 @@ const AuditSessionPageInner: React.FC<{ sessionId: string | undefined }> = ({ se
   } = useAuditSessionForm({
     sessionId,
     warehouseId,
-    serverItems,
+    serverItems: isOtherDeviceLocked ? [] : serverItems,
     sessionItems,
     liveQuantitiesRef,
-    isCompleted,
+    isCompleted: isReadOnly,
     isRestoring,
     updateItems,
     patchItemServerId,
@@ -140,9 +155,9 @@ const AuditSessionPageInner: React.FC<{ sessionId: string | undefined }> = ({ se
     serverSaveStatus,
   } = useAuditProgressPersistence({
     sessionId,
-    isCompleted,
+    isCompleted: isReadOnly,
     displayItems,
-    serverItems,
+    serverItems: isOtherDeviceLocked ? [] : serverItems,
     updateItems,
     liveQuantitiesRef,
     dirtyProductIdsRef,
@@ -156,11 +171,23 @@ const AuditSessionPageInner: React.FC<{ sessionId: string | undefined }> = ({ se
   useEffect(() => {
     const tabStore = useWorkspaceTabStore.getState();
     const tabId = location.pathname;
+    if (isOtherDeviceLocked) {
+      tabStore.updateTabTitle(tabId, 'جلسة محمية (جهاز آخر)');
+      tabStore.setIsDirty(tabId, false);
+      return;
+    }
     if (typeof session?.title === 'string' && session.title.trim() !== '') {
       tabStore.updateTabTitle(tabId, session.title.trim());
     }
     tabStore.setIsDirty(tabId, !isCompleted && (hasUnsavedChanges || serverSaveStatus === 'saving'));
-  }, [location.pathname, session?.title, isCompleted, hasUnsavedChanges, serverSaveStatus]);
+  }, [
+    location.pathname,
+    session?.title,
+    isCompleted,
+    isOtherDeviceLocked,
+    hasUnsavedChanges,
+    serverSaveStatus,
+  ]);
 
   useEffect(() => {
     const tabId = location.pathname;
@@ -370,6 +397,36 @@ const AuditSessionPageInner: React.FC<{ sessionId: string | undefined }> = ({ se
             رجوع للجرد
           </Button>
         </div>
+      </div>
+    );
+  }
+
+  if (isOtherDeviceLocked) {
+    return (
+      <div className="font-cairo flex flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/40 dark:bg-amber-950/30">
+          <Lock size={34} className="text-amber-600 dark:text-amber-400" />
+        </div>
+        <div className="max-w-md space-y-1.5">
+          <h2 className="text-base font-black text-slate-900 dark:text-slate-100">
+            هذه الجلسة مرتبطة بجهاز آخر
+          </h2>
+          <p className="text-xs font-bold leading-relaxed text-slate-600 dark:text-slate-400">
+            لا يمكن الدخول إلى جلسة الجرد النشطة المفتوحة على{' '}
+            <span className="text-amber-700 dark:text-amber-300">
+              {lockedDeviceLabel || 'هاتف أو جهاز آخر'}
+            </span>
+            . كل جهاز يعمل على جلسته الخاصة فقط لمنع تداخل الكميات.
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          leftIcon={<ArrowRight size={14} />}
+          onClick={() => void navigate('/inventory?tab=audit')}
+        >
+          العودة إلى جلسات الجرد
+        </Button>
       </div>
     );
   }

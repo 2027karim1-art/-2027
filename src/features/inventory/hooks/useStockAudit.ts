@@ -24,6 +24,8 @@ export interface AuditSessionListItem {
   completed_at?: string | null;
   completed_by?: string | null;
   warehouse_name?: string;
+  device_id?: string | null;
+  device_label?: string | null;
   progress?: number;
   accuracy?: number;
 }

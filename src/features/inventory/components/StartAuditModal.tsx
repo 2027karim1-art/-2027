@@ -231,7 +231,7 @@ const StartAuditModal: React.FC<StartAuditModalProps> = ({ isOpen, onClose }) =>
                 <p className="text-[11px] font-bold leading-relaxed text-amber-800 dark:text-amber-200">
                   يوجد حالياً {selectedWarehouseActiveCount}{' '}
                   {selectedWarehouseActiveCount === 1 ? 'جلسة جرد نشطة' : 'جلسات جرد نشطة'} لهذا المستودع.
-                  يمكنك فتح جلسة جديدة مستقلة الآن؛ يُفضَّل عدم جرد نفس الصنف في جلستين في نفس الوقت لتجنب استبدال الكمية عند الاعتماد.
+                  يمكنك فتح جلسة جديدة مستقلة لهذا الجهاز الآن (ستكون معزولة عن الأجهزة الأخرى ولا يمكن لغير هذا الهاتف الدخول إليها)؛ يُفضَّل عدم جرد نفس الصنف في جلستين في نفس الوقت لتجنب استبدال الكمية عند الاعتماد.
                 </p>
               </div>
             )}
