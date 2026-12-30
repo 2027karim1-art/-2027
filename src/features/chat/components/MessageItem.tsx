@@ -19,6 +19,7 @@ import { MessageStatusTicks } from './messages/MessageStatusTicks';
 import { AudioMessage } from './messages/AudioMessage';
 import { MediaLightboxModal } from './modals/MediaLightboxModal';
 import { ForwardMessageModal } from './modals/ForwardMessageModal';
+import { ConfirmModal } from '../../../ui/base/ConfirmModal';
 
 interface MessageMetadataView {
   forwarded_attachments?: ChatAttachment[];
@@ -88,10 +89,10 @@ export const MessageItem: React.FC<Props> = ({
     pinMessage(message.id, currentUserId, !message.pinned_at);
   };
 
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+
   const handleDelete = () => {
-    if (window.confirm('هل تريد بالتأكيد حذف هذه الرسالة؟')) {
-      deleteMessage(message.id);
-    }
+    setIsDeleteConfirmOpen(true);
   };
 
   // Determine delivery status for ticks
@@ -425,6 +426,23 @@ export const MessageItem: React.FC<Props> = ({
         onClose={() => {
           setIsForwardOpen(false);
         }}
+      />
+
+      {/* Delete Confirm Modal */}
+      <ConfirmModal
+        isOpen={isDeleteConfirmOpen}
+        onClose={() => {
+          setIsDeleteConfirmOpen(false);
+        }}
+        onConfirm={() => {
+          setIsDeleteConfirmOpen(false);
+          deleteMessage(message.id);
+        }}
+        title="حذف الرسالة"
+        message="هل تريد بالتأكيد حذف هذه الرسالة؟"
+        confirmLabel="حذف"
+        cancelLabel="إلغاء"
+        variant="danger"
       />
     </>
   );

@@ -9,6 +9,7 @@ import { salesApi } from '../../api';
 import EmptyState from '../../../../ui/base/EmptyState';
 import PageLoader from '../../../../ui/base/PageLoader';
 import ErrorDisplay from '../../../../ui/base/ErrorDisplay';
+import { ConfirmModal } from '../../../../ui/base/ConfirmModal';
 import type { InvoiceListItem, InvoiceType } from '../../types';
 import { useFeedbackStore } from '../../../feedback/store';
 import { useAccompanyingInfoStore } from '../../../accompanying-info';
@@ -177,19 +178,12 @@ const InvoiceListView: React.FC<InvoiceListViewProps> = ({
     [onViewDetails]
   );
 
-  const handleDelete = useCallback(
-    (e: React.MouseEvent, row: InvoiceListItem) => {
-      e.stopPropagation();
-      if (
-        window.confirm(
-          'هل أنت متأكد من حذف/إلغاء هذه الفاتورة؟ سيتم عكس أثرها المالي والمخزني على الأرصدة والقيود تلقائياً.'
-        )
-      ) {
-        deleteInvoice(row.id);
-      }
-    },
-    [deleteInvoice]
-  );
+  const [deleteTarget, setDeleteTarget] = useState<InvoiceListItem | null>(null);
+
+  const handleDelete = useCallback((e: React.MouseEvent, row: InvoiceListItem) => {
+    e.stopPropagation();
+    setDeleteTarget(row);
+  }, []);
 
   const handleShareExcel = useCallback(
     async (e: React.MouseEvent, row: InvoiceListItem) => {
@@ -402,6 +396,23 @@ const InvoiceListView: React.FC<InvoiceListViewProps> = ({
           />
         </Suspense>
       )}
+      <ConfirmModal
+        isOpen={deleteTarget !== null}
+        onClose={() => {
+          setDeleteTarget(null);
+        }}
+        onConfirm={() => {
+          if (deleteTarget) {
+            deleteInvoice(deleteTarget.id);
+          }
+          setDeleteTarget(null);
+        }}
+        title="حذف / إلغاء الفاتورة"
+        message="هل أنت متأكد من حذف/إلغاء هذه الفاتورة؟ سيتم عكس أثرها المالي والمخزني على الأرصدة والقيود تلقائياً."
+        confirmLabel="حذف / إلغاء"
+        cancelLabel="تراجع"
+        variant="danger"
+      />
     </div>
   );
 };

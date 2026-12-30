@@ -23,6 +23,7 @@ import type { RequisitionRecord, RequisitionStatus } from '../../types/requisiti
 import { requisitionsApi, resolveRequisitionErrorMessage } from '../../api/requisitionsApi';
 import { filledRequisitionItems } from '../../utils/requisitionsValidation';
 import { useAuthStore } from '@/features/auth/store';
+import { ConfirmModal } from '../../../../ui/base/ConfirmModal';
 import { usePermission } from '@/core/hooks/usePermission';
 
 interface RequisitionsHistoryModalProps {
@@ -153,20 +154,16 @@ export const RequisitionsHistoryModal: React.FC<RequisitionsHistoryModalProps> =
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }, [localDrafts, serverRecords, query, statusFilter]);
 
+  const [pendingConfirm, setPendingConfirm] = useState<
+    | { kind: 'open'; record: RequisitionRecord }
+    | { kind: 'cancel'; record: RequisitionRecord }
+    | { kind: 'delete'; record: RequisitionRecord }
+    | null
+  >(null);
+
   if (!isOpen) return null;
 
-  const handleOpen = (record: RequisitionRecord): void => {
-    const filledCount = filledRequisitionItems(items).length;
-    if (
-      hasUnsavedChanges &&
-      filledCount > 0 &&
-      !window.confirm(
-        'يوجد تعديلات غير محفوظة في الجدول الحالي. هل تريد استبدال الجدول بهذا الطلب؟'
-      )
-    ) {
-      return;
-    }
-
+  const performOpen = (record: RequisitionRecord): void => {
     loadIntoGrid(
       {
         title: record.title,
@@ -184,14 +181,35 @@ export const RequisitionsHistoryModal: React.FC<RequisitionsHistoryModalProps> =
     onClose();
   };
 
+  const handleOpen = (record: RequisitionRecord): void => {
+    const filledCount = filledRequisitionItems(items).length;
+    if (hasUnsavedChanges && filledCount > 0) {
+      setPendingConfirm({ kind: 'open', record });
+      return;
+    }
+
+    performOpen(record);
+  };
+
   const handleStatusChange = (record: RequisitionRecord, nextStatus: RequisitionStatus): void => {
-    if (
-      nextStatus === 'cancelled' &&
-      !window.confirm(`هل أنت متأكد من إلغاء الطلب ${record.number ?? record.title}؟ لا يمكن التراجع بعد الإلغاء.`)
-    ) {
+    if (nextStatus === 'cancelled') {
+      setPendingConfirm({ kind: 'cancel', record });
       return;
     }
     statusMutation.mutate({ recordId: record.id, status: nextStatus });
+  };
+
+  const executePendingConfirm = (): void => {
+    if (!pendingConfirm) return;
+    const { kind, record } = pendingConfirm;
+    setPendingConfirm(null);
+    if (kind === 'open') {
+      performOpen(record);
+    } else if (kind === 'cancel') {
+      statusMutation.mutate({ recordId: record.id, status: 'cancelled' });
+    } else if (kind === 'delete') {
+      deleteServerMutation.mutate(record.id);
+    }
   };
 
   return (
@@ -408,9 +426,7 @@ export const RequisitionsHistoryModal: React.FC<RequisitionsHistoryModalProps> =
                               type="button"
                               disabled={isMutatingThis}
                               onClick={() => {
-                                if (window.confirm(`حذف الطلب ${record.number ?? record.title}؟`)) {
-                                  deleteServerMutation.mutate(record.id);
-                                }
+                                setPendingConfirm({ kind: 'delete', record });
                               }}
                               className="rounded-md p-1.5 text-rose-500 hover:bg-rose-100 hover:text-rose-700 disabled:opacity-50 dark:hover:bg-rose-950"
                               title="حذف المسودة"
@@ -488,6 +504,36 @@ export const RequisitionsHistoryModal: React.FC<RequisitionsHistoryModalProps> =
           </button>
         </div>
       </div>
+      <ConfirmModal
+        isOpen={pendingConfirm !== null}
+        onClose={() => {
+          setPendingConfirm(null);
+        }}
+        onConfirm={executePendingConfirm}
+        title={
+          pendingConfirm?.kind === 'open'
+            ? 'استبدال الجدول الحالي'
+            : pendingConfirm?.kind === 'cancel'
+              ? 'إلغاء الطلب'
+              : 'حذف المسودة'
+        }
+        message={
+          pendingConfirm?.kind === 'open'
+            ? 'يوجد تعديلات غير محفوظة في الجدول الحالي. هل تريد استبدال الجدول بهذا الطلب؟'
+            : pendingConfirm?.kind === 'cancel'
+              ? `هل أنت متأكد من إلغاء الطلب ${pendingConfirm.record.number ?? pendingConfirm.record.title}؟ لا يمكن التراجع بعد الإلغاء.`
+              : `هل أنت متأكد من حذف الطلب ${pendingConfirm?.record.number ?? pendingConfirm?.record.title ?? ''}؟`
+        }
+        confirmLabel={
+          pendingConfirm?.kind === 'open'
+            ? 'استبدال وفتح'
+            : pendingConfirm?.kind === 'cancel'
+              ? 'إلغاء الطلب'
+              : 'حذف'
+        }
+        cancelLabel="تراجع"
+        variant={pendingConfirm?.kind === 'open' ? 'warning' : 'danger'}
+      />
     </div>
   );
 };
