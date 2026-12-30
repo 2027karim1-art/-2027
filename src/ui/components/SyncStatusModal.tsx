@@ -28,6 +28,7 @@ import { useNetworkStatus } from '../../lib/hooks/useNetworkStatus';
 import { logger } from '../../core/utils/logger';
 import { cn } from '../../core/utils';
 import { classifySyncError } from './syncErrorClassifier';
+import { ConfirmModal } from '../base/ConfirmModal';
 
 interface SyncStatusModalProps {
   isOpen: boolean;
@@ -182,17 +183,10 @@ const SyncStatusModal: React.FC<SyncStatusModalProps> = ({ isOpen, onClose, init
     });
   };
 
-  const handleClearAllPending = async (): Promise<void> => {
-    if (
-      window.confirm(
-        'هل أنت متأكد من حذف جميع العمليات المعلقة؟ ستبقى العمليات المتعذرة محفوظة للمراجعة.'
-      )
-    ) {
-      await runBusyAction('pending-clear', async () => {
-        await syncStore.clearPending();
-        await loadAll(false);
-      });
-    }
+  const [confirmAction, setConfirmAction] = useState<'pending-clear' | 'dead-clear' | null>(null);
+
+  const handleClearAllPending = (): void => {
+    setConfirmAction('pending-clear');
   };
 
   const handleRetryDeadLetter = async (id: string): Promise<void> => {
@@ -219,8 +213,20 @@ const SyncStatusModal: React.FC<SyncStatusModalProps> = ({ isOpen, onClose, init
     });
   };
 
-  const handleClearDeadLetter = async (): Promise<void> => {
-    if (window.confirm('هل أنت متأكد من مسح جميع العمليات المتعذرة نهائياً؟')) {
+  const handleClearDeadLetter = (): void => {
+    setConfirmAction('dead-clear');
+  };
+
+  const executeConfirmAction = async (): Promise<void> => {
+    const action = confirmAction;
+    if (!action) return;
+    setConfirmAction(null);
+    if (action === 'pending-clear') {
+      await runBusyAction('pending-clear', async () => {
+        await syncStore.clearPending();
+        await loadAll(false);
+      });
+    } else if (action === 'dead-clear') {
       await runBusyAction('dead-clear', async () => {
         await syncStore.clearDeadLetter();
         await loadAll(false);
@@ -649,6 +655,29 @@ const SyncStatusModal: React.FC<SyncStatusModalProps> = ({ isOpen, onClose, init
           </button>
         </div>
       </div>
+      <ConfirmModal
+        isOpen={confirmAction !== null}
+        onClose={() => {
+          setConfirmAction(null);
+        }}
+        onConfirm={() => {
+          void executeConfirmAction();
+        }}
+        title={
+          confirmAction === 'pending-clear'
+            ? 'حذف جميع العمليات المعلقة'
+            : 'مسح جميع العمليات المتعذرة'
+        }
+        message={
+          confirmAction === 'pending-clear'
+            ? 'هل أنت متأكد من حذف جميع العمليات المعلقة؟ ستبقى العمليات المتعذرة محفوظة للمراجعة.'
+            : 'هل أنت متأكد من مسح جميع العمليات المتعذرة نهائياً؟'
+        }
+        confirmLabel={confirmAction === 'pending-clear' ? 'حذف المعلقة' : 'مسح نهائي'}
+        cancelLabel="إلغاء"
+        variant="danger"
+        isLoading={busyId === 'pending-clear' || busyId === 'dead-clear'}
+      />
     </div>
   );
 };

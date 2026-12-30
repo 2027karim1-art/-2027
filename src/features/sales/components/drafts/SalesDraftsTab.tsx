@@ -9,6 +9,7 @@ import { useSalesStore, type SalesCartItem } from '../../store';
 import { formatCurrency } from '../../../../core/utils';
 import PageLoader from '../../../../ui/base/PageLoader';
 import EmptyState from '../../../../ui/base/EmptyState';
+import { ConfirmModal } from '../../../../ui/base/ConfirmModal';
 
 interface DraftInvoiceItem {
   id: string;
@@ -280,6 +281,7 @@ export const SalesDraftsTab: FC<SalesDraftsTabProps> = ({
   const { showToast } = useFeedbackStore();
   const { resumingId, handleResume } = useResumeDraft(onResumeDraft);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<DraftInvoiceItem | null>(null);
   const { data, isFetching, refetch } = useInvoices({
     type: 'sale',
     status: 'draft',
@@ -289,31 +291,32 @@ export const SalesDraftsTab: FC<SalesDraftsTabProps> = ({
   });
   const drafts: DraftInvoiceItem[] = data ?? [];
 
-  const handleDelete = useCallback(
-    (draft: DraftInvoiceItem): void => {
-      if (!window.confirm(`هل أنت متأكد من حذف المسودة #${draft.invoiceNumber ?? 'مسودة'}؟`)) {
-        return;
-      }
-      setDeletingId(draft.id);
-      void invoiceDraftsApi
-        .deleteDraft(draft.id)
-        .then(() => {
-          if (useSalesStore.getState().serverDraftId === draft.id) {
-            useSalesStore.getState().setMetadata('serverDraftId', null);
-            useSalesStore.getState().setMetadata('serverDraftNumber', null);
-          }
-          showToast('تم حذف المسودة بنجاح', 'success');
-          void refetch();
-        })
-        .catch(err => {
-          showToast(err instanceof Error ? err.message : 'تعذر حذف المسودة', 'error');
-        })
-        .finally(() => {
-          setDeletingId(null);
-        });
-    },
-    [refetch, showToast]
-  );
+  const handleDelete = useCallback((draft: DraftInvoiceItem): void => {
+    setDeleteTarget(draft);
+  }, []);
+
+  const confirmDelete = useCallback((): void => {
+    if (!deleteTarget) return;
+    const draft = deleteTarget;
+    setDeletingId(draft.id);
+    void invoiceDraftsApi
+      .deleteDraft(draft.id)
+      .then(() => {
+        if (useSalesStore.getState().serverDraftId === draft.id) {
+          useSalesStore.getState().setMetadata('serverDraftId', null);
+          useSalesStore.getState().setMetadata('serverDraftNumber', null);
+        }
+        showToast('تم حذف المسودة بنجاح', 'success');
+        void refetch();
+      })
+      .catch(err => {
+        showToast(err instanceof Error ? err.message : 'تعذر حذف المسودة', 'error');
+      })
+      .finally(() => {
+        setDeletingId(null);
+        setDeleteTarget(null);
+      });
+  }, [deleteTarget, refetch, showToast]);
 
   if (isFetching && drafts.length === 0) return <PageLoader />;
   if (drafts.length === 0) {
@@ -327,15 +330,30 @@ export const SalesDraftsTab: FC<SalesDraftsTabProps> = ({
   }
 
   return (
-    <DraftsTable
-      drafts={drafts}
-      resumingId={resumingId}
-      deletingId={deletingId}
-      onRefresh={() => { void refetch(); }}
-      onResume={handleResume}
-      onViewDetails={onViewDetails}
-      onDelete={handleDelete}
-    />
+    <>
+      <DraftsTable
+        drafts={drafts}
+        resumingId={resumingId}
+        deletingId={deletingId}
+        onRefresh={() => { void refetch(); }}
+        onResume={handleResume}
+        onViewDetails={onViewDetails}
+        onDelete={handleDelete}
+      />
+      <ConfirmModal
+        isOpen={deleteTarget !== null}
+        onClose={() => {
+          if (!deletingId) setDeleteTarget(null);
+        }}
+        onConfirm={confirmDelete}
+        title="حذف مسودة المبيعات"
+        message={`هل أنت متأكد من حذف المسودة #${deleteTarget?.invoiceNumber ?? 'مسودة'}؟`}
+        confirmLabel="حذف المسودة"
+        cancelLabel="إلغاء"
+        variant="danger"
+        isLoading={Boolean(deletingId)}
+      />
+    </>
   );
 };
 

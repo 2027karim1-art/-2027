@@ -2,6 +2,7 @@ import { logger } from '../../core/utils/logger';
 
 import React, { useEffect, useRef } from 'react';
 import { X, Zap, Maximize, Scan } from 'lucide-react';
+import { useFeedbackStore } from '../../features/feedback/store';
 
 interface Props {
   onScan: (barcode: string) => void;
@@ -10,6 +11,7 @@ interface Props {
 
 const ScannerOverlay: React.FC<Props> = ({ onScan: _onScan, onClose }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const { showToast } = useFeedbackStore();
 
   useEffect(() => {
     let animationFrameId: number;
@@ -41,7 +43,7 @@ const ScannerOverlay: React.FC<Props> = ({ onScan: _onScan, onClose }) => {
           }
         } catch (err) {
           logger.error('ScannerOverlay', 'Camera access denied', err);
-          alert('فشل الوصول للكاميرا. يرجى منح الصلاحية من إعدادات المتصفح.');
+          showToast('فشل الوصول للكاميرا. يرجى منح الصلاحية من إعدادات المتصفح.', 'error');
           onClose();
         }
       })();
@@ -84,7 +86,7 @@ const ScannerOverlay: React.FC<Props> = ({ onScan: _onScan, onClose }) => {
         });
       }
     };
-  }, [onClose, _onScan]);
+  }, [onClose, _onScan, showToast]);
 
   return (
     <div className="animate-in fade-in font-cairo fixed inset-0 z-[100] flex flex-col bg-black duration-500">
