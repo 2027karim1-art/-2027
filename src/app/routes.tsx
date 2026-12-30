@@ -68,6 +68,7 @@ const NotFoundPage: React.FC = () => {
       <h2 className="text-2xl font-bold text-[var(--app-text)]">{t('page_not_found_title')}</h2>
       <p className="mt-2 text-sm text-[var(--app-text-secondary)]">{t('page_not_found_desc')}</p>
       <button
+        type="button"
         onClick={() => {
           void navigate(ROUTES.DASHBOARD.ROOT);
         }}

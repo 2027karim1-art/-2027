@@ -116,6 +116,8 @@ const ShareModal: React.FC<ShareModalProps> = ({
               </div>
             </div>
             <button
+              type="button"
+              aria-label="إغلاق نافذة المشاركة"
               onClick={onClose}
               className="rounded-lg p-1.5 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
             >
@@ -129,6 +131,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
           <div className="border-b border-[var(--app-border)] p-4">
             <div className="flex gap-2">
               <button
+                type="button"
                 onClick={() => {
                   setSendMode('image');
                 }}
@@ -142,6 +145,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
                 إرسال كصورة
               </button>
               <button
+                type="button"
                 onClick={() => {
                   setSendMode('text');
                 }}
@@ -174,6 +178,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
         {/* Action */}
         <div className="p-4 pt-0">
           <button
+            type="button"
             onClick={handleSend}
             disabled={status === 'sending' || status === 'success'}
             className={`flex w-full items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium transition-colors ${

@@ -53,6 +53,7 @@ export function ExcelTablePagination({
 
       <div className="flex items-center gap-1">
         <button
+          type="button"
           onClick={() => {
             setCurrentPage(p => Math.max(1, p - 1));
           }}
@@ -86,6 +87,7 @@ export function ExcelTablePagination({
             return (
               <button
                 key={pageNum}
+                type="button"
                 onClick={() => {
                   setCurrentPage(pageNum);
                 }}
@@ -103,6 +105,7 @@ export function ExcelTablePagination({
         </div>
 
         <button
+          type="button"
           onClick={() => {
             setCurrentPage(p => Math.min(totalPages, p + 1));
           }}
