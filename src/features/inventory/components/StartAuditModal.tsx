@@ -1,12 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { ClipboardCheck, Database, CheckCircle2, Info } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { ClipboardCheck, Database, CheckCircle2, Info, AlertTriangle } from 'lucide-react';
 import { useWarehouses, useInventoryMutations, useAuditSessions } from '../hooks/index';
 import Button from '../../../ui/base/Button';
 import Modal from '../../../ui/base/Modal';
 import { cn } from '../../../core/utils';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../core/routes/paths';
-import { useFeedbackStore } from '../../feedback/store';
 import { formatLocalDate } from '../../../core/utils/dateUtils';
 
 interface StartAuditModalProps {
@@ -17,10 +16,10 @@ interface StartAuditModalProps {
 const StartAuditModal: React.FC<StartAuditModalProps> = ({ isOpen, onClose }) => {
   const { data: warehouses } = useWarehouses();
   const { startAudit, isStartingAudit } = useInventoryMutations();
-  // تمرير null لتجاوز فلتر المستودع المفرد وضمان فحص الجلسات النشطة لكل مستودعات الفرع
+  // تمرير null لتجاوز فلتر المستودع المفرد وعرض عدد الجلسات النشطة لكل مستودع
   const { data: auditSessions } = useAuditSessions(null);
   const navigate = useNavigate();
-  const { showToast } = useFeedbackStore();
+  const isSubmittingRef = useRef(false);
 
   const today = formatLocalDate(new Date());
   const [formData, setFormData] = useState<{
@@ -61,26 +60,27 @@ const StartAuditModal: React.FC<StartAuditModalProps> = ({ isOpen, onClose }) =>
 
   if (!isOpen) return null;
 
+  const getActiveCountForWarehouse = (warehouseId: string) =>
+    auditSessions?.filter(s => s.warehouse_id === warehouseId && s.status === 'active').length ?? 0;
+
+  const selectedWarehouseActiveCount = formData.warehouse_id
+    ? getActiveCountForWarehouse(formData.warehouse_id)
+    : 0;
+
   const handleStart = () => {
+    if (isSubmittingRef.current || isStartingAudit) return;
     if (!formData.warehouse_id || !formData.title.trim()) return;
 
-    const hasActiveSession = auditSessions?.some(
-      s => s.warehouse_id === formData.warehouse_id && s.status === 'active'
-    );
-    if (hasActiveSession) {
-      showToast(
-        'تنبيه: يوجد جلسة جرد نشطة مسبقاً لهذا المستودع. لا يمكنك بدء جلسة جديدة قبل إنهاء الجلسة الحالية لتجنب تضارب الأرصدة.',
-        'warning'
-      );
-      return;
-    }
-
+    isSubmittingRef.current = true;
     startAudit(formData, {
       onSuccess: (session: { id?: string } | null) => {
         onClose();
         if (session?.id) {
           navigate(ROUTES.DASHBOARD.INVENTORY_AUDIT_SESSION.replace(':sessionId', session.id));
         }
+      },
+      onSettled: () => {
+        isSubmittingRef.current = false;
       },
     });
   };
@@ -93,7 +93,7 @@ const StartAuditModal: React.FC<StartAuditModalProps> = ({ isOpen, onClose }) =>
       <Button
         onClick={handleStart}
         isLoading={isStartingAudit}
-        disabled={!formData.warehouse_id || !formData.title.trim()}
+        disabled={isStartingAudit || !formData.warehouse_id || !formData.title.trim()}
         className="flex-1"
       >
         بدء الجلسة الآن
@@ -190,32 +190,51 @@ const StartAuditModal: React.FC<StartAuditModalProps> = ({ isOpen, onClose }) =>
               المستودع المستهدف
             </label>
             <div className="grid grid-cols-1 gap-2">
-              {warehouses?.map((w: { id: string; name_ar?: string; name?: string }) => (
-                <button
-                  key={w.id}
-                  onClick={() => {
-                    setFormData({ ...formData, warehouse_id: w.id });
-                  }}
-                  className={cn(
-                    'flex items-center justify-between rounded-xl border p-3.5 text-right transition-all',
-                    formData.warehouse_id === w.id
-                      ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-500/20 dark:bg-blue-900/20'
-                      : 'border-gray-100 bg-white dark:border-slate-700 dark:bg-slate-800'
-                  )}
-                >
-                  <div className="flex items-center gap-3">
-                    <Database
-                      size={18}
-                      className={formData.warehouse_id === w.id ? 'text-blue-600' : 'text-gray-400'}
-                    />
-                    <span className="text-sm font-bold">{w.name_ar || w.name}</span>
-                  </div>
-                  {formData.warehouse_id === w.id && (
-                    <CheckCircle2 size={20} className="text-blue-600" />
-                  )}
-                </button>
-              ))}
+              {warehouses?.map((w: { id: string; name_ar?: string; name?: string }) => {
+                const activeCount = getActiveCountForWarehouse(w.id);
+                return (
+                  <button
+                    key={w.id}
+                    type="button"
+                    onClick={() => {
+                      setFormData({ ...formData, warehouse_id: w.id });
+                    }}
+                    className={cn(
+                      'flex items-center justify-between rounded-xl border p-3.5 text-right transition-all',
+                      formData.warehouse_id === w.id
+                        ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-500/20 dark:bg-blue-900/20'
+                        : 'border-gray-100 bg-white dark:border-slate-700 dark:bg-slate-800'
+                    )}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Database
+                        size={18}
+                        className={formData.warehouse_id === w.id ? 'text-blue-600' : 'text-gray-400'}
+                      />
+                      <span className="text-sm font-bold">{w.name_ar || w.name}</span>
+                      {activeCount > 0 && (
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                          {activeCount} {activeCount === 1 ? 'جلسة نشطة' : 'جلسات نشطة'}
+                        </span>
+                      )}
+                    </div>
+                    {formData.warehouse_id === w.id && (
+                      <CheckCircle2 size={20} className="text-blue-600" />
+                    )}
+                  </button>
+                );
+              })}
             </div>
+            {selectedWarehouseActiveCount > 0 && (
+              <div className="mt-2 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-900/40 dark:bg-amber-950/30">
+                <AlertTriangle size={18} className="mt-0.5 flex-shrink-0 text-amber-600 dark:text-amber-400" />
+                <p className="text-[11px] font-bold leading-relaxed text-amber-800 dark:text-amber-200">
+                  يوجد حالياً {selectedWarehouseActiveCount}{' '}
+                  {selectedWarehouseActiveCount === 1 ? 'جلسة جرد نشطة' : 'جلسات جرد نشطة'} لهذا المستودع.
+                  يمكنك فتح جلسة جديدة مستقلة الآن؛ يُفضَّل عدم جرد نفس الصنف في جلستين في نفس الوقت لتجنب استبدال الكمية عند الاعتماد.
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </div>
