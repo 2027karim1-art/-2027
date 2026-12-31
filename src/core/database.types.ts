@@ -16185,6 +16185,32 @@ export type Database = {
       }
     }
     Functions: {
+      transfer_invoice_party: {
+        Args: {
+          p_company_id: string
+          p_invoice_id: string
+          p_to_party_id: string
+          p_reason?: string | null
+          p_transfer_date?: string | null
+          p_idempotency_key?: string | null
+        }
+        Returns: Json
+      }
+      transfer_party_debt: {
+        Args: {
+          p_company_id: string
+          p_from_party_id: string
+          p_to_party_id: string
+          p_amount: number
+          p_currency_code?: string
+          p_exchange_rate?: number
+          p_account_side?: string
+          p_reason?: string | null
+          p_transfer_date?: string | null
+          p_idempotency_key?: string | null
+        }
+        Returns: Json
+      }
       add_audit_session_item: {
         Args: { p_product_id: string; p_session_id: string }
         Returns: Json

@@ -20,6 +20,7 @@ import { useInvoiceExportActions } from './useInvoiceExportActions';
 import { InvoiceDetailsSummaryCards } from './InvoiceDetailsSummaryCards';
 import EditInvoiceModal from '../edit/EditInvoiceModal';
 import WhatsAppShareChoiceModal from '@/ui/common/WhatsAppShareChoiceModal';
+import { TransferInvoiceModal } from '@/features/parties/components/TransferInvoiceModal';
 
 interface Props {
   invoiceId: string | null;
@@ -36,6 +37,7 @@ const InvoiceDetailsModal: React.FC<Props> = ({ invoiceId, onClose, onReturn }) 
   const [showReturnSection, setShowReturnSection] = useState(false);
   const [activeTab, setActiveTab] = useState<'details' | 'preview'>('details');
   const [isEditing, setIsEditing] = useState(false);
+  const [isTransferOpen, setIsTransferOpen] = useState(false);
   const [isReturning, setIsReturning] = useState(false);
 
   const paymentInfo = useInvoicePaymentStatus(invoice);
@@ -136,6 +138,7 @@ const InvoiceDetailsModal: React.FC<Props> = ({ invoiceId, onClose, onReturn }) 
             });
           }}
           onEdit={() => setIsEditing(true)}
+          onTransfer={() => setIsTransferOpen(true)}
           isExporting={isExporting}
           issuedByName={issuedByName}
           printRef={printRef as React.RefObject<HTMLDivElement>}
@@ -281,6 +284,27 @@ const InvoiceDetailsModal: React.FC<Props> = ({ invoiceId, onClose, onReturn }) 
           onClose={() => setIsEditing(false)}
           onSuccess={() => {
             setIsEditing(false);
+            onClose();
+          }}
+        />
+      )}
+
+      {isTransferOpen && invoice && (
+        <TransferInvoiceModal
+          isOpen={true}
+          onClose={() => setIsTransferOpen(false)}
+          invoice={{
+            id: invoice.id,
+            invoice_number: invoice.invoice_number,
+            party_id: (invoice as { party_id?: string | null }).party_id ?? invoice.parties?.id ?? null,
+            party_name: invoice.parties?.name ?? null,
+            total_amount: invoice.total_amount,
+            currency_code: invoice.currency_code,
+            type: invoice.type,
+            payment_method: invoice.payment_method,
+          }}
+          onTransferred={() => {
+            setIsTransferOpen(false);
             onClose();
           }}
         />

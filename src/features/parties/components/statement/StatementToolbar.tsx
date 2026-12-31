@@ -13,6 +13,7 @@ import {
   FileSpreadsheet,
   ListFilter,
   X,
+  ArrowLeftRight,
 } from 'lucide-react';
 import { cn, formatCurrency } from '../../../../core/utils';
 import type { PartyCurrencyBalance, PartyType } from '../../types';
@@ -41,6 +42,7 @@ interface StatementToolbarProps {
   hideEditReversals?: boolean;
   onToggleHideEditReversals?: () => void;
   hiddenReversalsCount?: number;
+  onOpenTransferDebt?: () => void;
 }
 
 const resolveBalanceDirLabel = (isSupplier: boolean, balance: number | undefined): string => {
@@ -65,6 +67,7 @@ export const StatementToolbar: React.FC<StatementToolbarProps> = ({
   hideEditReversals = true,
   onToggleHideEditReversals,
   hiddenReversalsCount = 0,
+  onOpenTransferDebt,
 }) => {
   const isSupplier = partyType === 'supplier';
   const [isFiltersOpen, setIsFiltersOpen] = React.useState(false);
@@ -238,6 +241,18 @@ export const StatementToolbar: React.FC<StatementToolbarProps> = ({
                 </button>
               )}
             </div>
+
+            {onOpenTransferDebt && (
+              <button
+                type="button"
+                onClick={onOpenTransferDebt}
+                className="inline-flex shrink-0 items-center gap-1 rounded border border-indigo-400 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-800 transition-colors hover:bg-indigo-100 dark:border-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-900/60"
+                title="تحويل دين أو رصيد من هذا الطرف إلى طرف آخر بقيد تسوية متوازن"
+              >
+                <ArrowLeftRight size={11} />
+                <span>تحويل دين</span>
+              </button>
+            )}
 
             <button
               type="button"

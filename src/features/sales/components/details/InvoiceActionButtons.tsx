@@ -1,5 +1,15 @@
 import React from 'react';
-import { Download, FileSpreadsheet, RotateCcw, Loader2, Share2, X, Printer, Edit } from 'lucide-react';
+import {
+  Download,
+  FileSpreadsheet,
+  RotateCcw,
+  Loader2,
+  Share2,
+  X,
+  Printer,
+  Edit,
+  ArrowLeftRight,
+} from 'lucide-react';
 import type { InvoiceWithDetails } from '../../api';
 import { PrintStampToggle } from '@/ui/print/PrintStampToggle';
 
@@ -12,6 +22,7 @@ interface InvoiceActionButtonsProps {
   onShare?: (() => void) | undefined;
   onToggleReturn: () => void;
   onEdit?: () => void;
+  onTransfer?: (() => void) | undefined;
   isExporting: boolean;
   issuedByName: string;
   printRef: React.RefObject<HTMLDivElement>;
@@ -108,15 +119,21 @@ const InvoiceActionButtons: React.FC<InvoiceActionButtonsProps> = ({
   onShare,
   onToggleReturn,
   onEdit,
+  onTransfer,
   isExporting,
 }) => {
   if (!invoice) return null;
 
   const isReturn = invoice.type === 'sale_return';
+  const canTransfer =
+    Boolean(onTransfer) &&
+    invoice.status !== 'void' &&
+    invoice.status !== 'cancelled' &&
+    Boolean((invoice as { party_id?: string | null }).party_id);
 
   return (
     <div className="flex w-full flex-wrap items-center justify-between gap-1.5 sm:gap-2">
-      <div className="flex items-center gap-1 sm:gap-1.5">
+      <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
         <button
           type="button"
           onClick={onClose}
@@ -139,6 +156,18 @@ const InvoiceActionButtons: React.FC<InvoiceActionButtonsProps> = ({
           >
             <Edit size={14} />
             <span>تعديل الفاتورة</span>
+          </button>
+        )}
+
+        {canTransfer && onTransfer && (
+          <button
+            type="button"
+            onClick={onTransfer}
+            className="flex items-center gap-1 rounded-xl border border-indigo-300 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-800 transition-colors hover:bg-indigo-100 dark:border-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-900/60"
+            title="نقل الفاتورة إلى عميل أو طرف آخر بقيد تسوية متوازن"
+          >
+            <ArrowLeftRight size={14} />
+            <span>تحويل لطرف آخر</span>
           </button>
         )}
       </div>

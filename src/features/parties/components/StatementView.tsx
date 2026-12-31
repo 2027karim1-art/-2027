@@ -30,6 +30,11 @@ const StatementBulkInvoiceModal = lazy(() =>
     default: m.StatementBulkInvoiceModal,
   }))
 );
+const TransferDebtModal = lazy(() =>
+  import('./TransferDebtModal').then(m => ({
+    default: m.TransferDebtModal,
+  }))
+);
 
 interface StatementViewProps {
   partyType: PartyType;
@@ -66,6 +71,7 @@ const StatementView: React.FC<StatementViewProps> = ({
   initialCurrency,
 }) => {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(() => Boolean(initialPartyId));
+  const [isTransferDebtOpen, setIsTransferDebtOpen] = useState(false);
   const lastAutoExpandedPartyRef = useRef<string>(initialPartyId ?? '');
   const [showInlineDetails, setShowInlineDetailsState] = useState<boolean>(readSavedInlineDetails);
   const [statementDisplayMode, setStatementDisplayModeState] = useState<'standard' | 'excel'>(
@@ -305,6 +311,9 @@ const StatementView: React.FC<StatementViewProps> = ({
                       settlementStats={settlementStats}
                       displayMode={statementDisplayMode}
                       onDisplayModeChange={setStatementDisplayMode}
+                      onOpenTransferDebt={
+                        selectedParty ? () => setIsTransferDebtOpen(true) : undefined
+                      }
                     />
 
                     <Suspense
@@ -438,6 +447,20 @@ const StatementView: React.FC<StatementViewProps> = ({
               selectedInvoices={selectedEditableSalesInvoices}
               onClose={() => setBulkModalMode(null)}
               onSuccess={handleClearSelection}
+            />
+          </Suspense>
+        )}
+        {Boolean(isTransferDebtOpen && selectedParty) && (
+          <Suspense fallback={null}>
+            <TransferDebtModal
+              isOpen={true}
+              onClose={() => setIsTransferDebtOpen(false)}
+              fromParty={
+                selectedParty
+                  ? { id: selectedParty.id, name: selectedParty.name, type: effectivePartyType }
+                  : null
+              }
+              defaultCurrency={selectedCurrency}
             />
           </Suspense>
         )}
