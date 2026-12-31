@@ -58,6 +58,34 @@ export const transferService = {
     }
     return rows;
   },
+
+  /**
+   * Fetch available (quantity - reserved - damaged) stock map for specific products in a warehouse
+   */
+  getAvailableStockForWarehouse: async (
+    companyId: string,
+    warehouseId: string,
+    productIds: string[]
+  ): Promise<Record<string, number>> => {
+    const ids = Array.from(new Set(productIds.filter(Boolean)));
+    if (!companyId || !warehouseId || ids.length === 0) return {};
+    const { data, error } = await supabase
+      .from('product_stock')
+      .select('product_id, quantity, reserved_quantity, damaged_quantity')
+      .eq('company_id', companyId)
+      .eq('warehouse_id', warehouseId)
+      .in('product_id', ids);
+    if (error) throw error;
+    const map: Record<string, number> = {};
+    for (const row of data ?? []) {
+      const pid = row.product_id as string;
+      const qty = Number(row.quantity ?? 0);
+      const reserved = Math.max(0, Number(row.reserved_quantity ?? 0));
+      const damaged = Math.max(0, Number(row.damaged_quantity ?? 0));
+      map[pid] = Math.max(0, qty - reserved - damaged);
+    }
+    return map;
+  },
 };
 
 export default transferService;

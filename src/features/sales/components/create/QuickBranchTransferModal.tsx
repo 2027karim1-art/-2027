@@ -157,6 +157,29 @@ export const QuickBranchTransferModal: React.FC<QuickBranchTransferModalProps> =
     : undefined;
 
   const totalUnits = rows.reduce((sum, r) => sum + (Number.isFinite(r.quantity) ? r.quantity : 0), 0);
+  const rowProductIds = useMemo(() => rows.map(r => r.productId), [rows]);
+
+  const { data: availableStockMap = {}, isFetching: isLoadingStock } = useQuery<
+    Record<string, number>
+  >({
+    queryKey: ['quick_transfer_available_stock', companyId, fromWarehouse?.id, rowProductIds],
+    queryFn: () =>
+      transferService.getAvailableStockForWarehouse(
+        companyId,
+        fromWarehouse?.id ?? '',
+        rowProductIds
+      ),
+    enabled: isOpen && Boolean(companyId) && Boolean(fromWarehouse?.id) && rowProductIds.length > 0,
+    staleTime: 10 * 1000,
+  });
+
+  const shortageItems = useMemo(
+    () =>
+      !isLoadingStock && Boolean(fromWarehouse?.id)
+        ? rows.filter(r => (availableStockMap[r.productId] ?? 0) < r.quantity)
+        : [],
+    [rows, availableStockMap, isLoadingStock, fromWarehouse?.id]
+  );
 
   const canSubmit =
     Boolean(companyId && user?.id) &&
@@ -165,6 +188,7 @@ export const QuickBranchTransferModal: React.FC<QuickBranchTransferModalProps> =
     fromWarehouse?.id !== toWarehouse?.id &&
     rows.length > 0 &&
     rows.every(r => Number.isFinite(r.quantity) && r.quantity > 0) &&
+    shortageItems.length === 0 &&
     !isSubmitting;
 
   const updateRowQty = (productId: string, nextQty: number) => {
@@ -407,26 +431,59 @@ export const QuickBranchTransferModal: React.FC<QuickBranchTransferModalProps> =
             </span>
           </div>
 
+          {shortageItems.length > 0 && (
+            <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-bold text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-200">
+              <AlertTriangle size={14} className="mt-0.5 shrink-0 text-rose-600 dark:text-rose-400" />
+              <span>
+                لا يوجد رصيد متاح كافٍ في «{getWarehouseLabel(fromWarehouse)}» لـ{' '}
+                {shortageItems.length === 1 ? 'صنف واحد' : `${shortageItems.length} أصناف`}.
+                عدّل الكمية أو قم بتوريد/جرد الرصيد أولاً.
+              </span>
+            </div>
+          )}
+
           {rows.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-300 p-4 text-center text-xs font-bold text-slate-400 dark:border-slate-700">
               لا توجد أصناف في السلة حالياً
             </div>
           ) : (
             <div className="custom-scrollbar max-h-44 space-y-1.5 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/70 p-2 dark:border-slate-700 dark:bg-slate-900/50">
-              {rows.map(row => (
+              {rows.map(row => {
+                const avail = availableStockMap[row.productId] ?? 0;
+                const isShort = !isLoadingStock && Boolean(fromWarehouse?.id) && avail < row.quantity;
+                return (
                 <div
                   key={row.productId}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white px-2.5 py-2 shadow-xs dark:border-slate-700 dark:bg-slate-800"
+                  className={cn(
+                    'flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 shadow-xs',
+                    isShort
+                      ? 'border-rose-300 bg-rose-50/60 dark:border-rose-800 dark:bg-rose-950/25'
+                      : 'border-slate-200/80 bg-white dark:border-slate-700 dark:bg-slate-800'
+                  )}
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs font-black text-slate-900 dark:text-slate-100">
                       {row.name}
                     </p>
-                    {row.sku && (
-                      <span className="mt-0.5 inline-block rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 dark:bg-slate-700 dark:text-slate-300">
-                        {row.sku}
-                      </span>
-                    )}
+                    <div className="mt-0.5 flex flex-wrap items-center gap-1">
+                      {row.sku && (
+                        <span className="inline-block rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 dark:bg-slate-700 dark:text-slate-300">
+                          {row.sku}
+                        </span>
+                      )}
+                      {!isLoadingStock && fromWarehouse?.id && (
+                        <span
+                          className={cn(
+                            'inline-block rounded px-1.5 py-0.5 text-[10px] font-black',
+                            isShort
+                              ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300'
+                              : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+                          )}
+                        >
+                          المتاح: {avail}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1">
@@ -466,7 +523,8 @@ export const QuickBranchTransferModal: React.FC<QuickBranchTransferModalProps> =
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
