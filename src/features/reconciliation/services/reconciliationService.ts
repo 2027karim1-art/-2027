@@ -459,7 +459,7 @@ export const reconciliationService = {
       currencyLines ? `--------------------\n💱 *تفصيل العملات:*\n${currencyLines}` : null,
       `--------------------`,
       `💰 *إجمالي مبيعات اليوم:* ${summary.total_sales.toFixed(2)} ${sym}`,
-      `💳 *عمليات الشبكة (مدى):* ${summary.card_sales.toFixed(2)} ${sym} ${Math.abs(cardVariance) === 0 ? '[مطابق ✓]' : `[فارق: ${cardVariance.toFixed(2)}]`}`,
+      `🏦 *عمليات شركات الصرافة:* ${summary.card_sales.toFixed(2)} ${sym} ${Math.abs(cardVariance) === 0 ? '[مطابق ✓]' : `[فارق: ${cardVariance.toFixed(2)}]`}`,
       `💵 *كاش المبيعات:* ${summary.cash_sales.toFixed(2)} ${sym}`,
       summary.transfer_sales > 0
         ? `🏦 *مبيعات تحويل بنكي:* ${summary.transfer_sales.toFixed(2)} ${sym}`
@@ -474,7 +474,7 @@ export const reconciliationService = {
       summary.cash_disbursements && summary.cash_disbursements > 0
         ? `📤 *سندات صرف نقدية:* -${summary.cash_disbursements.toFixed(2)} ${sym}`
         : null,
-      cardReceipts > 0 ? `🏧 *تحصيلات شبكة:* +${cardReceipts.toFixed(2)} ${sym}` : null,
+      cardReceipts > 0 ? `🏦 *تحصيلات صرافة:* +${cardReceipts.toFixed(2)} ${sym}` : null,
       summary.returns_cash > 0
         ? `↩️ *مرتجع نقدي:* -${summary.returns_cash.toFixed(2)} ${sym}`
         : null,

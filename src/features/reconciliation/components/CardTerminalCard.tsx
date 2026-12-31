@@ -1,5 +1,5 @@
 import React from 'react';
-import { CreditCard, CheckCircle2, AlertTriangle, Equal } from 'lucide-react';
+import { Landmark, CheckCircle2, AlertTriangle, Equal } from 'lucide-react';
 import Card from '../../../ui/base/Card';
 import NumericInput from '../../../ui/base/NumericInput';
 import { cn, formatCurrency } from '../../../core/utils';
@@ -7,7 +7,7 @@ import { cn, formatCurrency } from '../../../core/utils';
 interface CardTerminalCardProps {
   expectedCard: number;
   actualCard: number;
-  /** هل أدخل المستخدم تقرير الماكينة فعلاً؟ (لا مطابقة قبل ذلك) */
+  /** هل أدخل المستخدم إجمالي شركات الصرافة فعلاً؟ (لا مطابقة قبل ذلك) */
   isEntered: boolean;
   onActualCardChange: (value: number) => void;
   /** زر صريح لاستخدام قيمة النظام (فعل واعٍ لا تعبئة صامتة) */
@@ -18,7 +18,7 @@ interface CardTerminalCardProps {
   disabled?: boolean | undefined;
 }
 
-/** شارة حالة المطابقة — لا تُعرض قبل إدخال تقرير الماكينة */
+/** شارة حالة المطابقة — لا تُعرض قبل إدخال إجمالي شركات الصرافة */
 const VarianceBadge: React.FC<{ variance: number | null; currency: string }> = ({
   variance,
   currency,
@@ -27,7 +27,7 @@ const VarianceBadge: React.FC<{ variance: number | null; currency: string }> = (
     return (
       <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-400">
         <AlertTriangle className="h-3.5 w-3.5" />
-        لم يُدخل تقرير الماكينة بعد
+        لم يُدخل إجمالي شركات الصرافة بعد
       </span>
     );
   }
@@ -57,7 +57,7 @@ const VarianceBadge: React.FC<{ variance: number | null; currency: string }> = (
   );
 };
 
-/** رأس بطاقة الشبكة: العنوان + المتوقع من النظام */
+/** رأس بطاقة شركات الصرافة: العنوان + المتوقع من النظام */
 const TerminalHeader: React.FC<{ expectedCard: number; currency: string }> = ({
   expectedCard,
   currency,
@@ -65,12 +65,12 @@ const TerminalHeader: React.FC<{ expectedCard: number; currency: string }> = ({
   <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--app-border)] pb-2.5">
     <div className="flex items-center gap-2.5">
       <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
-        <CreditCard className="h-5 w-5" />
+        <Landmark className="h-5 w-5" />
       </div>
       <div>
-        <h3 className="text-sm font-bold text-[var(--app-text)]">مطابقة ماكينة الشبكة</h3>
+        <h3 className="text-sm font-bold text-[var(--app-text)]">مطابقة شركات الصرافة</h3>
         <p className="text-xs text-[var(--app-text-secondary)]">
-          أدخل إجمالي تقرير الموازنة (Z-Report) كما هو في الجهاز
+          أدخل إجمالي حوالات وكشف شركات الصرافة كما هو في السجل
         </p>
       </div>
     </div>
@@ -94,7 +94,7 @@ interface TerminalInputsProps {
   disabled: boolean;
 }
 
-/** حقل مرجع تقرير الماكينة */
+/** حقل مرجع الحوالة أو كشف شركة الصرافة */
 const TerminalRefInput: React.FC<{
   terminalRef: string;
   onTerminalRefChange: (value: string) => void;
@@ -105,7 +105,7 @@ const TerminalRefInput: React.FC<{
       htmlFor="reconciliation-card-ref"
       className="mb-1 block text-xs font-semibold text-[var(--app-text-secondary)]"
     >
-      رقم الإيصال / مرجع التقرير (اختياري):
+      رقم الحوالة / مرجع كشف الصرافة (اختياري):
     </label>
     <input
       id="reconciliation-card-ref"
@@ -115,13 +115,13 @@ const TerminalRefInput: React.FC<{
       onChange={event => {
         onTerminalRefChange(event.target.value);
       }}
-      placeholder="مثال: BATCH-4921 أو Z-104"
+      placeholder="مثال: اسم شركة الصرافة أو رقم الحوالة"
       className="h-[42px] w-full rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-3 text-xs text-[var(--app-text)] focus:border-blue-500 focus:outline-none"
     />
   </div>
 );
 
-/** حقول الإدخال: تقرير الماكينة ومرجع التقرير */
+/** حقول الإدخال: إجمالي شركات الصرافة والمرجع */
 const TerminalInputs: React.FC<TerminalInputsProps> = ({
   expectedCard,
   actualCard,
@@ -138,7 +138,7 @@ const TerminalInputs: React.FC<TerminalInputsProps> = ({
         htmlFor="reconciliation-card-actual"
         className="mb-1 block text-xs font-bold text-[var(--app-text)]"
       >
-        إجمالي تقرير الماكينة:
+        إجمالي شركات الصرافة / الحوالات:
       </label>
       <NumericInput
         value={actualCard}
@@ -169,9 +169,8 @@ const TerminalInputs: React.FC<TerminalInputsProps> = ({
 );
 
 /**
- * بطاقة مطابقة ماكينة الشبكة.
- * إصلاح جوهري: كان الحقل يُملأ تلقائياً بقيمة «المتوقع» فتظهر مطابقة 100% وهمية
- * وتُحفظ `card_variance = 0` قبل قراءة تقرير Z. الآن لا نتيجة قبل إدخال صريح.
+ * بطاقة مطابقة شركات الصرافة والحوالات.
+ * لا تُحسب نتيجة المطابقة قبل إدخال صريح من المستخدم.
  */
 export const CardTerminalCard: React.FC<CardTerminalCardProps> = ({
   expectedCard,
@@ -203,7 +202,7 @@ export const CardTerminalCard: React.FC<CardTerminalCardProps> = ({
 
       <div className="mt-2.5 flex items-center justify-between rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2.5 py-2">
         <span className="text-xs font-semibold text-[var(--app-text-secondary)]">
-          حالة مطابقة الشبكة:
+          حالة مطابقة شركات الصرافة:
         </span>
         <VarianceBadge variance={variance} currency={currency} />
       </div>

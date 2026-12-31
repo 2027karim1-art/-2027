@@ -132,7 +132,7 @@ const SalesTotalsSection: React.FC<SummarySectionProps & { currency: string }> =
       </span>
     </div>
     <div className="flex justify-between">
-      <span>مبيعات الشبكة (مدى):</span>
+      <span>مبيعات شركات الصرافة / الحوالات:</span>
       <span>{summary.card_sales.toFixed(2)}</span>
     </div>
     <div className="flex justify-between">

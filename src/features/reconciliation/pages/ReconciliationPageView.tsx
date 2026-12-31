@@ -15,6 +15,7 @@ import {
   SalesCurrencyCard,
   CommitFooter,
   PageModals,
+  ReconciliationClarificationDrawer,
 } from '../components/page';
 import type { ReconciliationPageController } from './useReconciliationPageController';
 
@@ -86,6 +87,7 @@ const DailySections: React.FC<{ page: ReconciliationPageController }> = ({ page 
     <div className="space-y-3">
       <ScopeBanner summary={page.summary} />
       <SummaryStats view={page.view} />
+      <ReconciliationClarificationDrawer summary={page.summary} currency={page.view.currency} />
       <SalesCurrencyCard summary={page.summary} />
       <DailyEntryPanels page={page} />
       <EmployeeSalesBreakdownCard

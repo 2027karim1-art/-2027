@@ -41,7 +41,7 @@ export const HeaderBrand: React.FC<{
         )}
       </div>
       <p className="text-xs text-[var(--app-text-secondary)]">
-        جرد الدرج بالعملات، مطابقة ماكينة الشبكة، وتوريد الصافي للخزينة
+        جرد الدرج بالعملات، مطابقة شركات الصرافة، وتوريد الصافي للخزينة
         {branchName !== null && branchName !== undefined ? ` • ${branchName}` : ''}
       </p>
     </div>
