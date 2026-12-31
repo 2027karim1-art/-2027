@@ -16,6 +16,7 @@ import {
   CommitFooter,
   PageModals,
   ReconciliationClarificationDrawer,
+  CurrencyTotalsStrip,
 } from '../components/page';
 import type { ReconciliationPageController } from './useReconciliationPageController';
 
@@ -27,11 +28,11 @@ const CashierShiftsPanel = lazy(() => import('../shield/CashierShiftsPanel'));
 const ApprovalsPanel = lazy(() => import('../shield/ApprovalsPanel'));
 const SyncDeadLetterPanel = lazy(() => import('../shield/SyncDeadLetterPanel'));
 
-/** لوحة الجرد + مطابقة الشبكة والتوريد */
+/** لوحة الجرد + مطابقة شركات الصرافة والتوريد */
 const DailyEntryPanels: React.FC<{ page: ReconciliationPageController }> = ({ page }) => {
   const { view, form } = page;
   return (
-    <>
+    <div className="space-y-2.5">
       <CashCountBoard
         countsByCurrency={form.values.cashCountsByCurrency}
         onCountsChange={form.setCashCountsByCurrency}
@@ -50,7 +51,7 @@ const DailyEntryPanels: React.FC<{ page: ReconciliationPageController }> = ({ pa
         missingRateCurrencies={view.missingRateCurrencies}
         disabled={view.isLocked}
       />
-      <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-2.5 xl:grid-cols-2">
         <CardTerminalCard
           expectedCard={view.expectedCard}
           actualCard={form.values.actualCard}
@@ -75,17 +76,22 @@ const DailyEntryPanels: React.FC<{ page: ReconciliationPageController }> = ({ pa
           disabled={view.isLocked}
         />
       </div>
-    </>
+    </div>
   );
 };
 
-/** جسم اليومية بعد اكتمال التحميل */
+/** جسم اليومية بعد اكتمال التحميل — منظم ومقسّم بوضوح */
 const DailySections: React.FC<{ page: ReconciliationPageController }> = ({ page }) => {
   if (!page.summary) return null;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       <ScopeBanner summary={page.summary} />
+      <CurrencyTotalsStrip
+        view={page.view}
+        summary={page.summary}
+        rates={page.form.values.rates}
+      />
       <SummaryStats view={page.view} />
       <ReconciliationClarificationDrawer summary={page.summary} currency={page.view.currency} />
       <SalesCurrencyCard summary={page.summary} />
