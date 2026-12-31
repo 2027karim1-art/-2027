@@ -12,6 +12,8 @@ import { InvoiceNavigatorBar } from './InvoiceNavigatorBar';
 import { OpenInvoicesTabs } from './OpenInvoicesTabs';
 import { useCreateInvoiceController } from '../../hooks/useCreateInvoiceController';
 import { usePartyInvoiceBalance } from '../../hooks/usePartyInvoiceBalance';
+import { useSalesStore } from '../../store';
+import { useFeedbackStore } from '../../../feedback/store';
 import type { InvoiceHeaderPartyBalance } from './InvoiceHeader';
 
 const PreviousInvoiceView = lazy(() =>
@@ -20,6 +22,11 @@ const PreviousInvoiceView = lazy(() =>
 const InvoiceConfirmationModal = lazy(() =>
   import('../../../../ui/common/InvoiceConfirmationModal').then(m => ({
     default: m.InvoiceConfirmationModal,
+  }))
+);
+const QuickBranchTransferModal = lazy(() =>
+  import('./QuickBranchTransferModal').then(m => ({
+    default: m.QuickBranchTransferModal,
   }))
 );
 
@@ -90,7 +97,21 @@ const CreateInvoiceView: React.FC<CreateInvoiceViewProps> = ({ onSuccess }) => {
     : null;
 
   const [isEditingPrevious, setIsEditingPrevious] = useState(false);
+  const [showQuickTransfer, setShowQuickTransfer] = useState(false);
   const editSaveTriggerRef = useRef<(() => void) | null>(null);
+  const salesItems = useSalesStore(s => s.items);
+  const salesWarehouseId = useSalesStore(s => s.warehouseId);
+  const resetCart = useSalesStore(s => s.resetCart);
+  const showToast = useFeedbackStore(s => s.showToast);
+
+  const handleOpenQuickTransfer = () => {
+    const filled = salesItems.filter(i => Boolean(i.productId) && Number(i.quantity) > 0);
+    if (filled.length === 0) {
+      showToast('أضف صنفاً واحداً على الأقل إلى السلة أولاً ثم اضغط مناقلة لفرع', 'info');
+      return;
+    }
+    setShowQuickTransfer(true);
+  };
 
   const currentViewingId = navigation.currentViewingInvoice?.id ?? null;
   useEffect(() => {
@@ -196,6 +217,7 @@ const CreateInvoiceView: React.FC<CreateInvoiceViewProps> = ({ onSuccess }) => {
                   void handleSaveAsQuotation();
                 }}
                 isSavingQuotation={isSavingQuotation}
+                onQuickTransfer={handleOpenQuickTransfer}
                 onPrint={() => {
                   handlePrint();
                 }}
@@ -270,6 +292,22 @@ const CreateInvoiceView: React.FC<CreateInvoiceViewProps> = ({ onSuccess }) => {
             total={summary.totalAmount}
             paidAmount={invoiceType === 'credit' ? paidAmount : undefined}
             notes={notes}
+          />
+        </Suspense>
+      )}
+
+      {showQuickTransfer && (
+        <Suspense fallback={null}>
+          <QuickBranchTransferModal
+            isOpen={showQuickTransfer}
+            onClose={() => setShowQuickTransfer(false)}
+            cartItems={salesItems}
+            defaultFromWarehouseId={salesWarehouseId || undefined}
+            onTransferComplete={clearedCart => {
+              if (clearedCart) {
+                resetCart();
+              }
+            }}
           />
         </Suspense>
       )}

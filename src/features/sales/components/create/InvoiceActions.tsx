@@ -1,6 +1,6 @@
 import React from 'react';
 import Button from '../../../../ui/base/Button';
-import { Save, Printer, FileDown, FileText } from 'lucide-react';
+import { Save, Printer, FileDown, FileText, ArrowLeftRight } from 'lucide-react';
 import type { InvoiceStatus } from '../../types';
 import { PrintStampToggle } from '@/ui/print/PrintStampToggle';
 
@@ -8,6 +8,7 @@ interface Props {
   onSave: (status: InvoiceStatus) => void;
   onSaveAsQuotation?: (() => void) | undefined;
   isSavingQuotation?: boolean | undefined;
+  onQuickTransfer?: (() => void) | undefined;
   onPrint: () => void;
   isSaving: boolean;
 }
@@ -16,6 +17,7 @@ const InvoiceActions: React.FC<Props> = ({
   onSave,
   onSaveAsQuotation,
   isSavingQuotation = false,
+  onQuickTransfer,
   onPrint,
   isSaving,
 }) => {
@@ -44,6 +46,18 @@ const InvoiceActions: React.FC<Props> = ({
           leftIcon={<FileText size={14} />}
         >
           عرض سعر
+        </Button>
+      )}
+
+      {onQuickTransfer && (
+        <Button
+          onClick={onQuickTransfer}
+          disabled={isSaving || isSavingQuotation}
+          variant="outline"
+          className="flex-1 rounded-xl border-emerald-400 bg-emerald-50/80 text-xs font-bold text-emerald-800 hover:bg-emerald-100 hover:text-emerald-900 dark:border-emerald-700/70 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/50 sm:flex-none sm:text-sm"
+          leftIcon={<ArrowLeftRight size={14} />}
+        >
+          مناقلة لفرع
         </Button>
       )}
 
