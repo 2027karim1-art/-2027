@@ -82,39 +82,4 @@ export const useDashboardData = (
   };
 };
 
-export const useDashboardStats = () => {
-  const { stats, isLoading, error } = useDashboardData();
-  return { stats, isLoading, error };
-};
-
-export const useSalesChart = (_period: 'today' | 'week' | 'month' | 'year' = 'today') => {
-  const { salesData, isLoading } = useDashboardData();
-  return { chartData: salesData, isLoading };
-};
-
-export const useInventoryChart = () => {
-  const { categoryData, isLoading } = useDashboardData();
-  return { chartData: categoryData, isLoading };
-};
-
-export const useRecentActivity = (limit = 5) => {
-  const { recentActivities, isLoading } = useDashboardData();
-  return { activities: recentActivities.slice(0, limit), isLoading };
-};
-
-export const useTopProducts = (limit = 5) => {
-  const { topProducts, isLoading } = useDashboardData();
-  return { products: topProducts.slice(0, limit), isLoading };
-};
-
-export const useTopCustomers = (limit = 5) => {
-  const { topCustomers, isLoading } = useDashboardData();
-  return { customers: topCustomers.slice(0, limit), isLoading };
-};
-
-export const useDashboardAlerts = () => {
-  const { alerts, isLoading } = useDashboardData();
-  return { alerts, isLoading, hasAlerts: alerts.length > 0 };
-};
-
 export default useDashboardData;

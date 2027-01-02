@@ -16,7 +16,7 @@ interface TopPerformersProps {
   periodLabel?: string;
 }
 
-const SORT_MODES: { mode: SortMode; label: string; icon: LucideIcon }[] = [
+const SORT_MODES: Array<{ mode: SortMode; label: string; icon: LucideIcon }> = [
   { mode: 'quantity', label: 'الأسرع حركة (بالكمية)', icon: Zap },
   { mode: 'revenue', label: 'الأكثر إيراداً (بالمبلغ)', icon: TrendingUp },
   { mode: 'profit', label: 'الأعلى ربحاً', icon: BadgePercent },
@@ -36,7 +36,7 @@ export const TopPerformers: React.FC<TopPerformersProps> = React.memo(
       if (sortMode === 'revenue') {
         list.sort((a, b) => (b.revenue || 0) - (a.revenue || 0));
       } else if (sortMode === 'profit') {
-        list.sort((a, b) => (b.gross_profit || 0) - (a.gross_profit || 0));
+        list.sort((a, b) => (b.gross_profit ?? 0) - (a.gross_profit ?? 0));
       } else {
         list.sort((a, b) => (b.quantity || 0) - (a.quantity || 0));
       }
@@ -46,7 +46,7 @@ export const TopPerformers: React.FC<TopPerformersProps> = React.memo(
     const maxProductVal = useMemo(() => {
       if (!hasProducts) return 0;
       if (sortMode === 'revenue') return Math.max(...products.map(p => p.revenue || 0));
-      if (sortMode === 'profit') return Math.max(...products.map(p => p.gross_profit || 0));
+      if (sortMode === 'profit') return Math.max(...products.map(p => p.gross_profit ?? 0));
       return Math.max(...products.map(p => p.quantity || 0));
     }, [products, hasProducts, sortMode]);
 
@@ -65,7 +65,7 @@ export const TopPerformers: React.FC<TopPerformersProps> = React.memo(
           onMainTabChange={setActiveMainTab}
           productsCount={products.length}
           customersCount={customers.length}
-          onOpenFullModal={() => setIsModalOpen(true)}
+          onOpenFullModal={() => { setIsModalOpen(true); }}
         />
 
         <div
@@ -82,37 +82,37 @@ export const TopPerformers: React.FC<TopPerformersProps> = React.memo(
                     <Box size={18} />
                   </div>
                   <div>
-                    <h3 className="text-xs font-bold tracking-wide text-[var(--app-text)]">
+                    <h3 className="text-[13px] font-bold text-[var(--app-text)]">
                       قطع الغيار الأسرع حركة
                     </h3>
-                    <p className="text-[10px] text-[var(--app-text-secondary)]">
+                    <p className="text-[11px] font-medium text-[var(--app-text-secondary)]">
                       القطع الأكثر طلباً ومبيعاً ({periodLabel})
                     </p>
                   </div>
                 </div>
 
-                <span className="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-bold text-amber-600 dark:border-white/5 dark:bg-black/20 dark:text-amber-400">
+                <span className="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-amber-600 dark:border-white/5 dark:bg-black/20 dark:text-amber-400">
                   عرض أعلى {Math.min(sortedProducts.length, partsLimit)} قطع
                 </span>
               </div>
 
               {/* Sort Tabs Bar */}
-              <div className="relative z-10 mb-4 flex items-center gap-1.5 rounded-2xl border border-[var(--app-border)] bg-slate-100 p-1.5 shadow-inner dark:bg-black/25">
+              <div className="relative z-10 mb-4 flex items-center gap-1 rounded-xl border border-[var(--app-border)] bg-slate-100 p-1 shadow-inner dark:bg-black/25">
                 {SORT_MODES.map(({ mode, label, icon: Icon }) => {
                   const isActive = sortMode === mode;
                   return (
                     <button
                       key={mode}
-                      onClick={() => setSortMode(mode)}
+                      onClick={() => { setSortMode(mode); }}
                       className={cn(
-                        'flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-all sm:text-sm',
+                        'flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-all sm:text-xs',
                         isActive
-                          ? 'bg-amber-500 font-black text-slate-950 shadow-md shadow-amber-500/20'
+                          ? 'bg-amber-500 font-bold text-slate-950 shadow-sm shadow-amber-500/20'
                           : 'text-[var(--app-text-secondary)] hover:bg-slate-200/70 hover:text-slate-900 dark:hover:bg-white/5 dark:hover:text-white'
                       )}
                     >
-                      <Icon size={15} className={isActive ? 'text-slate-950' : 'text-amber-400'} />
-                      <span>{label}</span>
+                      <Icon size={14} className={isActive ? 'text-slate-950' : 'text-amber-500'} />
+                      <span className="truncate">{label}</span>
                     </button>
                   );
                 })}
@@ -141,7 +141,7 @@ export const TopPerformers: React.FC<TopPerformersProps> = React.memo(
                 ) : (
                   <div className="col-span-full py-10 text-center">
                     <Box size={36} className="mx-auto mb-3 text-[var(--app-text-secondary)]" />
-                    <p className="text-sm font-bold text-[var(--app-text-secondary)]">
+                    <p className="text-xs font-semibold text-[var(--app-text-secondary)]">
                       لا توجد حركات بيع لقطع الغيار في {periodLabel}
                     </p>
                   </div>
@@ -158,16 +158,16 @@ export const TopPerformers: React.FC<TopPerformersProps> = React.memo(
                     <Wrench size={18} />
                   </div>
                   <div>
-                    <h3 className="text-xs font-bold tracking-wide text-[var(--app-text)]">
+                    <h3 className="text-[13px] font-bold text-[var(--app-text)]">
                       أفضل العملاء والورش
                     </h3>
-                    <p className="text-[10px] text-[var(--app-text-secondary)]">
+                    <p className="text-[11px] font-medium text-[var(--app-text-secondary)]">
                       العملاء الأكثر شراءً وسحباً ({periodLabel})
                     </p>
                   </div>
                 </div>
 
-                <span className="rounded-md border border-[var(--app-border)] bg-[var(--app-surface-hover)] px-2 py-0.5 text-[11px] font-bold text-blue-500">
+                <span className="rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-hover)] px-2.5 py-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
                   عرض أعلى {Math.min(customers.length, customersLimit)} عملاء
                 </span>
               </div>
@@ -194,7 +194,7 @@ export const TopPerformers: React.FC<TopPerformersProps> = React.memo(
                 ) : (
                   <div className="col-span-full py-10 text-center">
                     <Users size={36} className="mx-auto mb-3 text-[var(--app-text-secondary)]" />
-                    <p className="text-sm font-bold text-[var(--app-text-secondary)]">
+                    <p className="text-xs font-semibold text-[var(--app-text-secondary)]">
                       لا توجد بيانات مسحوبات عملاء في {periodLabel}
                     </p>
                   </div>
@@ -206,7 +206,7 @@ export const TopPerformers: React.FC<TopPerformersProps> = React.memo(
 
         <FastMovingPartsModal
           isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
+          onClose={() => { setIsModalOpen(false); }}
           products={products}
           periodLabel={periodLabel}
         />

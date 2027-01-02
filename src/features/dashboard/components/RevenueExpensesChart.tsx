@@ -21,8 +21,8 @@ interface RevenueExpensesChartProps {
   className?: string;
 }
 
-const formatNumber = (value: number) => {
-  const num = Number(value) || 0;
+const formatNumber = (value: number): string => {
+  const num = Number.isFinite(value) ? value : 0;
   if (Math.abs(num) >= 1000) return `${(num / 1000).toFixed(1)}K`;
   return num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 };
@@ -103,21 +103,21 @@ const ChartHeader = React.memo(
           <Scale size={16} className="text-violet-500" />
         </div>
         <div>
-          <h3 className="text-sm font-bold text-[var(--app-text)]">الإيرادات vs المصروفات</h3>
-          <p className="text-[10px] text-[var(--app-text-secondary)]">مقارنة شهرية</p>
+          <h3 className="text-[13px] font-bold text-[var(--app-text)]">الإيرادات vs المصروفات</h3>
+          <p className="text-[11px] font-medium text-[var(--app-text-secondary)]">مقارنة شهرية</p>
         </div>
       </div>
 
       <div className="flex items-center gap-3">
         <div className="text-center">
-          <p className="text-[10px] font-bold uppercase text-emerald-500">الإيرادات</p>
-          <p className="font-mono text-sm font-bold text-emerald-600">
+          <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">الإيرادات</p>
+          <p dir="ltr" className="font-mono text-xs font-bold tabular-nums text-emerald-600 dark:text-emerald-400 sm:text-sm">
             {formatNumber(totalRevenue)}
           </p>
         </div>
         <div className="text-center">
-          <p className="text-[10px] font-bold uppercase text-rose-500">المصروفات</p>
-          <p className="font-mono text-sm font-bold text-rose-600">{formatNumber(totalExpenses)}</p>
+          <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">المصروفات</p>
+          <p dir="ltr" className="font-mono text-xs font-bold tabular-nums text-rose-600 dark:text-rose-400 sm:text-sm">{formatNumber(totalExpenses)}</p>
         </div>
       </div>
     </div>
@@ -138,13 +138,14 @@ const ChartFooter = React.memo(
         ) : (
           <TrendingDown size={16} className="text-rose-500" />
         )}
-        <span className="text-xs font-bold text-[var(--app-text-secondary)]">صافي الربح</span>
+        <span className="text-xs font-semibold text-[var(--app-text-secondary)]">صافي الربح</span>
       </div>
       <div className="text-right">
         <p
+          dir="ltr"
           className={cn(
-            'font-mono text-lg font-bold',
-            netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'
+            'font-mono text-base font-bold tabular-nums sm:text-lg',
+            netProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
           )}
         >
           {netProfit >= 0 ? '+' : ''}
@@ -152,8 +153,8 @@ const ChartFooter = React.memo(
         </p>
         <p
           className={cn(
-            'text-[10px] font-bold',
-            netProfit >= 0 ? 'text-emerald-500' : 'text-rose-500'
+            'text-[11px] font-medium tabular-nums',
+            netProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
           )}
         >
           هامش ربح {Math.max(-100, Math.min(100, profitMargin)).toFixed(1)}%

@@ -5,42 +5,30 @@ import ContentContainer from '../../ui/layout/ContentContainer';
 import { useDashboardMetrics } from './hooks/useDashboardMetrics';
 import { useSalesTarget } from './hooks/useSalesTarget';
 import { useTranslation } from '../../lib/hooks/useTranslation';
-import { useAuthStore } from '../auth/store';
 import type { DashboardPeriod } from './types';
 
 import MicroHeader from '../../ui/base/MicroHeader';
 import ChartSkeleton from '../../ui/base/ChartSkeleton';
 import { DeferredSection } from '../../ui/base/DeferredSection';
-import { RefreshCw, Activity, TrendingUp, BarChart3, Bell, Layers } from 'lucide-react';
+import { RefreshCw, Activity, TrendingUp, BarChart3, Layers } from 'lucide-react';
 import { GlobalErrorBoundary } from '../../ui/common/GlobalErrorBoundary';
 import { CollapsibleSection, useCollapsibleState } from '../../ui/common/CollapsibleSection';
 import { formatCurrency, cn } from '../../core/utils';
 
-// Lazy Loaded Widgets
+// Lazy Loaded Core Widgets
+const QuickActions = lazy(() => import('./components/QuickActions'));
 const StatsGrid = lazy(() => import('../../ui/dashboard/StatsGrid'));
+const FinancialHealthScore = lazy(() => import('./components/FinancialHealthScore'));
+const SalesFlowChart = lazy(() => import('./components/SalesFlowChart'));
+const RevenueExpensesChart = lazy(() => import('./components/RevenueExpensesChart'));
+const PerformanceGauge = lazy(() => import('./components/PerformanceGauge'));
 const CashFlowWidget = lazy(() => import('./components/CashFlowWidget'));
+const CategoriesChart = lazy(() => import('../../ui/dashboard/CategoriesChart'));
+const InventoryOverview = lazy(() => import('./components/InventoryOverview'));
+const RecentActivity = lazy(() => import('./components/RecentActivity'));
 const TopPerformers = lazy(() => import('./components/TopPerformers'));
 import type { TopProduct, TopCustomer } from './components/TopPerformers';
 const AlertsPanel = lazy(() => import('./components/AlertsPanel'));
-const SalesFlowChart = lazy(() => import('./components/SalesFlowChart'));
-const RevenueExpensesChart = lazy(() => import('./components/RevenueExpensesChart'));
-const SmartTargets = lazy(() => import('./components/SmartTargets'));
-const PerformanceGauge = lazy(() => import('./components/PerformanceGauge'));
-const SmartPurchaseAlert = lazy(() => import('./components/SmartPurchaseAlert'));
-const CustomerSegmentation = lazy(() => import('../parties/components/CustomerSegmentation'));
-const AISmartNotifications = lazy(() => import('./components/AISmartNotifications'));
-const FinancialHealthScore = lazy(() => import('./components/FinancialHealthScore'));
-const WarehouseTransferSuggestions = lazy(
-  () => import('./components/WarehouseTransferSuggestions')
-);
-const InventoryOverview = lazy(() => import('./components/InventoryOverview'));
-const QuickActions = lazy(() => import('./components/QuickActions'));
-const CategoriesChart = lazy(() => import('../../ui/dashboard/CategoriesChart'));
-const QuotationSummaryWidget = lazy(() => import('./components/QuotationSummaryWidget'));
-const RecentActivity = lazy(() => import('./components/RecentActivity'));
-const OwnerBranchComparisonWidget = lazy(
-  () => import('./components/OwnerBranchComparisonWidget')
-);
 
 const PERIOD_OPTIONS: Array<{ key: DashboardPeriod; label: string }> = [
   { key: 'today', label: 'اليوم' },
@@ -50,18 +38,23 @@ const PERIOD_OPTIONS: Array<{ key: DashboardPeriod; label: string }> = [
   { key: 'all_time', label: 'جميع الأوقات' },
 ];
 
-// Sub-components for state management
 const DashboardLoading = (): React.ReactElement => {
   const { t } = useTranslation();
   return (
     <div className="flex h-full min-h-[240px] animate-pulse flex-col items-center justify-center gap-3 p-6 text-center md:min-h-[400px] md:gap-4 md:p-10">
-      <div className="h-12 w-12 animate-spin rounded-full border-4 border-[var(--accent)] border-t-transparent md:h-16 md:w-16"></div>
+      <div className="h-12 w-12 animate-spin rounded-full border-4 border-[var(--accent)] border-t-transparent md:h-16 md:w-16" />
       <div className="text-sm font-bold text-gray-400 md:text-lg">{t('loading_financial_data')}</div>
     </div>
   );
 };
 
-const DashboardError = ({ refetch, isFetching }: { refetch: () => void; isFetching: boolean }): React.ReactElement => (
+const DashboardError = ({
+  refetch,
+  isFetching,
+}: {
+  refetch: () => void;
+  isFetching: boolean;
+}): React.ReactElement => (
   <div className="font-cairo flex h-full min-h-[240px] flex-col items-center justify-center gap-4 bg-[var(--app-bg)] p-6 text-center md:min-h-[400px] md:gap-6 md:p-10">
     <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-4 max-md:rounded-xl max-md:p-3">
       <Activity size={32} className="animate-pulse text-rose-500 max-md:hidden" />
@@ -76,6 +69,7 @@ const DashboardError = ({ refetch, isFetching }: { refetch: () => void; isFetchi
       </p>
     </div>
     <button
+      type="button"
       onClick={() => {
         refetch();
       }}
@@ -87,20 +81,31 @@ const DashboardError = ({ refetch, isFetching }: { refetch: () => void; isFetchi
   </div>
 );
 
+const getTargetTitle = (period: DashboardPeriod): string => {
+  switch (period) {
+    case 'today':
+      return 'هدف المبيعات اليومي';
+    case 'last_7_days':
+      return 'هدف مبيعات آخر 7 أيام';
+    case 'this_year':
+      return 'هدف المبيعات السنوي';
+    case 'all_time':
+      return 'هدف المبيعات الإجمالي';
+    default:
+      return 'هدف المبيعات الشهري';
+  }
+};
+
 const DashboardPage: React.FC = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { user } = useAuthStore();
-  const companyId = user?.company_id ?? '';
-  // الافتراضي «اليوم»: المنشأة تعمل كل يوم بلا إجازات، ولوحة التحكم تُفتح
-  // عادةً لمراجعة يوم العمل الجاري لا الشهر بأكمله.
   const [period, setPeriod] = useState<DashboardPeriod>('today');
 
-  const [isKpisOpen, toggleKpis] = useCollapsibleState('dashboard:kpis');
-  const [isChartsOpen, toggleCharts] = useCollapsibleState('dashboard:charts');
-  const [isWidgetsOpen, toggleWidgets] = useCollapsibleState('dashboard:widgets');
-  const [isAlertsOpen, toggleAlerts] = useCollapsibleState('dashboard:alerts_targets');
-  const anySectionOpen = isKpisOpen || isChartsOpen || isWidgetsOpen || isAlertsOpen;
+  // المؤشرات الرئيسية مفتوحة افتراضيًا لتقديم صورة فورية واضحة بدون تشويش
+  const [isKpisOpen, toggleKpis] = useCollapsibleState('dashboard:kpis', true);
+  const [isChartsOpen, toggleCharts] = useCollapsibleState('dashboard:charts', true);
+  const [isOperationsOpen, toggleOperations] = useCollapsibleState('dashboard:operations', false);
+  const anySectionOpen = isKpisOpen || isChartsOpen || isOperationsOpen;
 
   const {
     stats,
@@ -138,7 +143,6 @@ const DashboardPage: React.FC = () => {
         iconColor="text-emerald-500"
         actions={
           <div className="flex max-w-full items-center gap-1.5 md:gap-2">
-            {/* Period Selector Tabs */}
             <div className="no-scrollbar inline-flex max-w-full items-center overflow-x-auto rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-hover)] p-0.5 text-xs">
               {PERIOD_OPTIONS.map(opt => (
                 <button
@@ -148,10 +152,10 @@ const DashboardPage: React.FC = () => {
                     setPeriod(opt.key);
                   }}
                   className={cn(
-                    'shrink-0 whitespace-nowrap rounded-md px-2 py-1 text-[10px] font-bold transition-all duration-150 sm:px-2.5 sm:text-[11px]',
+                    'shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[11px] font-semibold transition-all duration-150 sm:px-3 sm:text-xs',
                     period === opt.key
                       ? 'bg-blue-600 text-white shadow-xs'
-                      : 'hover:bg-[var(--app-surface)]/50 text-[var(--app-text-secondary)] hover:text-[var(--app-text)]'
+                      : 'hover:bg-[var(--app-surface)]/60 text-[var(--app-text-secondary)] hover:text-[var(--app-text)]'
                   )}
                 >
                   {opt.label}
@@ -163,48 +167,46 @@ const DashboardPage: React.FC = () => {
               type="button"
               onClick={() => {
                 refetch();
-                void queryClient.invalidateQueries({ queryKey: ['owner_branch_comparison'] });
+                void queryClient.invalidateQueries({ queryKey: ['dashboard_monthly_performance'] });
               }}
               title="تحديث البيانات"
-              className="shrink-0 rounded-lg border border-[var(--app-border)] p-1.5 text-[var(--app-text-secondary)] transition-all hover:bg-[var(--app-surface-hover)] hover:text-[var(--accent)] active:scale-90"
+              aria-label="تحديث البيانات"
+              className="shrink-0 rounded-lg border border-[var(--app-border)] p-2 text-[var(--app-text-secondary)] transition-all hover:bg-[var(--app-surface-hover)] hover:text-[var(--accent)] active:scale-90"
             >
-              <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} />
+              <RefreshCw size={15} className={isFetching ? 'animate-spin' : ''} />
             </button>
           </div>
         }
       />
 
-      <div className="custom-scrollbar relative z-10 flex-1 overflow-y-auto px-1 py-2 pb-20 md:px-3">
+      <div className="custom-scrollbar relative z-10 flex-1 overflow-y-auto px-2 py-2.5 pb-20 md:px-3.5 md:py-3">
         <ContentContainer>
-          <div className="space-y-2 md:space-y-3">
-            {/* الإجراءات السريعة (تبقى ظاهرة للتنقل السريع) */}
+          <div className="space-y-3 md:space-y-4">
+            {/* الوصول السريع */}
             <Suspense
-              fallback={
-                <div className="h-24 animate-pulse rounded-xl bg-[var(--app-surface)]" />
-              }
+              fallback={<div className="h-24 animate-pulse rounded-xl bg-[var(--app-surface)]" />}
             >
               <QuickActions />
             </Suspense>
 
-            {/* 1. المؤشرات الرئيسية ومقارنة الفروع والصحة المالية */}
+            {/* 1. المؤشرات الرئيسية والصحة المالية */}
             <CollapsibleSection
               storageKey="dashboard:kpis"
+              defaultOpen={true}
               isOpen={isKpisOpen}
               onToggle={toggleKpis}
-              title="البطاقات والمؤشرات الرئيسية والصحة المالية"
+              title="المؤشرات الرئيسية"
               icon={Activity}
               iconClassName="text-emerald-600 dark:text-emerald-400"
               badge={
-                <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
                   {periodLabel}
                 </span>
               }
-              contentClassName="space-y-2.5 md:space-y-3.5"
+              contentClassName="space-y-3 md:space-y-3.5"
             >
               <Suspense
-                fallback={
-                  <div className="h-28 animate-pulse rounded-xl bg-[var(--app-surface)]" />
-                }
+                fallback={<div className="h-28 animate-pulse rounded-xl bg-[var(--app-surface)]" />}
               >
                 <StatsGrid
                   stats={stats}
@@ -213,51 +215,51 @@ const DashboardPage: React.FC = () => {
                 />
               </Suspense>
 
-              <GlobalErrorBoundary sectionName="مقارنة أداء الفروع">
-                <Suspense fallback={null}>
-                  <OwnerBranchComparisonWidget period={period} periodLabel={periodLabel} />
-                </Suspense>
-              </GlobalErrorBoundary>
-
               <Suspense
                 fallback={
-                  <div className="h-32 animate-pulse rounded-xl bg-[var(--app-surface)] md:h-44" />
+                  <div className="h-32 animate-pulse rounded-xl bg-[var(--app-surface)] md:h-40" />
                 }
               >
-                <FinancialHealthScore stats={stats} cashFlow={cashFlow} targets={targets} />
+                <FinancialHealthScore
+                  stats={stats}
+                  cashFlow={cashFlow}
+                  targets={targets}
+                  periodLabel={periodLabel}
+                />
               </Suspense>
             </CollapsibleSection>
 
-            {/* 2. الرسوم البيانية والتحليلات المالية */}
+            {/* 2. التحليلات المالية والتدفقات */}
             <CollapsibleSection
               storageKey="dashboard:charts"
+              defaultOpen={true}
               isOpen={isChartsOpen}
               onToggle={toggleCharts}
-              title="الرسوم البيانية والتحليلات المالية"
+              title="التحليلات المالية"
               icon={BarChart3}
               iconClassName="text-blue-600 dark:text-blue-400"
             >
-              <div className="grid grid-cols-1 items-stretch gap-2.5 md:grid-cols-2 md:gap-3.5 xl:grid-cols-12">
+              <div className="grid grid-cols-1 items-stretch gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-12">
                 <Suspense fallback={<ChartSkeleton />}>
-                  <div className="flex min-h-[210px] flex-col rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-3 transition-colors md:col-span-2 md:min-h-[320px] md:p-4 xl:col-span-6">
-                    <div className="mb-3 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
+                  <div className="flex min-h-[210px] flex-col rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-3.5 transition-colors md:col-span-2 md:min-h-[320px] md:p-4 xl:col-span-6">
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
                         <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400">
                           <TrendingUp size={16} />
                         </div>
                         <div>
-                          <h3 className="text-xs font-bold text-[var(--app-text)]">
-                            {t('sales_flow_analysis')}{' '}
-                            <span className="text-[10px] font-normal text-emerald-500">(قطع الغيار)</span>
+                          <h3 className="text-[13px] font-bold leading-snug text-[var(--app-text)]">
+                            {t('sales_flow_analysis')}
                           </h3>
-                          <p className="text-[10px] text-[var(--app-text-secondary)]">
-                            تدفق المبيعات اليومية
+                          <p className="text-[11px] font-medium text-[var(--app-text-secondary)]">
+                            متزامن مع الفترة: {periodLabel}
                           </p>
                         </div>
                       </div>
-                      <div className="rounded-md border border-[var(--app-border)] bg-[var(--app-surface-hover)] px-2 py-0.5 text-left">
+                      <div className="rounded-md border border-[var(--app-border)] bg-[var(--app-surface-hover)] px-2.5 py-1 text-left">
                         <span
-                          className={`font-mono text-xs font-bold ${growthRate >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}
+                          dir="ltr"
+                          className={`inline-block font-mono text-xs font-bold tabular-nums ${growthRate >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}
                         >
                           {growthRate > 0 ? '+' : ''}
                           {growthRate.toFixed(1)}%
@@ -279,7 +281,7 @@ const DashboardPage: React.FC = () => {
                             profit: d.profit ?? sales - purchases - expenses,
                           };
                         })}
-                        showPeriodSelector={true}
+                        showPeriodSelector={false}
                       />
                     </div>
                   </div>
@@ -309,17 +311,7 @@ const DashboardPage: React.FC = () => {
                       dailyTarget={dailyTarget}
                       supported={supported}
                       onSetDailyTarget={setDailyTarget}
-                      title={
-                        period === 'today'
-                          ? 'هدف المبيعات اليومي'
-                          : period === 'last_7_days'
-                            ? 'هدف مبيعات آخر 7 أيام'
-                            : period === 'this_year'
-                              ? 'هدف المبيعات السنوي'
-                              : period === 'all_time'
-                                ? 'هدف المبيعات الإجمالي'
-                                : 'هدف المبيعات الشهري'
-                      }
+                      title={getTargetTitle(period)}
                       formatValue={v => formatCurrency(v)}
                     />
                   </div>
@@ -327,7 +319,9 @@ const DashboardPage: React.FC = () => {
 
                 <DeferredSection
                   className="md:col-span-1 xl:col-span-6"
-                  fallback={<div className="h-[200px] animate-pulse rounded-xl bg-[var(--app-surface)] md:h-[300px]" />}
+                  fallback={
+                    <div className="h-[200px] animate-pulse rounded-xl bg-[var(--app-surface)] md:h-[300px]" />
+                  }
                 >
                   <Suspense
                     fallback={
@@ -342,15 +336,17 @@ const DashboardPage: React.FC = () => {
 
                 <DeferredSection
                   className="md:col-span-1 xl:col-span-6"
-                  fallback={<div className="h-[210px] animate-pulse rounded-xl bg-[var(--app-surface)] md:h-[300px]" />}
+                  fallback={
+                    <div className="h-[210px] animate-pulse rounded-xl bg-[var(--app-surface)] md:h-[300px]" />
+                  }
                 >
                   <Suspense
                     fallback={
                       <div className="h-[210px] animate-pulse rounded-xl bg-[var(--app-surface)] md:h-[300px]" />
                     }
                   >
-                    <div className="flex min-h-[210px] flex-col rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-3 md:min-h-[300px] md:p-4">
-                      <h3 className="mb-2 shrink-0 text-xs font-bold text-[var(--app-text)] md:mb-3">
+                    <div className="flex min-h-[210px] flex-col rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-3.5 md:min-h-[300px] md:p-4">
+                      <h3 className="mb-2.5 shrink-0 text-[13px] font-bold text-[var(--app-text)] md:mb-3">
                         التصنيفات الأكثر حركة
                       </h3>
                       <div className="flex min-h-0 flex-1 flex-col items-center justify-center p-1">
@@ -364,19 +360,29 @@ const DashboardPage: React.FC = () => {
               </div>
             </CollapsibleSection>
 
-            {/* 3. المخزون والأنشطة وعروض الأسعار والأعلى أداءً */}
+            {/* 3. العمليات اليومية والمخزون والتنبيهات */}
             <CollapsibleSection
-              storageKey="dashboard:widgets"
-              isOpen={isWidgetsOpen}
-              onToggle={toggleWidgets}
-              title="المخزون والأنشطة وشرائح العملاء والأعلى أداءً"
+              storageKey="dashboard:operations"
+              defaultOpen={false}
+              isOpen={isOperationsOpen}
+              onToggle={toggleOperations}
+              title="العمليات والمخزون والتنبيهات"
               icon={Layers}
               iconClassName="text-indigo-600 dark:text-indigo-400"
+              badge={
+                alerts.length > 0 ? (
+                  <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
+                    {alerts.length} تنبيه
+                  </span>
+                ) : undefined
+              }
             >
-              <div className="grid grid-cols-1 items-stretch gap-2.5 md:grid-cols-2 md:gap-3.5 xl:grid-cols-12">
+              <div className="grid grid-cols-1 items-stretch gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-12">
                 <DeferredSection
-                  className="md:col-span-1 xl:col-span-4"
-                  fallback={<div className="h-[200px] animate-pulse rounded-xl bg-[var(--app-surface)] md:h-[300px]" />}
+                  className="md:col-span-1 xl:col-span-5"
+                  fallback={
+                    <div className="h-[200px] animate-pulse rounded-xl bg-[var(--app-surface)] md:h-[300px]" />
+                  }
                 >
                   <Suspense
                     fallback={
@@ -398,7 +404,9 @@ const DashboardPage: React.FC = () => {
 
                 <DeferredSection
                   className="md:col-span-1 xl:col-span-4"
-                  fallback={<div className="h-[200px] animate-pulse rounded-xl bg-[var(--app-surface)] md:h-[300px]" />}
+                  fallback={
+                    <div className="h-[200px] animate-pulse rounded-xl bg-[var(--app-surface)] md:h-[300px]" />
+                  }
                 >
                   <Suspense
                     fallback={
@@ -412,88 +420,13 @@ const DashboardPage: React.FC = () => {
                 </DeferredSection>
 
                 <DeferredSection
-                  className="md:col-span-1 xl:col-span-4"
-                  fallback={<div className="h-[210px] animate-pulse rounded-xl bg-[var(--app-surface)] md:h-[300px]" />}
-                >
-                  <Suspense
-                    fallback={
-                      <div className="h-[210px] animate-pulse rounded-xl bg-[var(--app-surface)] md:h-[300px]" />
-                    }
-                  >
-                    <div className="flex min-h-[210px] flex-col md:min-h-[300px] [&>*]:h-full">
-                      <QuotationSummaryWidget />
-                    </div>
-                  </Suspense>
-                </DeferredSection>
-
-                <DeferredSection
-                  className="md:col-span-1 xl:col-span-4"
-                  fallback={<div className="h-[160px] animate-pulse rounded-xl bg-[var(--app-surface)]" />}
+                  className="md:col-span-2 xl:col-span-3"
+                  fallback={
+                    <div className="h-[175px] animate-pulse rounded-xl bg-[var(--app-surface)] md:h-[300px]" />
+                  }
                 >
                   <Suspense fallback={null}>
-                    <div className="flex min-h-[210px] flex-col md:min-h-[300px] [&>*]:h-full">
-                      <CustomerSegmentation companyId={companyId} />
-                    </div>
-                  </Suspense>
-                </DeferredSection>
-
-                <DeferredSection
-                  className="col-span-1 md:col-span-2 xl:col-span-8"
-                  fallback={<div className="h-48 animate-pulse rounded-xl bg-[var(--app-surface)] md:h-72" />}
-                >
-                  <Suspense
-                    fallback={
-                      <div className="h-48 animate-pulse rounded-xl bg-[var(--app-surface)] md:h-72" />
-                    }
-                  >
-                    <TopPerformers
-                      products={topProducts as unknown as TopProduct[]}
-                      customers={topCustomers as unknown as TopCustomer[]}
-                      periodLabel={periodLabel}
-                    />
-                  </Suspense>
-                </DeferredSection>
-              </div>
-            </CollapsibleSection>
-
-            {/* 4. التنبيهات والمقترحات والأهداف الذكية */}
-            <CollapsibleSection
-              storageKey="dashboard:alerts_targets"
-              isOpen={isAlertsOpen}
-              onToggle={toggleAlerts}
-              title="التنبيهات والمقترحات والأهداف الذكية"
-              icon={Bell}
-              iconClassName="text-amber-600 dark:text-amber-400"
-              contentClassName="space-y-2.5 md:space-y-3.5"
-            >
-              <GlobalErrorBoundary>
-                <Suspense fallback={null}>
-                  <AISmartNotifications
-                    stats={stats}
-                    lowStockProducts={lowStockProducts}
-                    alerts={alerts}
-                  />
-                </Suspense>
-              </GlobalErrorBoundary>
-
-              <div className="grid grid-cols-1 items-stretch gap-2.5 md:grid-cols-2 md:gap-3.5 xl:grid-cols-12">
-                <DeferredSection
-                  className="md:col-span-2 xl:col-span-6"
-                  fallback={<div className="h-[175px] animate-pulse rounded-xl bg-[var(--app-surface)] md:h-[260px]" />}
-                >
-                  <Suspense fallback={null}>
-                    <div className="flex min-h-[175px] flex-col md:min-h-[260px] [&>*]:h-full">
-                      <WarehouseTransferSuggestions />
-                    </div>
-                  </Suspense>
-                </DeferredSection>
-
-                <DeferredSection
-                  className="md:col-span-1 xl:col-span-3"
-                  fallback={<div className="h-[175px] animate-pulse rounded-xl bg-[var(--app-surface)] md:h-[260px]" />}
-                >
-                  <Suspense fallback={null}>
-                    <div className="flex min-h-[175px] flex-col md:min-h-[260px] [&>*]:h-full">
+                    <div className="flex min-h-[175px] flex-col md:min-h-[300px] [&>*]:h-full">
                       <AlertsPanel
                         alerts={alerts.map(a => ({
                           id: a.id,
@@ -507,29 +440,21 @@ const DashboardPage: React.FC = () => {
                 </DeferredSection>
 
                 <DeferredSection
-                  className="md:col-span-1 xl:col-span-3"
-                  fallback={<div className="h-[175px] animate-pulse rounded-xl bg-[var(--app-surface)] md:h-[260px]" />}
-                >
-                  <Suspense fallback={null}>
-                    <div className="flex min-h-[175px] flex-col md:min-h-[260px] [&>*]:h-full">
-                      <SmartPurchaseAlert
-                        lowStockItems={lowStockProducts}
-                        totalLowStockCount={
-                          typeof stats.lowStockCount === 'number' && typeof stats.outOfStockCount === 'number'
-                            ? stats.lowStockCount + stats.outOfStockCount
-                            : undefined
-                        }
-                      />
-                    </div>
-                  </Suspense>
-                </DeferredSection>
-
-                <DeferredSection
                   className="md:col-span-2 xl:col-span-12"
-                  fallback={<div className="h-32 animate-pulse rounded-xl bg-[var(--app-surface)]" />}
+                  fallback={
+                    <div className="h-48 animate-pulse rounded-xl bg-[var(--app-surface)] md:h-72" />
+                  }
                 >
-                  <Suspense fallback={null}>
-                    <SmartTargets targets={targets} />
+                  <Suspense
+                    fallback={
+                      <div className="h-48 animate-pulse rounded-xl bg-[var(--app-surface)] md:h-72" />
+                    }
+                  >
+                    <TopPerformers
+                      products={topProducts as unknown as TopProduct[]}
+                      customers={topCustomers as unknown as TopCustomer[]}
+                      periodLabel={periodLabel}
+                    />
                   </Suspense>
                 </DeferredSection>
               </div>

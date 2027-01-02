@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ShoppingBag,
@@ -113,9 +113,9 @@ const CORE_MODULES: readonly CoreModuleCard[] = [
 export const QuickActions: React.FC<QuickActionsProps> = ({ className }) => {
   const navigate = useNavigate();
 
-  const handleGo = (target: string, baseRoute: string) => {
+  const handleGo = (target: string, baseRoute: string): void => {
     prefetchRoute(baseRoute);
-    navigate(target);
+    void navigate(target);
   };
 
   return (
@@ -126,55 +126,52 @@ export const QuickActions: React.FC<QuickActionsProps> = ({ className }) => {
         className
       )}
     >
-      <div className="mb-1.5 flex items-center justify-between gap-2 sm:mb-2.5">
+      <div className="mb-2 flex items-center justify-between gap-2 sm:mb-2.5">
         <div>
-          <h2 className="text-[11px] font-black tracking-tight text-[var(--app-text)] sm:text-xs">
+          <h2 className="text-[13px] font-bold tracking-tight text-[var(--app-text)]">
             بوابة العمليات السريعة
           </h2>
-          <p className="hidden text-[10px] font-semibold text-[var(--app-text-secondary)] sm:block">
+          <p className="hidden text-[11px] font-medium text-[var(--app-text-secondary)] sm:block">
             وصول فوري للصفحات الأساسية وإنشاء السجلات الجديدة
           </p>
         </div>
-        <span className="rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-1.5 py-0.5 text-[10px] font-black text-[var(--app-text-secondary)] sm:rounded-lg sm:px-2 sm:text-[10px]">
-          6 وحدات
-        </span>
       </div>
 
-      <div className="grid grid-cols-3 gap-1.5 sm:gap-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5">
         {CORE_MODULES.map(module => {
           const IconComponent = module.icon;
           return (
             <div
               key={module.id}
-              onMouseEnter={() => prefetchRoute(module.path)}
-              className="group flex min-w-0 flex-col justify-between gap-1 rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)]/60 p-1.5 transition-all duration-200 hover:border-[var(--accent)]/40 hover:bg-[var(--app-surface-hover)] sm:gap-1.5 sm:rounded-xl sm:p-2 md:gap-2 md:p-2.5"
+              onMouseEnter={() => { prefetchRoute(module.path); }}
+              className="group flex min-w-0 flex-col justify-between gap-2 rounded-xl border border-[var(--app-border)] bg-[var(--app-bg)]/60 p-2.5 transition-all duration-200 hover:border-[var(--accent)]/40 hover:bg-[var(--app-surface-hover)] sm:p-3"
             >
               <button
                 type="button"
-                onClick={() => handleGo(module.path, module.path)}
-                className="flex w-full flex-col items-center gap-1 text-center sm:flex-row sm:items-start sm:gap-2 sm:text-start md:gap-2.5"
+                onClick={() => { handleGo(module.path, module.path); }}
+                className="flex w-full items-center gap-2.5 text-start sm:items-start"
               >
                 <div
                   className={cn(
-                    'flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition-transform duration-200 group-hover:scale-105 sm:h-7 sm:w-7 sm:rounded-lg md:h-8 md:w-8',
+                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-transform duration-200 group-hover:scale-105',
                     module.accentBg,
                     module.accentBorder,
                     module.accentText
                   )}
                 >
-                  <IconComponent size={13} className="sm:h-[15px] sm:w-[15px]" />
+                  <IconComponent size={16} />
                 </div>
-                <div className="min-w-0 w-full flex-1">
-                  <div className="flex items-center justify-center gap-1 sm:justify-between">
-                    <span className="truncate text-[10px] font-black text-[var(--app-text)] sm:text-xs">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="truncate text-xs font-bold text-[var(--app-text)] sm:text-[13px]">
                       {module.title}
                     </span>
                     <ArrowUpLeft
-                      size={12}
+                      size={13}
                       className="hidden shrink-0 text-[var(--app-text-secondary)] opacity-60 transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 sm:block"
                     />
                   </div>
-                  <p className="hidden truncate text-[10px] font-medium text-[var(--app-text-secondary)] sm:block">
+                  <p className="mt-0.5 hidden truncate text-[11px] font-medium text-[var(--app-text-secondary)] sm:block">
                     {module.subtitle}
                   </p>
                 </div>
@@ -182,10 +179,10 @@ export const QuickActions: React.FC<QuickActionsProps> = ({ className }) => {
 
               <button
                 type="button"
-                onClick={() => handleGo(module.createPath, module.path)}
-                className="flex w-full items-center justify-center gap-0.5 rounded-md border border-[var(--app-border)] bg-[var(--app-surface)] px-1 py-0.5 text-[10px] font-bold text-[var(--app-text)] transition-colors hover:border-[var(--accent)]/50 hover:bg-[var(--accent)] hover:text-white sm:gap-1 sm:rounded-lg sm:px-2 sm:py-1 sm:text-[10px]"
+                onClick={() => { handleGo(module.createPath, module.path); }}
+                className="flex w-full items-center justify-center gap-1 rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--app-text)] transition-colors hover:border-[var(--accent)]/50 hover:bg-[var(--accent)] hover:text-white"
               >
-                <Plus size={10} className="shrink-0 sm:h-[11px] sm:w-[11px]" />
+                <Plus size={12} className="shrink-0" />
                 <span className="truncate">{module.createLabel}</span>
               </button>
             </div>

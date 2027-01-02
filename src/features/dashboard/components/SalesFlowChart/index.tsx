@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { useThemeStore } from '../../../../lib/themeStore';
 import { useSalesFlowChart, type ChartDataPoint, type SeriesType } from './hooks/useSalesFlowChart';
 import { SalesChartHeader } from './components/SalesChartHeader';
@@ -27,7 +27,7 @@ const SalesFlowChart: React.FC<SalesFlowChartProps> = ({
     filteredData,
     stats,
     handlePeriodChange,
-  } = useSalesFlowChart({ data, onPeriodChange });
+  } = useSalesFlowChart({ data, showPeriodSelector, onPeriodChange });
 
   const seriesConfig: Record<SeriesType, { label: string; color: string }> = {
     sales: { label: 'المبيعات', color: accentColor }, // Dynamic Accent

@@ -48,7 +48,7 @@ const PerformanceGauge: React.FC<PerformanceGaugeProps> = ({
   const remaining = 100 - percentage;
 
   // Determine color based on performance
-  const getColor = () => {
+  const getColor = (): string => {
     if (percentage >= 80) return '#10b981'; // emerald
     if (percentage >= 60) return '#3b82f6'; // blue
     if (percentage >= 40) return '#f59e0b'; // amber
@@ -62,7 +62,7 @@ const PerformanceGauge: React.FC<PerformanceGaugeProps> = ({
     { value: remaining, color: '#e2e8f0' },
   ];
 
-  const getStatus = () => {
+  const getStatus = (): { label: string; icon: typeof Award; color: string } => {
     if (percentage >= 80) return { label: 'ممتاز', icon: Award, color: 'text-emerald-500' };
     if (percentage >= 60) return { label: 'جيد جداً', icon: Star, color: 'text-blue-500' };
     if (percentage >= 40) return { label: 'جيد', icon: Target, color: 'text-amber-500' };
@@ -142,11 +142,11 @@ const PerformanceGauge: React.FC<PerformanceGaugeProps> = ({
           <div className="rounded-lg bg-[var(--app-surface-hover)] p-2 text-[var(--accent)]">
             <Target size={16} />
           </div>
-          <h3 className="text-xs font-bold text-[var(--app-text)]">{title}</h3>
+          <h3 className="text-[13px] font-bold text-[var(--app-text)]">{title}</h3>
         </div>
         <div className={cn('flex items-center gap-1', status.color)}>
           <status.icon size={13} />
-          <span className="text-[10px] font-bold">{status.label}</span>
+          <span className="text-[11px] font-semibold">{status.label}</span>
         </div>
       </div>
 
@@ -184,10 +184,10 @@ const PerformanceGauge: React.FC<PerformanceGaugeProps> = ({
         {/* Center Text */}
         <div className="absolute inset-0 flex items-center justify-center pt-10">
           <div className="text-center">
-            <p className="font-mono text-3xl font-bold tracking-tight text-[var(--app-text)]">
+            <p className="font-mono text-2xl font-bold tabular-nums tracking-tight text-[var(--app-text)] md:text-3xl">
               {percentage.toFixed(0)}%
             </p>
-            <p className="mt-0.5 text-[10px] font-medium text-[var(--app-text-secondary)]">
+            <p className="mt-0.5 text-[11px] font-medium text-[var(--app-text-secondary)]">
               من المستهدف
             </p>
           </div>
@@ -195,14 +195,14 @@ const PerformanceGauge: React.FC<PerformanceGaugeProps> = ({
       </div>
 
       {/* Stats */}
-      <div className="mt-4 grid grid-cols-2 gap-3 max-md:mt-3">
-        <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-2 text-center dark:border-white/5 dark:bg-white/5">
-          <p className="text-[10px] font-bold uppercase text-[var(--app-text-secondary)]">المحقق</p>
-          <p className="font-mono text-sm font-bold text-[var(--app-text)]">{displayValue}</p>
+      <div className="mt-4 grid grid-cols-2 gap-2.5 max-md:mt-3">
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-2.5 text-center dark:border-white/5 dark:bg-white/5">
+          <p className="text-[11px] font-medium text-[var(--app-text-secondary)]">المحقق</p>
+          <p dir="ltr" className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[var(--app-text)]">{displayValue}</p>
         </div>
-        <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-2 text-center dark:border-white/5 dark:bg-white/5">
-          <p className="text-[10px] font-bold uppercase text-[var(--app-text-secondary)]">الهدف</p>
-          <p className="font-mono text-sm font-bold text-[var(--app-text)]">{displayTarget}</p>
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-2.5 text-center dark:border-white/5 dark:bg-white/5">
+          <p className="text-[11px] font-medium text-[var(--app-text-secondary)]">الهدف</p>
+          <p dir="ltr" className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[var(--app-text)]">{displayTarget}</p>
         </div>
       </div>
 
@@ -214,7 +214,7 @@ const PerformanceGauge: React.FC<PerformanceGaugeProps> = ({
             style={{ width: `${percentage}%`, backgroundColor: color }}
           />
         </div>
-        <p className="mt-1 text-center text-[10px] font-medium text-[var(--app-text-secondary)]">
+        <p className="mt-1.5 text-center text-[11px] font-medium text-[var(--app-text-secondary)]">
           {value >= target ? 'تم تحقيق الهدف بنجاح' : `متبقي ${displayRemaining} للوصول للهدف`}
         </p>
         {onSetDailyTarget && !editing && (
@@ -224,7 +224,7 @@ const PerformanceGauge: React.FC<PerformanceGaugeProps> = ({
               setDraft(String(dailyTarget || ''));
               setEditing(true);
             }}
-            className="mx-auto mt-1 block h-9 px-3 text-[11px] font-bold text-[var(--accent)]"
+            className="mx-auto mt-1 block h-9 px-3 text-xs font-semibold text-[var(--accent)] hover:underline"
           >
             تعديل الهدف اليومي
           </button>
