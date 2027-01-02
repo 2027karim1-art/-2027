@@ -1,5 +1,5 @@
-﻿param(
-  [string]$ProjectRef = $(if ($env:SUPABASE_PROJECT_REF) { $env:SUPABASE_PROJECT_REF } else { "dagfjncoullstrhbjssr" }),
+param(
+  [string]$ProjectRef = $(if ($env:SUPABASE_PROJECT_REF) { $env:SUPABASE_PROJECT_REF } else { "afsusfwkwlknnkaxbcot" }),
   [string]$AccessToken = $env:SUPABASE_ACCESS_TOKEN,
   [string]$OutDir = "audit-evidence"
 )

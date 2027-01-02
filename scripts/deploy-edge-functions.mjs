@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Deploy the 14 hardened Supabase Edge Functions for project `dagfjncoullstrhbjssr`.
+ * Deploy the 14 hardened Supabase Edge Functions for project `afsusfwkwlknnkaxbcot`.
  *
  * Mirrors `scripts/apply-migrations.mjs` credentials convention:
  * reads `SUPABASE_ACCESS_TOKEN` or `~/.supabase/access-token`.
@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const PROJECT_REF = process.env.SUPABASE_PROJECT_REF || 'dagfjncoullstrhbjssr';
+const PROJECT_REF = process.env.SUPABASE_PROJECT_REF || 'afsusfwkwlknnkaxbcot';
 const FUNCTIONS_DIR = join(process.cwd(), 'supabase', 'functions');
 const IS_DRY_RUN = process.argv.includes('--dry-run');
 
