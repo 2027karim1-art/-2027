@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { Wallet, ArrowDownCircle, ArrowUpCircle, TrendingUp, TrendingDown } from 'lucide-react';
 import { cn, formatCurrency } from '../../../core/utils';
 
@@ -60,30 +60,31 @@ const CashFlowWidget: React.FC<CashFlowWidgetProps> = ({ data, className }) => {
         className
       )}
     >
-      <div className="flex items-center gap-2 mb-4">
-        <div className="p-1.5 bg-[var(--app-surface-hover)] rounded-lg text-[var(--accent)]">
+      <div className="mb-4 flex items-center gap-2">
+        <div className="rounded-lg bg-[var(--app-surface-hover)] p-1.5 text-[var(--accent)]">
           <Wallet size={16} />
         </div>
-        <h3 className="text-xs font-bold text-[var(--app-text)]">التدفق النقدي</h3>
+        <h3 className="text-[13px] font-bold text-[var(--app-text)]">التدفق النقدي</h3>
       </div>
 
       {/* Flow Bars */}
-      <div className="space-y-3">
+      <div className="space-y-3.5">
         {/* Inflow */}
         <div>
-          <div className="flex items-center justify-between mb-1.5">
+          <div className="mb-1.5 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <ArrowDownCircle size={14} className="text-emerald-500" />
-              <span className="text-xs font-bold text-[var(--app-text)]">القبض</span>
+              <ArrowDownCircle size={15} className="text-emerald-500" />
+              <span className="text-xs font-semibold text-[var(--app-text)]">القبض</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+              <span dir="ltr" className="font-mono text-[13px] font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
                 +{formatCurrency(inflow)}
               </span>
               {inflowChange !== undefined && (
                 <span
+                  dir="ltr"
                   className={cn(
-                    'text-[10px] font-bold px-1.5 py-0.5 rounded-md font-mono',
+                    'rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums',
                     inflowChange >= 0
                       ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                       : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
@@ -95,9 +96,9 @@ const CashFlowWidget: React.FC<CashFlowWidgetProps> = ({ data, className }) => {
               )}
             </div>
           </div>
-          <div className="h-2 bg-[var(--app-surface-hover)] rounded-full overflow-hidden">
+          <div className="h-2 overflow-hidden rounded-full bg-[var(--app-surface-hover)]">
             <div
-              className="h-full bg-emerald-500 rounded-full transition-all duration-300"
+              className="h-full rounded-full bg-emerald-500 transition-all duration-300"
               style={{ width: `${inflowPercent}%` }}
             />
           </div>
@@ -105,19 +106,20 @@ const CashFlowWidget: React.FC<CashFlowWidgetProps> = ({ data, className }) => {
 
         {/* Outflow */}
         <div>
-          <div className="flex items-center justify-between mb-1.5">
+          <div className="mb-1.5 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <ArrowUpCircle size={14} className="text-rose-500" />
-              <span className="text-xs font-bold text-[var(--app-text)]">الصرف</span>
+              <ArrowUpCircle size={15} className="text-rose-500" />
+              <span className="text-xs font-semibold text-[var(--app-text)]">الصرف</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-bold text-rose-600 dark:text-rose-400 font-mono">
+              <span dir="ltr" className="font-mono text-[13px] font-bold tabular-nums text-rose-600 dark:text-rose-400">
                 -{formatCurrency(outflow)}
               </span>
               {outflowChange !== undefined && (
                 <span
+                  dir="ltr"
                   className={cn(
-                    'text-[10px] font-bold px-1.5 py-0.5 rounded-md font-mono',
+                    'rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums',
                     outflowChange <= 0
                       ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                       : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
@@ -129,9 +131,9 @@ const CashFlowWidget: React.FC<CashFlowWidgetProps> = ({ data, className }) => {
               )}
             </div>
           </div>
-          <div className="h-2 bg-[var(--app-surface-hover)] rounded-full overflow-hidden">
+          <div className="h-2 overflow-hidden rounded-full bg-[var(--app-surface-hover)]">
             <div
-              className="h-full bg-rose-500 rounded-full transition-all duration-300"
+              className="h-full rounded-full bg-rose-500 transition-all duration-300"
               style={{ width: `${outflowPercent}%` }}
             />
           </div>
@@ -139,18 +141,19 @@ const CashFlowWidget: React.FC<CashFlowWidgetProps> = ({ data, className }) => {
       </div>
 
       {/* Net */}
-      <div className="mt-3 flex items-center justify-between p-2.5 bg-[var(--app-surface-hover)] border border-[var(--app-border)] rounded-lg">
+      <div className="mt-3.5 flex items-center justify-between rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-hover)] p-2.5">
         <div className="flex items-center gap-1.5">
           {net >= 0 ? (
             <TrendingUp size={15} className="text-emerald-500" />
           ) : (
             <TrendingDown size={15} className="text-rose-500" />
           )}
-          <span className="text-xs font-medium text-[var(--app-text-secondary)]">الصافي</span>
+          <span className="text-xs font-semibold text-[var(--app-text-secondary)]">الصافي</span>
         </div>
         <span
+          dir="ltr"
           className={cn(
-            'text-sm font-bold font-mono',
+            'font-mono text-[15px] font-bold tabular-nums',
             net >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
           )}
         >
@@ -161,15 +164,15 @@ const CashFlowWidget: React.FC<CashFlowWidgetProps> = ({ data, className }) => {
 
       {/* Summary */}
       <div className="mt-2.5 grid grid-cols-2 gap-2">
-        <div className="text-center p-1.5 bg-emerald-500/5 border border-emerald-500/15 rounded-lg">
-          <p className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">نسبة القبض</p>
-          <p className="text-xs font-bold font-mono text-emerald-600 dark:text-emerald-400">
+        <div className="rounded-lg border border-emerald-500/15 bg-emerald-500/5 p-2 text-center">
+          <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">نسبة القبض</p>
+          <p className="font-mono text-[13px] font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
             {inflow + outflow > 0 ? ((inflow / (inflow + outflow)) * 100).toFixed(0) : 0}%
           </p>
         </div>
-        <div className="text-center p-1.5 bg-rose-500/5 border border-rose-500/15 rounded-lg">
-          <p className="text-[10px] font-medium text-rose-600 dark:text-rose-400">نسبة الصرف</p>
-          <p className="text-xs font-bold font-mono text-rose-600 dark:text-rose-400">
+        <div className="rounded-lg border border-rose-500/15 bg-rose-500/5 p-2 text-center">
+          <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">نسبة الصرف</p>
+          <p className="font-mono text-[13px] font-bold tabular-nums text-rose-600 dark:text-rose-400">
             {inflow + outflow > 0 ? ((outflow / (inflow + outflow)) * 100).toFixed(0) : 0}%
           </p>
         </div>

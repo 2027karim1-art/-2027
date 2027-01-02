@@ -55,17 +55,17 @@ const AlertItem = React.memo(({ alert }: { alert: Alert }) => (
             {getIcon(alert.type)}
         </div>
         <div className="flex-1 min-w-0">
-            <p className="text-xs font-bold text-[var(--app-text)] leading-relaxed">
+            <p className="text-xs font-semibold text-[var(--app-text)] leading-relaxed">
                 {alert.message}
             </p>
             {alert.time && (
-                <p className="text-[10px] text-[var(--app-text-secondary)] mt-0.5">{alert.time}</p>
+                <p className="mt-0.5 text-[11px] font-normal text-[var(--app-text-secondary)]">{alert.time}</p>
             )}
         </div>
         {alert.action && (
             <button
                 onClick={alert.action.onClick}
-                className="flex-shrink-0 px-2 py-1 text-[10px] font-bold bg-[var(--app-surface-hover)] rounded-lg text-[var(--accent)] hover:bg-[var(--app-surface)] transition-colors"
+                className="flex-shrink-0 rounded-lg bg-[var(--app-surface-hover)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent)] transition-colors hover:bg-[var(--app-surface)]"
             >
                 {alert.action.label}
             </button>
@@ -108,15 +108,15 @@ const AlertsPanel: React.FC<AlertsPanelProps> = React.memo(({
                 <div className="flex items-center gap-2">
                     <div className="relative">
                         <div className="p-1.5 bg-rose-50 dark:bg-rose-900/20 rounded-lg">
-                            <Bell size={14} className="text-rose-500" />
+                            <Bell size={15} className="text-rose-500" />
                         </div>
                         {urgentCount > 0 && (
-                            <span className="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-bold text-white">
                                 {urgentCount}
                             </span>
                         )}
                     </div>
-                    <h3 className="text-xs font-bold text-[var(--app-text)]">
+                    <h3 className="text-[13px] font-bold text-[var(--app-text)]">
                         التنبيهات
                     </h3>
                 </div>
@@ -132,7 +132,7 @@ const AlertsPanel: React.FC<AlertsPanelProps> = React.memo(({
                                     setFilter(f);
                                 }}
                                 className={cn(
-                                    "px-2 py-1 text-[10px] font-bold rounded-md transition-all",
+                                    "rounded-md px-2.5 py-1 text-[11px] font-semibold transition-all",
                                     filter === f
                                         ? "bg-[var(--app-surface)] text-[var(--app-text)] shadow-sm"
                                         : "text-[var(--app-text-secondary)]"
@@ -159,12 +159,12 @@ const AlertsPanel: React.FC<AlertsPanelProps> = React.memo(({
                     {!hasAlerts ? (
                         <div className="text-center py-6 max-md:py-3">
                             <CheckCircle size={24} className="mx-auto text-emerald-500 mb-2" />
-                            <p className="text-xs font-bold text-[var(--app-text-secondary)]">لا توجد تنبيهات</p>
+                            <p className="text-xs font-semibold text-[var(--app-text-secondary)]">لا توجد تنبيهات</p>
                         </div>
                     ) : filteredAlerts.length === 0 ? (
                         <div className="text-center py-6 max-md:py-3">
                             <Info size={24} className="mx-auto text-[var(--app-text-secondary)] mb-2" />
-                            <p className="text-xs font-bold text-[var(--app-text-secondary)]">لا توجد تنبيهات من هذا النوع</p>
+                            <p className="text-xs font-semibold text-[var(--app-text-secondary)]">لا توجد تنبيهات من هذا النوع</p>
                         </div>
                     ) : (
                         filteredAlerts.map((alert) => (

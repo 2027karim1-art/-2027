@@ -196,9 +196,7 @@ const StatsGrid: React.FC<StatsGridProps> = ({
     <section
       data-stat-cards=""
       className={cn(
-        statItems.length > 4
-          ? 'no-scrollbar grid snap-x grid-flow-col auto-cols-[calc(25%-3px)] gap-1 overflow-x-auto sm:gap-2 md:grid-flow-row md:auto-cols-auto md:grid-cols-3 md:gap-2.5 md:overflow-visible'
-          : 'grid grid-cols-4 gap-1 sm:gap-2 md:grid-cols-4 md:gap-2.5',
+        'grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:gap-3',
         statItems.length >= 6 ? 'xl:grid-cols-6' : 'xl:grid-cols-5'
       )}
     >
@@ -211,34 +209,44 @@ const StatsGrid: React.FC<StatsGridProps> = ({
         return (
           <div
             key={item.id}
-            onClick={() => navigate(item.path)}
-            className="group relative min-w-0 snap-start cursor-pointer"
+            role="button"
+            tabIndex={0}
+            onClick={() => {
+              void navigate(item.path);
+            }}
+            onKeyDown={e => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                void navigate(item.path);
+              }
+            }}
+            className="group relative min-w-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-1 rounded-xl"
           >
             <div
               className={cn(
-                'relative h-full rounded-lg border border-[var(--app-border)] bg-[var(--app-surface)] p-1.5 transition-all duration-200 sm:rounded-xl sm:p-2.5 md:p-3',
+                'relative h-full rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-3 transition-all duration-200 md:p-3.5',
                 'hover:-translate-y-0.5 hover:border-[var(--accent)]/40 hover:bg-[var(--app-surface-hover)] hover:shadow-md'
               )}
             >
-              <div className="flex h-full flex-col justify-between gap-1 sm:gap-1.5 md:gap-2">
+              <div className="flex h-full flex-col justify-between gap-2">
                 {/* Header */}
-                <div className="flex items-start justify-between gap-0.5 sm:gap-1.5">
+                <div className="flex items-start justify-between gap-2">
                   <div className="flex min-w-0 flex-1 flex-col">
                     <span
-                      className="truncate text-[10px] font-bold leading-tight text-[var(--app-text-secondary)] sm:mb-0.5 sm:text-[10px] sm:uppercase sm:tracking-wider md:mb-1"
+                      className="truncate text-xs font-semibold leading-snug text-[var(--app-text-secondary)]"
                       title={item.title}
                     >
                       {item.title}
                     </span>
                     {item.subtitle && (
-                      <span className="hidden truncate text-[10px] text-[var(--app-text-secondary)] sm:block">
+                      <span className="mt-0.5 truncate text-[11px] font-normal text-[var(--app-text-muted)]">
                         {item.subtitle}
                       </span>
                     )}
                   </div>
                   <div
                     className={cn(
-                      'shrink-0 rounded-md p-0.5 transition-colors sm:rounded-lg sm:p-1.5 md:p-2',
+                      'shrink-0 rounded-lg p-1.5 transition-colors md:p-2',
                       item.colorClass.includes('emerald')
                         ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                         : item.colorClass.includes('rose')
@@ -248,17 +256,17 @@ const StatsGrid: React.FC<StatsGridProps> = ({
                             : 'bg-[var(--app-surface-hover)] text-[var(--accent)]'
                     )}
                   >
-                    <item.icon size={11} className="sm:h-[15px] sm:w-[15px] md:h-[18px] md:w-[18px]" />
+                    <item.icon size={16} className="md:h-[18px] md:w-[18px]" />
                   </div>
                 </div>
 
                 {/* Value + Sparkline Row (sales sparkline only on sales card) */}
-                <div className="flex items-end justify-between gap-0.5 sm:mt-0.5 sm:gap-1 md:mt-1">
+                <div className="flex items-end justify-between gap-1.5">
                   <h3
                     dir="ltr"
                     title={String(item.value)}
                     className={cn(
-                      'min-w-0 flex-1 break-words text-right font-mono text-[11px] font-black leading-tight tabular-nums tracking-tight sm:text-sm sm:font-bold md:text-base lg:text-lg',
+                      'min-w-0 flex-1 break-words text-right font-mono text-[15px] font-bold leading-tight tabular-nums tracking-tight sm:text-base lg:text-lg',
                       item.id === 'profit' && Number(stats.profit) < 0
                         ? 'text-rose-600 dark:text-rose-400'
                         : 'text-[var(--app-text)]'
@@ -277,17 +285,17 @@ const StatsGrid: React.FC<StatsGridProps> = ({
 
                 {/* Trend Badge */}
                 {trend && (
-                  <div className="flex items-center justify-between sm:mt-0.5 md:mt-1">
+                  <div className="flex items-center justify-between">
                     <div
                       className={cn(
-                        'flex items-center gap-0.5 rounded border px-1 py-0 text-[10px] font-semibold sm:gap-1 sm:rounded-md sm:px-1.5 sm:py-0.5 sm:text-[10px]',
+                        'inline-flex items-center gap-0.5 rounded-md border px-1.5 py-0.5 text-[11px] font-semibold tabular-nums',
                         trend.isPositive
-                          ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-500'
-                          : 'border-rose-500/20 bg-rose-500/10 text-rose-500'
+                          ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                          : 'border-rose-500/20 bg-rose-500/10 text-rose-600 dark:text-rose-400'
                       )}
                     >
-                      {trend.isPositive ? <ArrowUpRight size={9} /> : <ArrowDownRight size={9} />}
-                      <span>{trend.value.toFixed(1)}%</span>
+                      {trend.isPositive ? <ArrowUpRight size={11} /> : <ArrowDownRight size={11} />}
+                      <span dir="ltr">{trend.value.toFixed(1)}%</span>
                     </div>
                   </div>
                 )}

@@ -152,10 +152,10 @@ const DashboardPage: React.FC = () => {
                     setPeriod(opt.key);
                   }}
                   className={cn(
-                    'shrink-0 whitespace-nowrap rounded-md px-2 py-1 text-[10px] font-bold transition-all duration-150 sm:px-2.5 sm:text-[11px]',
+                    'shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[11px] font-semibold transition-all duration-150 sm:px-3 sm:text-xs',
                     period === opt.key
                       ? 'bg-blue-600 text-white shadow-xs'
-                      : 'hover:bg-[var(--app-surface)]/50 text-[var(--app-text-secondary)] hover:text-[var(--app-text)]'
+                      : 'hover:bg-[var(--app-surface)]/60 text-[var(--app-text-secondary)] hover:text-[var(--app-text)]'
                   )}
                 >
                   {opt.label}
@@ -171,17 +171,17 @@ const DashboardPage: React.FC = () => {
               }}
               title="تحديث البيانات"
               aria-label="تحديث البيانات"
-              className="shrink-0 rounded-lg border border-[var(--app-border)] p-1.5 text-[var(--app-text-secondary)] transition-all hover:bg-[var(--app-surface-hover)] hover:text-[var(--accent)] active:scale-90"
+              className="shrink-0 rounded-lg border border-[var(--app-border)] p-2 text-[var(--app-text-secondary)] transition-all hover:bg-[var(--app-surface-hover)] hover:text-[var(--accent)] active:scale-90"
             >
-              <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} />
+              <RefreshCw size={15} className={isFetching ? 'animate-spin' : ''} />
             </button>
           </div>
         }
       />
 
-      <div className="custom-scrollbar relative z-10 flex-1 overflow-y-auto px-1 py-2 pb-20 md:px-3">
+      <div className="custom-scrollbar relative z-10 flex-1 overflow-y-auto px-2 py-2.5 pb-20 md:px-3.5 md:py-3">
         <ContentContainer>
-          <div className="space-y-2.5 md:space-y-3.5">
+          <div className="space-y-3 md:space-y-4">
             {/* الوصول السريع */}
             <Suspense
               fallback={<div className="h-24 animate-pulse rounded-xl bg-[var(--app-surface)]" />}
@@ -199,11 +199,11 @@ const DashboardPage: React.FC = () => {
               icon={Activity}
               iconClassName="text-emerald-600 dark:text-emerald-400"
               badge={
-                <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
                   {periodLabel}
                 </span>
               }
-              contentClassName="space-y-2.5 md:space-y-3"
+              contentClassName="space-y-3 md:space-y-3.5"
             >
               <Suspense
                 fallback={<div className="h-28 animate-pulse rounded-xl bg-[var(--app-surface)]" />}
@@ -239,26 +239,27 @@ const DashboardPage: React.FC = () => {
               icon={BarChart3}
               iconClassName="text-blue-600 dark:text-blue-400"
             >
-              <div className="grid grid-cols-1 items-stretch gap-2.5 md:grid-cols-2 md:gap-3.5 xl:grid-cols-12">
+              <div className="grid grid-cols-1 items-stretch gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-12">
                 <Suspense fallback={<ChartSkeleton />}>
-                  <div className="flex min-h-[210px] flex-col rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-3 transition-colors md:col-span-2 md:min-h-[320px] md:p-4 xl:col-span-6">
-                    <div className="mb-3 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
+                  <div className="flex min-h-[210px] flex-col rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-3.5 transition-colors md:col-span-2 md:min-h-[320px] md:p-4 xl:col-span-6">
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
                         <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400">
                           <TrendingUp size={16} />
                         </div>
                         <div>
-                          <h3 className="text-xs font-bold text-[var(--app-text)]">
+                          <h3 className="text-[13px] font-bold leading-snug text-[var(--app-text)]">
                             {t('sales_flow_analysis')}
                           </h3>
-                          <p className="text-[10px] text-[var(--app-text-secondary)]">
+                          <p className="text-[11px] font-medium text-[var(--app-text-secondary)]">
                             متزامن مع الفترة: {periodLabel}
                           </p>
                         </div>
                       </div>
-                      <div className="rounded-md border border-[var(--app-border)] bg-[var(--app-surface-hover)] px-2 py-0.5 text-left">
+                      <div className="rounded-md border border-[var(--app-border)] bg-[var(--app-surface-hover)] px-2.5 py-1 text-left">
                         <span
-                          className={`font-mono text-xs font-bold ${growthRate >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}
+                          dir="ltr"
+                          className={`inline-block font-mono text-xs font-bold tabular-nums ${growthRate >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}
                         >
                           {growthRate > 0 ? '+' : ''}
                           {growthRate.toFixed(1)}%
@@ -344,8 +345,8 @@ const DashboardPage: React.FC = () => {
                       <div className="h-[210px] animate-pulse rounded-xl bg-[var(--app-surface)] md:h-[300px]" />
                     }
                   >
-                    <div className="flex min-h-[210px] flex-col rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-3 md:min-h-[300px] md:p-4">
-                      <h3 className="mb-2 shrink-0 text-xs font-bold text-[var(--app-text)] md:mb-3">
+                    <div className="flex min-h-[210px] flex-col rounded-xl border border-[var(--app-border)] bg-[var(--app-surface)] p-3.5 md:min-h-[300px] md:p-4">
+                      <h3 className="mb-2.5 shrink-0 text-[13px] font-bold text-[var(--app-text)] md:mb-3">
                         التصنيفات الأكثر حركة
                       </h3>
                       <div className="flex min-h-0 flex-1 flex-col items-center justify-center p-1">
@@ -370,13 +371,13 @@ const DashboardPage: React.FC = () => {
               iconClassName="text-indigo-600 dark:text-indigo-400"
               badge={
                 alerts.length > 0 ? (
-                  <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
+                  <span className="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
                     {alerts.length} تنبيه
                   </span>
                 ) : undefined
               }
             >
-              <div className="grid grid-cols-1 items-stretch gap-2.5 md:grid-cols-2 md:gap-3.5 xl:grid-cols-12">
+              <div className="grid grid-cols-1 items-stretch gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-12">
                 <DeferredSection
                   className="md:col-span-1 xl:col-span-5"
                   fallback={

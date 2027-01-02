@@ -128,10 +128,10 @@ const FinancialHealthScore: React.FC<FinancialHealthProps> = ({
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
                         <Heart size={12} style={{ color: scoreColor.main }} />
-                        <span className="text-2xl max-md:text-lg font-bold font-mono tracking-tight text-[var(--app-text)]">
+                        <span className="font-mono text-xl font-bold leading-none tabular-nums tracking-tight text-[var(--app-text)] md:text-2xl">
                             {animatedScore}
                         </span>
-                        <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: scoreColor.main }}>
+                        <span className="mt-0.5 text-[11px] font-semibold" style={{ color: scoreColor.main }}>
                             {scoreColor.label}
                         </span>
                     </div>
@@ -139,33 +139,33 @@ const FinancialHealthScore: React.FC<FinancialHealthProps> = ({
 
                 {/* Factor Breakdown */}
                 <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
+                    <div className="mb-2.5 flex flex-wrap items-center justify-between gap-1.5">
                         <div className="flex items-center gap-1.5">
-                            <Heart size={14} className="text-rose-500" />
-                            <h3 className="text-xs font-bold text-[var(--app-text)]">صحة النشاط المالي</h3>
+                            <Heart size={15} className="text-rose-500" />
+                            <h3 className="text-[13px] font-bold text-[var(--app-text)]">صحة النشاط المالي</h3>
                             {periodLabel !== undefined && periodLabel !== '' && (
-                                <span className="text-[10px] font-medium text-[var(--app-text-secondary)]">
+                                <span className="text-[11px] font-medium text-[var(--app-text-secondary)]">
                                     ({periodLabel})
                                 </span>
                             )}
                         </div>
                         {isShortPeriodCumulativeSkew && (
-                            <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
+                            <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
                                 تم تحييد بند الديون لكونه تراكميًا مقابل فترة قصيرة
                             </span>
                         )}
                     </div>
-                    <div className="grid grid-cols-2 gap-1.5">
+                    <div className="grid grid-cols-2 gap-2">
                         {factors.map((f) => (
-                            <div key={f.label} className="bg-[var(--app-surface-hover)] border border-[var(--app-border)] rounded-lg p-2 transition-colors">
-                                <div className="flex items-center justify-between mb-1">
-                                    <div className="flex items-center gap-1">
-                                        <f.icon size={11} className={f.color} />
-                                        <span className="text-[10px] font-medium text-[var(--app-text-secondary)]">{f.label}</span>
+                            <div key={f.label} className="rounded-lg border border-[var(--app-border)] bg-[var(--app-surface-hover)] p-2.5 transition-colors">
+                                <div className="mb-1.5 flex items-center justify-between">
+                                    <div className="flex items-center gap-1.5">
+                                        <f.icon size={12} className={f.color} />
+                                        <span className="text-[11px] font-medium text-[var(--app-text-secondary)]">{f.label}</span>
                                     </div>
-                                    <span className="text-[10px] font-bold text-[var(--app-text)] font-mono">{Math.round(f.score)}<span className="text-[var(--app-text-secondary)]">/{f.max}</span></span>
+                                    <span className="font-mono text-[11px] font-semibold tabular-nums text-[var(--app-text)]">{Math.round(f.score)}<span className="font-normal text-[var(--app-text-secondary)]">/{f.max}</span></span>
                                 </div>
-                                <div className="h-1 bg-[var(--app-border)] rounded-full overflow-hidden">
+                                <div className="h-1.5 overflow-hidden rounded-full bg-[var(--app-border)]">
                                     <div className="h-full rounded-full transition-all duration-300"
                                         style={{ width: `${String(Math.max(0, Math.min(100, (f.score / f.max) * 100)))}%`, background: scoreColor.main }}
                                     />

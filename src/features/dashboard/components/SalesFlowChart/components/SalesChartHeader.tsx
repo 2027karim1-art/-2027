@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { Activity, BarChart3, Zap, CheckCircle2 } from 'lucide-react';
 import { cn } from '../../../../../core/utils';
 import type { ChartType, PeriodType, SeriesType } from '../hooks/useSalesFlowChart';
@@ -44,7 +44,7 @@ export const SalesChartHeader: React.FC<SalesChartHeaderProps> = ({
               toggleSeries(s);
             }}
             className={cn(
-              'flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 py-1 text-[10px] font-bold transition-all',
+              'flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-all',
               visibleSeries[s]
                 ? ''
                 : 'border-transparent bg-[var(--app-surface-hover)] opacity-60 grayscale'
@@ -72,7 +72,7 @@ export const SalesChartHeader: React.FC<SalesChartHeaderProps> = ({
                   handlePeriodChange(p);
                 }}
                 className={cn(
-                  'rounded-lg px-3 py-1 text-[10px] font-bold transition-all',
+                  'rounded-lg px-3 py-1 text-[11px] font-semibold transition-all',
                   period === p
                     ? 'scale-105 bg-[var(--app-surface)] text-[var(--app-text)] shadow-sm'
                     : 'text-[var(--app-text-secondary)] hover:text-[var(--app-text)]'
