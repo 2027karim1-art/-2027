@@ -80,35 +80,21 @@ export const useDashboardMetrics = (
 
   const metrics = useMemo(() => {
     const salesValues = salesData.map(d => d.value ?? d.sales ?? 0);
-    const currentSales = salesValues.length > 0 ? salesValues[salesValues.length - 1] : 0;
-    const avgSales =
-      salesValues.length > 0 ? salesValues.reduce((sum, v) => sum + v, 0) / salesValues.length : 0;
 
     // معدل النمو ذو المعنى: متوسط آخر 3 أيام مقابل متوسط الأيام الثلاثة
-    // السابقة (نفس منطق اتجاه الشارت) بدل مقارنة آخر يوم بالمتوسط العام
-    // التي كانت تُبقي الشارة "0.0%" دائماً على البطاقة.
+    // السابقة (نفس منطق اتجاه الشارت) بدل مقارنة آخر يوم بالمتوسط العام.
     const growthRate = computeSalesGrowthRate(salesValues);
     const salesValue = extractNumericValue(stats?.sales || '0');
 
     return {
       growthRate,
       salesValue,
-      currentSales,
-      avgSales,
     };
   }, [salesData, stats]);
-
-  // Dynamic monthly sales target (20% growth over the current period),
-  // consistent with dashboardInsights so PerformanceGauge and SmartTargets agree.
-  const salesTarget = useMemo(() => {
-    const salesValue = extractNumericValue(stats?.sales || '0');
-    return salesValue > 0 ? Math.round(salesValue * 1.2) : 0;
-  }, [stats]);
 
   return {
     ...dashboardData,
     revenueExpensesData,
-    salesTarget,
     periodLabel,
     ...metrics,
   };

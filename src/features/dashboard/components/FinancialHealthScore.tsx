@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import type React from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Heart, TrendingUp, Shield, Zap, Activity } from 'lucide-react';
 import { cn } from '../../../core/utils';
 
@@ -16,13 +17,13 @@ interface FinancialHealthProps {
         net: number;
     };
     targets?: {
-        salesProgress?: number;
         collectionRate?: number;
     };
+    periodLabel?: string;
     className?: string;
 }
 
-const useCountUp = (end: number, duration = 400) => {
+const useCountUp = (end: number, duration = 400): number => {
     const [count, setCount] = useState(0);
     const prevEnd = useRef(0);
     useEffect(() => {
@@ -48,11 +49,11 @@ const useCountUp = (end: number, duration = 400) => {
 };
 
 const FinancialHealthScore: React.FC<FinancialHealthProps> = ({
-    stats, cashFlow, targets, className
+    stats, cashFlow, targets, periodLabel, className
 }) => {
     const cleanNumber = (v: number | string | undefined) => {
         if (v === undefined || v === null) return 0;
-        if (typeof v === 'number') return v;
+        if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
         const clean = String(v).replace(/[^0-9.-]/g, '');
         const parsed = parseFloat(clean);
         return Number.isFinite(parsed) ? parsed : 0;
@@ -64,15 +65,15 @@ const FinancialHealthScore: React.FC<FinancialHealthProps> = ({
 
     const profitMargin = sales > 0 ? Math.max(-100, Math.min(100, (profit / sales) * 100)) : 0;
     const profitScore = Math.max(0, Math.min(30, (profitMargin > 0 ? profitMargin * 0.3 : 0)));
-    const collectionScore = Math.min(25, (targets?.collectionRate || 0) * 0.25);
+    const collectionScore = Math.max(0, Math.min(25, (targets?.collectionRate || 0) * 0.25));
 
     // Cash Health based on net cash flow (inflow vs outflow)
     const totalFlow = (cashFlow?.inflow || 0) + (cashFlow?.outflow || 0);
     const cashHealthRaw = totalFlow > 0 ? ((cashFlow?.inflow || 0) / totalFlow) * 100 : 0;
-    const cashScore = Math.min(25, cashHealthRaw * 0.25);
+    const cashScore = Math.max(0, Math.min(25, cashHealthRaw * 0.25));
 
     // عند عرض فترة قصيرة (مثل "اليوم") تكون الديون التراكمية أكبر بعدة أضعاف من مبيعات اليوم الواحد؛
-    // نعطي درجة محايدة متزنة (10/20) بدل تصفير المؤشر وإظهار "ضعيف 20" رغم تحقيق الهدف اليومي.
+    // نعطي درجة محايدة متزنة (10/20) مع توضيح ذلك للمستخدم بدل إظهار نتيجة مضللة.
     const isShortPeriodCumulativeSkew = sales > 0 && debts > sales * 10;
     const debtRatio = sales > 0 ? Math.max(0, 100 - (debts / sales) * 100) : 0;
     const debtScore = isShortPeriodCumulativeSkew ? 10 : Math.min(20, debtRatio * 0.2);
@@ -138,9 +139,21 @@ const FinancialHealthScore: React.FC<FinancialHealthProps> = ({
 
                 {/* Factor Breakdown */}
                 <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5 mb-3">
-                        <Heart size={14} className="text-rose-500" />
-                        <h3 className="text-xs font-bold text-[var(--app-text)]">صحة النشاط المالي</h3>
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
+                        <div className="flex items-center gap-1.5">
+                            <Heart size={14} className="text-rose-500" />
+                            <h3 className="text-xs font-bold text-[var(--app-text)]">صحة النشاط المالي</h3>
+                            {periodLabel !== undefined && periodLabel !== '' && (
+                                <span className="text-[10px] font-medium text-[var(--app-text-secondary)]">
+                                    ({periodLabel})
+                                </span>
+                            )}
+                        </div>
+                        {isShortPeriodCumulativeSkew && (
+                            <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
+                                تم تحييد بند الديون لكونه تراكميًا مقابل فترة قصيرة
+                            </span>
+                        )}
                     </div>
                     <div className="grid grid-cols-2 gap-1.5">
                         {factors.map((f) => (
@@ -154,7 +167,7 @@ const FinancialHealthScore: React.FC<FinancialHealthProps> = ({
                                 </div>
                                 <div className="h-1 bg-[var(--app-border)] rounded-full overflow-hidden">
                                     <div className="h-full rounded-full transition-all duration-300"
-                                        style={{ width: `${(f.score / f.max) * 100}%`, background: scoreColor.main }}
+                                        style={{ width: `${String(Math.max(0, Math.min(100, (f.score / f.max) * 100)))}%`, background: scoreColor.main }}
                                     />
                                 </div>
                             </div>

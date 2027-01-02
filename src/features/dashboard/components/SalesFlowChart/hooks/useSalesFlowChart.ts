@@ -16,11 +16,16 @@ export interface ChartDataPoint {
 
 interface UseSalesFlowChartParams {
     data: ChartDataPoint[];
+    showPeriodSelector?: boolean | undefined;
     onPeriodChange?: ((period: string) => void) | undefined;
 }
 
-export const useSalesFlowChart = ({ data, onPeriodChange }: UseSalesFlowChartParams) => {
-    const [period, setPeriod] = useState<PeriodType>('today');
+export const useSalesFlowChart = ({
+    data,
+    showPeriodSelector = false,
+    onPeriodChange,
+}: UseSalesFlowChartParams) => {
+    const [period, setPeriod] = useState<PeriodType>(showPeriodSelector ? 'today' : 'all');
     const [chartType, setChartType] = useState<ChartType>('area');
 
     // Series visibility state
@@ -35,25 +40,33 @@ export const useSalesFlowChart = ({ data, onPeriodChange }: UseSalesFlowChartPar
         setVisibleSeries(prev => ({ ...prev, [series]: !prev[series] }));
     };
 
-    // Filter data based on period
+    // Filter data based on period (when controlled by parent DashboardPage, render all supplied data)
     const filteredData = useMemo(() => {
         if (!data || data.length === 0) return [];
+
+        const normalizePoint = (d: ChartDataPoint): ChartDataPoint => ({
+            ...d,
+            sales: Math.max(0, d.sales || 0),
+            purchases: Math.max(0, d.purchases || 0),
+            expenses: Math.max(0, d.expenses || 0),
+        });
+
+        if (!showPeriodSelector || period === 'all') {
+            return data.map(normalizePoint);
+        }
 
         const now = new Date();
         const cutoff = new Date();
         const todayStr = formatLocalDate(now);
 
         if (period === 'today') {
-            return data.filter(d => {
-                const time = new Date(d.name).getTime();
-                if (Number.isNaN(time)) return true;
-                return d.name.slice(0, 10) === todayStr;
-            }).map(d => ({
-                ...d,
-                sales: Math.max(0, d.sales || 0),
-                purchases: Math.max(0, d.purchases || 0),
-                expenses: Math.max(0, d.expenses || 0),
-            }));
+            return data
+                .filter(d => {
+                    const time = new Date(d.name).getTime();
+                    if (Number.isNaN(time)) return true;
+                    return d.name.slice(0, 10) === todayStr;
+                })
+                .map(normalizePoint);
         }
 
         switch (period) {
@@ -61,22 +74,17 @@ export const useSalesFlowChart = ({ data, onPeriodChange }: UseSalesFlowChartPar
             case 'month': cutoff.setDate(now.getDate() - 30); break;
             case 'quarter': cutoff.setDate(now.getDate() - 90); break;
             case 'year': cutoff.setDate(now.getDate() - 365); break;
-            case 'all': return data;
         }
 
-        return data.filter(d => {
-            const time = new Date(d.name).getTime();
-            // Non-date labels (e.g. fallback "اليوم") are kept as-is
-            if (Number.isNaN(time)) return true;
-            return time >= cutoff.getTime();
-        }).map(d => ({
-            ...d,
-            sales: Math.max(0, d.sales || 0),
-            purchases: Math.max(0, d.purchases || 0),
-            expenses: Math.max(0, d.expenses || 0),
-            // profit remains as is as it's allowed to be negative
-        }));
-    }, [data, period]);
+        return data
+            .filter(d => {
+                const time = new Date(d.name).getTime();
+                // Non-date labels (e.g. fallback "اليوم") are kept as-is
+                if (Number.isNaN(time)) return true;
+                return time >= cutoff.getTime();
+            })
+            .map(normalizePoint);
+    }, [data, period, showPeriodSelector]);
 
     // Calculate summary stats based on filtered data
     const stats = useMemo(() => {

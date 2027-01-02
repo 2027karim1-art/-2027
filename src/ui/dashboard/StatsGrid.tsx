@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../lib/hooks/useTranslation';
 import {
@@ -56,10 +56,9 @@ const formatDisplayValue = (val: string | number | undefined) => {
 };
 
 interface StatItem {
+  id: 'sales' | 'purchases' | 'profit' | 'expenses' | 'debts' | 'supplier_debts';
   title: string;
   value: string | number;
-  previousValue?: number;
-  currentValue?: number;
   icon: React.ElementType;
   colorClass: string;
   gradientClass: string;
@@ -83,7 +82,7 @@ interface StatsGridProps {
     debtsTrend?: number;
     profitTrend?: number;
   };
-  /** Real series used to draw the mini sparklines (e.g. daily sales). */
+  /** Real daily sales series rendered only on the Sales card. */
   sparklineData?: number[];
   /** The selected human-readable period label (e.g. "هذا الشهر", "اليوم", "جميع الأوقات") */
   periodLabel?: string;
@@ -115,8 +114,9 @@ const StatsGrid: React.FC<StatsGridProps> = ({
 
   const statItems: StatItem[] = [
     {
+      id: 'sales',
       title: t('total_sales'),
-      value: formatDisplayValue(stats?.sales ?? 0),
+      value: formatDisplayValue(stats.sales ?? 0),
       icon: DollarSign,
       colorClass: 'text-emerald-600',
       gradientClass: 'from-emerald-500 to-emerald-600',
@@ -124,8 +124,9 @@ const StatsGrid: React.FC<StatsGridProps> = ({
       subtitle: periodLabel,
     },
     {
+      id: 'purchases',
       title: t('total_purchases') || 'المشتريات',
-      value: formatDisplayValue(stats?.purchases ?? 0),
+      value: formatDisplayValue(stats.purchases ?? 0),
       icon: ShoppingCart,
       colorClass: 'text-violet-600',
       gradientClass: 'from-violet-500 to-violet-600',
@@ -133,8 +134,9 @@ const StatsGrid: React.FC<StatsGridProps> = ({
       subtitle: periodLabel,
     },
     {
+      id: 'expenses',
       title: t('total_expenses'),
-      value: formatDisplayValue(stats?.expenses ?? 0),
+      value: formatDisplayValue(stats.expenses ?? 0),
       icon: Receipt,
       colorClass: 'text-rose-600',
       gradientClass: 'from-rose-500 to-rose-600',
@@ -142,17 +144,19 @@ const StatsGrid: React.FC<StatsGridProps> = ({
       subtitle: periodLabel,
     },
     {
+      id: 'debts',
       title: t('total_debts'),
-      value: formatDisplayValue(stats?.debts ?? 0),
+      value: formatDisplayValue(stats.debts ?? 0),
       icon: TrendingDown,
       colorClass: 'text-amber-600',
       gradientClass: 'from-amber-500 to-amber-600',
       path: ROUTES.DASHBOARD.DEBTS || ROUTES.DASHBOARD.ACCOUNTING,
       subtitle: 'ذمم العملاء: مستحق التحصيل',
     },
-    ...(stats?.supplierDebts !== undefined && Number(stats.supplierDebts) > 0
+    ...(stats.supplierDebts !== undefined && Number(stats.supplierDebts) > 0
       ? [
           {
+            id: 'supplier_debts' as const,
             title: 'مستحقات الموردين',
             value: formatDisplayValue(stats.supplierDebts),
             icon: ShoppingCart,
@@ -166,9 +170,10 @@ const StatsGrid: React.FC<StatsGridProps> = ({
   ];
 
   // Add profit/loss if available
-  if (stats?.profit !== undefined && stats?.profit !== null) {
+  if (stats.profit !== undefined && stats.profit !== null) {
     const isLoss = Number(stats.profit) < 0;
     statItems.splice(2, 0, {
+      id: 'profit',
       title: isLoss ? t('net_loss') || 'صافي الخسارة' : t('net_profit') || 'صافي الربح',
       value: formatDisplayValue(stats.profit),
       icon: isLoss ? TrendingDown : Wallet,
@@ -179,8 +184,17 @@ const StatsGrid: React.FC<StatsGridProps> = ({
     });
   }
 
+  const TREND_KEY_MAP: Partial<Record<StatItem['id'], keyof NonNullable<StatsGridProps['stats']>>> = {
+    sales: 'salesTrend',
+    purchases: 'purchasesTrend',
+    expenses: 'expensesTrend',
+    profit: 'profitTrend',
+    debts: 'debtsTrend',
+  };
+
   return (
-    <section data-stat-cards=""
+    <section
+      data-stat-cards=""
       className={cn(
         statItems.length > 4
           ? 'no-scrollbar grid snap-x grid-flow-col auto-cols-[calc(25%-3px)] gap-1 overflow-x-auto sm:gap-2 md:grid-flow-row md:auto-cols-auto md:grid-cols-3 md:gap-2.5 md:overflow-visible'
@@ -189,38 +203,14 @@ const StatsGrid: React.FC<StatsGridProps> = ({
       )}
     >
       {statItems.map(item => {
-        const trendKey =
-          item.title === t('total_sales')
-            ? 'salesTrend'
-            : item.title === (t('total_purchases') || 'المشتريات')
-              ? 'purchasesTrend'
-              : item.title === t('total_expenses')
-                ? 'expensesTrend'
-                : item.title === (t('net_profit') || 'صافي الربح') ||
-                    item.title === (t('net_loss') || 'صافي الخسارة')
-                  ? 'profitTrend'
-                  : 'debtsTrend';
-
-        const trend = getTrend(
-          stats[trendKey as keyof typeof stats] as number,
-          item.value
-        );
-
-        // Parse numeric value for counter
-        // const _numericVal = parseFloat(item.value.replace(/[^0-9.-]/g, '')) || 0;
-        const sparkColor = item.colorClass.replace('text-', '').includes('emerald')
-          ? '#10b981'
-          : item.colorClass.includes('violet')
-            ? '#8b5cf6'
-            : item.colorClass.includes('rose')
-              ? '#f43f5e'
-              : item.colorClass.includes('amber')
-                ? '#f59e0b'
-                : '#3b82f6';
+        const trendKey = TREND_KEY_MAP[item.id];
+        const trend = trendKey
+          ? getTrend(stats[trendKey] as number | undefined, item.value)
+          : null;
 
         return (
           <div
-            key={item.title}
+            key={item.id}
             onClick={() => navigate(item.path)}
             className="group relative min-w-0 snap-start cursor-pointer"
           >
@@ -262,25 +252,27 @@ const StatsGrid: React.FC<StatsGridProps> = ({
                   </div>
                 </div>
 
-                {/* Value + Sparkline Row */}
+                {/* Value + Sparkline Row (sales sparkline only on sales card) */}
                 <div className="flex items-end justify-between gap-0.5 sm:mt-0.5 sm:gap-1 md:mt-1">
                   <h3
                     dir="ltr"
                     title={String(item.value)}
                     className={cn(
                       'min-w-0 flex-1 break-words text-right font-mono text-[11px] font-black leading-tight tabular-nums tracking-tight sm:text-sm sm:font-bold md:text-base lg:text-lg',
-                      item.title === (t('net_loss') || 'صافي الخسارة')
+                      item.id === 'profit' && Number(stats.profit) < 0
                         ? 'text-rose-600 dark:text-rose-400'
                         : 'text-[var(--app-text)]'
                     )}
                   >
                     {item.value}
                   </h3>
-                  <MiniSparkline
-                    data={sparklineData}
-                    color={sparkColor}
-                    className="hidden md:block"
-                  />
+                  {item.id === 'sales' && (
+                    <MiniSparkline
+                      data={sparklineData}
+                      color="#10b981"
+                      className="hidden md:block"
+                    />
+                  )}
                 </div>
 
                 {/* Trend Badge */}
